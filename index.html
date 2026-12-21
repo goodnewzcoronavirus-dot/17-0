@@ -2409,7 +2409,7 @@ function playSVG(r,col){
   return s+'</svg>';
 }
 function runSVG(k){const X=x=>10+x*1.5,Y=y=>2+y*.78;let s=`<svg viewBox="0 0 80 46" aria-hidden="true"><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="46" stroke="#fff" stroke-opacity=".6"/>`;for(const o of OL)s+=`<rect x="${X(-1)-1.5}" y="${Y(FORM[o][1])-1.5}" width="3" height="3" fill="#eee"/>`;
-  const p={iz:`${X(-5)},${Y(MID+2.5)} ${X(-2)},${Y(MID+1)} ${X(14)},${Y(MID)}`,counter:`${X(-5)},${Y(MID+2.5)} ${X(-4)},${Y(MID-2)} ${X(-2)},${Y(MID+3)} ${X(14)},${Y(MID+8)}`,tossL:`${X(-5)},${Y(MID+2.5)} ${X(-3)},${Y(MID-9)} ${X(12)},${Y(MID-14)}`,tossR:`${X(-5)},${Y(MID+2.5)} ${X(-3)},${Y(MID+11)} ${X(12)},${Y(MID+15)}`,sneak:`${X(-1.5)},${Y(MID)} ${X(6)},${Y(MID)}`}[k];
+  const p={iz:`${X(-5)},${Y(MID+2.5)} ${X(-2)},${Y(MID+1)} ${X(14)},${Y(MID)}`,counter:`${X(-5)},${Y(MID+2.5)} ${X(-4)},${Y(MID-2)} ${X(-2)},${Y(MID+3)} ${X(14)},${Y(MID+8)}`,tossL:`${X(-5)},${Y(MID+2.5)} ${X(-3)},${Y(MID-9)} ${X(12)},${Y(MID-14)}`,tossR:`${X(-5)},${Y(MID+2.5)} ${X(-3)},${Y(MID+11)} ${X(12)},${Y(MID+15)}`,sneak:`${X(-1.5)},${Y(MID)} ${X(6)},${Y(MID)}`}[k]||`${X(-5)},${Y(MID+2.5)} ${X(-2)},${Y(MID)} ${X(14)},${Y(MID)}`;
   return s+`<polyline points="${p}" fill="none" stroke="#ffd23f" stroke-width="2"/></svg>`}
 function spSVG(){return`<svg viewBox="0 0 80 46" aria-hidden="true"><rect x="36" y="8" width="3" height="30" fill="#ffd23f"/><rect x="24" y="8" width="27" height="3" fill="#ffd23f"/><ellipse cx="40" cy="40" rx="6" ry="3.5" fill="#7a3f14"/></svg>`}
 const COACH={
@@ -2632,7 +2632,7 @@ function predictRoute(e,T){let x=e.x,y=e.y,t=T,i=e.wi|0,brk=Math.max(0,e.brk||0)
   const v=Math.hypot(dx,dy)||1;return{x:Math.min(119,x),y:clamp(y,.8,52.5),dx:dx/v,dy:dy/v}}
 function runRoute(e,dt){
   let sp=e.spd;if(e.brk>0){e.brk-=dt;sp*=.62}if(G.t<.2)sp*=.55;
-  if(e.wi<e.wps.length){const w=e.wps[e.wi];moveTo(e,w.x,w.y,sp,dt);if(Math.hypot(w.x-e.x,w.y-e.y)<.45){e.wi++;e.brk=.14;if(e.wi<e.wps.length)fxDust(e.x,e.y,2);if(e.side==='O'&&G.phase==='live')routeBreak(e)}}
+  if(e.wi<e.wps.length){const w=e.wps[e.wi];moveTo(e,w.x,w.y,sp,dt);if(e.wps.length===1&&!e.stemB&&e.side==='O'&&G.phase==='live'&&e.dist>=9){e.stemB=1;routeBreak(e)}if(Math.hypot(w.x-e.x,w.y-e.y)<.45){e.wi++;e.brk=.14;if(e.wi<e.wps.length)fxDust(e.x,e.y,2);if(e.side==='O'&&G.phase==='live')routeBreak(e)}}
   else{const v=Math.hypot(e.vx,e.vy);let vx=0,vy=0;if(v>.1&&!STOPR.has(e.route)){vx=e.vx/v*sp;vy=e.vy/v*sp}e.vx=vx;e.vy=vy;e.x=Math.min(119,e.x+vx*dt);e.y=clamp(e.y+vy*dt,.8,52.5)}
 }
 const freeRushers=()=>G.ents.filter(d=>d.side==='D'&&d.rush&&!d.eng&&d.down<=0);
@@ -2871,12 +2871,16 @@ function abFire(t,d,c){stat(c.p,'btk');if(c.side==='O')zoneAdd(c.p,.34);G.cheer=
   abFX(t,c,d)}
 // up the gut: no moves to time, the runner's strength and elusiveness against the tackler decide it
 function trafficContact(d,c){const S=Rt(c.p,'str'),A=Rt(c.p,'agi'),T=Rt(d.p,'tak'),behind=d.x<c.x-.4,edge=(S*.6+A*.4)-T;
+  {const ta=abList(c.p).find(a=>ABMOVE[a]);if(ta&&!behind&&!(c.tabN>=2)&&Math.random()<({truck:.4,shockwave:.35}[ta]??.28)+(c.zone?.15:0)){c.tabN=(c.tabN||0)+1;abFire(ta,d,c);if(G.runHL)G.runHL.abil.push((NEWAB[ta]||{}).n||ta);return false}}
   const p=clamp(.24+edge*.013+(behind?-.12:0)+(c.zone?.12:0)+(c.holeHit?.1:0),.05,.62);
   if(Math.random()<p){stat(c.p,'btk');d.down=.9;d.tryCD=1.2;d.dive=0;d.wind=0;d.tt=null;d.vx=(d.x-c.x)*3;d.vy=(d.y-c.y)*3;fxDust(d.x,d.y,8);c.stuffT=Math.max(c.stuffT||0,.25);if(S>=85||A>=88)afxPop(c,'BROKE IT','gold');if(G.runHL)G.runHL.btk++;return false}
   const ff=clamp(.3+(S-65)*.045+Math.random()*.7,.1,2.4);const r=tackleAnim(d,c,'drive');if(G.tk){G.tk.ffv=2*ff/G.tk.dur}return r}
 // returns true when an ability, immunity or free beat stops the tackle
 function abPre(d,c){if(c.side!=='O'||G.demo)return false;
-  {const act0=mvActive()||!!(G.mv&&G.mv.q&&G.mv.q!=='free'&&G.runT-G.mv.t0<=MV[G.mv.type]+.5);if(act0&&G.mv&&(c.invT>0||c.freeBeat>0)&&!((G.heat||0)>=3&&abList(c.p).some(a=>ABMOVE[a]===G.mv.type))){if(c.freeBeat>0)c.freeBeat--;beat(d,G.mv.type,c);return true}}
+  {const act0=mvActive()||!!(G.mv&&G.mv.q&&G.mv.q!=='free'&&G.runT-G.mv.t0<=MV[G.mv.type]+.5);if(act0&&G.mv&&(c.invT>0||c.freeBeat>0)&&!((G.heat||0)>=3&&abList(c.p).some(a=>ABMOVE[a]===G.mv.type))){if(c.freeBeat>0)c.freeBeat--;
+    // a perfect move that slips the tackle can still fire the carrier's move ability
+    if(G.mv.q==='perfect'&&!G.abFire){const ab1=c.p&&c.p.abil,mt=G.mv.type,am=ABMOVE[ab1],right=!d.tt||TKT[d.tt].m===mt;if(am&&((am===mt&&(right||Math.random()<ECON.abOff))||(right&&Math.random()<ECON.abAny)))G.abFire={type:ab1,d}}
+    beat(d,G.mv.type,c);return true}}
   if(c.invT>0){aKO(d,1.6);d.vx=(d.x-c.x)*4;d.vy=(d.y-c.y)*4;fxStars(d.x,d.y);return true}
   if(c.freeBeat>0){c.freeBeat--;aKO(d,2.5);fxStars(d.x,d.y);return true}
   const abs=abList(c.p);
@@ -2892,11 +2896,11 @@ function contact(d,c){
   if(act||late){
     if(act){let p=0;
       const agi=rf(Rt(c.p,'agi')),tak=rf(Rt(d.p,'tak'));
-      if(!G.demo){const A=Rt(c.p,'agi'),S=Rt(c.p,'str'),V=Rt(c.p,'spd'),T=Rt(d.p,'tak'),DS=Rt(d.p,'str'),q=G.mv.q,tt=TKT[d.tt||'sq'],right=mt===tt.m;
+      if(!G.demo){const A=Rt(c.p,'agi'),S=Rt(c.p,'str'),V=Rt(c.p,'spd'),T=Rt(d.p,'tak'),DS=Rt(d.p,'str'),q=G.mv.q,tt=TKT[d.tt||'sq'],right=!d.tt||mt===tt.m;
         const edge=mt==='juke'||mt==='spin'?A-T:mt==='hurdle'?(V+A)/2-T:S-(T+DS)/2;
         if(mt==='hurdle'&&tt.m!=='hurdle'){p=(q==='perfect'?.1:.03)+edge*.002}
         else{p=(q==='perfect'?.8:q==='good'?.55:.2)+edge*.012;if(G.mv.elite)p+=.08;if(c.zone)p+=.12;if(q==='perfect'&&G.mv.chain)p+=Math.min(.1,G.mv.chain*.04)}
-        p=clamp(p,.03,.95);{const ab1=c.p&&c.p.abil,pf=q==='perfect',abm={ankle:'juke',truck:'stiff',superman:'hurdle',matrix:'spin'}[ab1],abb={clone:'juke',glitchstep:'juke',shockwave:'stiff'}[ab1],auto=pf&&((abm===mt&&(right||Math.random()<ECON.abOff))||(abb===mt&&Math.random()<ECON.abBroad));if(auto){p=1;G.abFire={type:ab1,d}}else if(c.freeBeat>0){p=1;c.freeBeat=0}}G.lastMv={t:mt,p,A,S,V,T,q,tt:d.tt,right};if(G.forced)p=G.forced==='beat'?1:0;
+        p=clamp(p,.03,.95);{const ab1=c.p&&c.p.abil,pf=q==='perfect',abm={ankle:'juke',truck:'stiff',superman:'hurdle',matrix:'spin'}[ab1],abb={clone:'juke',glitchstep:'juke',shockwave:'stiff'}[ab1],auto=pf&&((abm===mt&&(right||Math.random()<ECON.abOff))||(abb===mt&&Math.random()<ECON.abBroad)||(right&&(abm||abb)&&Math.random()<ECON.abAny));if(auto){p=1;G.abFire={type:ab1,d}}else if(c.freeBeat>0){p=1;c.freeBeat=0}}G.lastMv={t:mt,p,A,S,V,T,q,tt:d.tt,right};if(G.forced)p=G.forced==='beat'?1:0;
         if(Math.random()<p){if(right&&q==='perfect'){G.juice=Math.min(G.jmax,G.juice+1);G.jPop=.3;G.hot++;fxWave(c,G.hot>=2?'#ffb020':'#6cff8a',true);if(G.hot>=2)fxWave(c,'#fff')}else{G.hot=0;fxWave(c,'#fff')}beat(d,mt,c);return false}
         G.hot=0;
         return tackleAnim(d,c,{juke:'ankle',spin:'wrap',hurdle:'undercut',stiff:'drag'}[mt])}
@@ -3095,7 +3099,7 @@ function passStep(dt){
   if(G.phase==='live'&&q.hasBall&&G.t>10)return sack(nearest(G.ents.filter(d=>d.side==='D'),q));
 }
 function sack(d){
-  const q=G.qb;if(!G.demo&&q.p&&hasAb(q.p,'houdini')&&(G.houN||0)<2){G.houN=(G.houN||0)+1;d.down=1.6;d.tryCD=1.6;d.vx=d.vy=0;q.x-=2.2;q.y+=q.y<d.y?-1.2:1.2;q.escT=.4;abCine('houdini',q,d);return}
+  const q=G.qb;if(!G.demo&&(q.houT||0)>G.t)return;if(!G.demo&&q.p&&hasAb(q.p,'houdini')&&(G.houN||0)<2){G.houN=(G.houN||0)+1;d.down=1.6;d.tryCD=1.6;d.vx=d.vy=0;for(const o of G.ents)if(o.side==='D'&&o!==d&&o.down<=0&&dist(o,q)<3.4){o.down=1.1;o.tryCD=1.3;o.vx=o.vy=0}q.x-=2.2;q.y+=q.y<d.y?-1.2:1.2;q.escT=.4;q.houT=G.t+1.4;abCine('houdini',q,d);return}
   if(q.ab.has('escape')&&!G.escUsed){G.escUsed=true;d.down=1;d.tryCD=1.5;d.vx=d.vy=0;q.faceLock=true;q.escT=.4;q.y+=q.y<d.y?-1.2:1.2;q.x-=.6;toast('ESCAPE ARTIST!',true);slowmo(.4,.4);fxDust(q.x,q.y,10);return}q.down=1.6;d.down=1.2;d.vx=d.vy=0;stat(q.p,'psk');stat(d.p,'sck');stat(d.p,'tkl');shake(4);fxDust(q.x,q.y,12);fxStars(q.x,q.y);G.cheer=.6;
   if(Math.random()<.05){q.hasBall=false;if(Math.random()<.55)return endPlay('fumlost',q.x,'STRIP SACK! Recovered by '+nm(d.p));toast('FUMBLE! Your team recovers')}
   G.hstop=.09;d.down=0;d.flexT=1.4;q.down=1.8;fxSpark(q.x,q.y,'#ff5a47');
@@ -5582,7 +5586,7 @@ const ECON={
   // coins per quick match
   qWin:350, qWinPerOvr:30, qWinMin:200, qWinMax:650, qTie:150, qLoss:100, marginPer:5, marginMax:100,
   // abilities: chance a highlight move fires on a perfect press when the tackle type is NOT its counter
-  abOff:.4, abBroad:.7           // broad ones (Shadow Clone, Glitch Step, Shockwave) fire on most perfect presses of their move
+  abOff:.6, abAny:.5, abBroad:.7           // broad ones (Shadow Clone, Glitch Step, Shockwave) fire on most perfect presses of their move
 };
 const gpl=o=>ECON.gpl0*Math.pow(ECON.gplGrow,o-70);
 const r1=v=>Math.round(v*10)/10;
@@ -6378,7 +6382,7 @@ const CRB={buf:new Map(),loading:false};
 async function crowdLoad(){if(CRB.loading)return;CRB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/crowd.json?v=20261107n').then(r=>r.json()),fetch('vo/crowd.mp3?v=20261107n').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
   for(const k in j){const [o,l]=j[k];try{CRB.buf.set(k,await c.decodeAudioData(bin.slice(o,o+l)))}catch(e){}}SND.crowdSmp()}catch(e){}}
 const SFXB={buf:new Map(),loading:false,ready:false};
-async function sfxLoad(){if(SFXB.loading)return;SFXB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/sfx.json?v=20261107s').then(r=>r.json()),fetch('vo/sfx.mp3?v=20261107s').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
+async function sfxLoad(){if(SFXB.loading)return;SFXB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/sfx.json?v=20261221a').then(r=>r.json()),fetch('vo/sfx.mp3?v=20261221a').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
   for(const k in j){const [o,l]=j[k];try{const b=await c.decodeAudioData(bin.slice(o,o+l));const base=k.replace(/_\d+$/,'');if(!SFXB.buf.has(base))SFXB.buf.set(base,[]);SFXB.buf.get(base).push(b)}catch(e){}}SFXB.ready=true}catch(e){}}
 // play a recorded sound: random take, slight pitch jitter so repeats don't sound copy-pasted
 function sP(k,v=1,o={}){const c=AC,L=SFXB.buf.get(k);if(!c||!BUS||!L||!L.length||AUD.sfx<=0)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=L[Math.floor(Math.random()*L.length)];const j=o.jit??.035;s.playbackRate.value=(o.rate||1)*(1-j+Math.random()*j*2);g.gain.value=v;s.connect(g);g.connect(o.bus||BUS.sfx);const t=c.currentTime+(o.at||0);s.start(t);if(o.max){g.gain.setValueAtTime(v,t+Math.max(0,o.max-.15));g.gain.linearRampToValueAtTime(0,t+o.max);s.stop(t+o.max+.02)}return s}
@@ -6393,8 +6397,8 @@ function sNoise(dur,o={}){const c=AC;if(!c||!BUS)return null;const t=c.currentTi
   const g=c.createGain(),v=o.vol??.3,a=o.a??.004;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);if(o.hold)g.gain.setValueAtTime(v,t+a+o.hold);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
   src.connect(f);f.connect(g);g.connect(o.bus||BUS.sfx);src.start(t,Math.random()*1.5);src.stop(t+dur+.05);return g}
 const SND={
-  click(){if(sP('ui_click',.8))return;sTone(1400,.05,{type:'square',vol:.05});sTone(2100,.03,{type:'square',vol:.03,at:.012})},
-  coin(){if(sP('ui_coin'))return;sTone(1320,.12,{type:'square',vol:.07});sTone(1980,.28,{type:'square',vol:.07,at:.07})},
+  click(){if(sP('ui_click',.8))return;sTone(1400,.05,{type:'triangle',vol:.05});sTone(2100,.03,{type:'triangle',vol:.03,at:.012})},
+  coin(){if(sP('ui_coin'))return;sTone(1320,.12,{type:'triangle',vol:.07});sTone(1980,.28,{type:'triangle',vol:.07,at:.07})},
   flip(){if(sP('pk_flip'))return;sNoise(.09,{f:3200,q:.7,vol:.18,to:1800})},
   rip(){if(sP('pk_rip'))return;sNoise(.55,{type:'highpass',f:900,to:4000,vol:.35,a:.02,hold:.2});sTone(90,.3,{vol:.25})},
   whoosh(v=1){if(sP('gm_throw',.85*v))return;sNoise(.32,{f:500,to:2600,q:.9,vol:.22*v,a:.06})},
@@ -6407,15 +6411,15 @@ const SND={
   squeak(){if(sP('gm_cut',.9))return;sTone(1700,.09,{to:2700,type:'sine',vol:.08});sNoise(.2,{f:800,to:2400,vol:.12,a:.03})},
   whistle(two){if(sP(two?'gm_whistle2':'gm_whistle',.85))return;const c=AC;if(!c||!BUS)return;const t=c.currentTime,o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();o.frequency.value=2850;l.frequency.value=28;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.12,t+.42);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(BUS.sfx);o.start(t);l.start(t);o.stop(t+.65);l.stop(t+.65)},
-  horn(){if(sP('gm_horn'))return;for(const [f,d] of [[147,1.4],[185,1.4],[220,1.4],[294,1.3]])sTone(f,d,{type:'sawtooth',vol:.06,a:.04})},
+  horn(){if(sP('gm_horn'))return;for(const [f,d] of [[147,1.4],[185,1.4],[220,1.4],[294,1.3]])sTone(f,d,{type:'triangle',vol:.06,a:.04})},
   kick(){if(sP('gm_kick'))return;sTone(160,.18,{to:60,vol:.55});sNoise(.1,{type:'lowpass',f:900,vol:.3});setTimeout(()=>SND.whoosh(.7),60)},
   boom(){if(sP('gm_boom'))return;sTone(60,1.1,{to:28,vol:.5});sNoise(1.2,{type:'lowpass',f:300,to:60,vol:.45,a:.01})},
-  tier(ti){if(sP('pk_t'+Math.max(0,Math.min(4,ti))))return;const N=[[523],[523,659],[523,659,784],[392,523,659,784,1047],[262,392,523,659,784,1047]][ti]||[523];N.forEach((f,i)=>sTone(f,.5+ti*.15,{type:ti>=3?'sawtooth':'square',vol:ti>=3?.05:.06,at:i*.07}));if(ti>=3)sNoise(1.2,{type:'highpass',f:2000,to:6000,vol:.08,a:.4});if(ti>=4)SND.boom()},
-  riser(d=1.4){if(sP('pk_riser',1,{max:Math.max(.5,d),jit:0}))return;sNoise(d,{f:300,to:5000,q:2,vol:.18,a:d*.9});sTone(200,d,{to:900,type:'sawtooth',vol:.03,a:d*.9})},
-  fanfare(pk){if(sP('fan_'+pk))return;const P={ignition:[[330,'sawtooth'],[392,'sawtooth'],[523,'sawtooth']],prime:[[440,'square'],[554,'square'],[659,'square'],[880,'square']],feared:[[98,'sawtooth'],[117,'sawtooth'],[147,'sawtooth']],icon:[[523,'triangle'],[659,'triangle'],[784,'triangle'],[1047,'triangle']],throwback:[[392,'triangle'],[330,'triangle'],[392,'triangle']],breakout:[[392,'square'],[494,'square'],[587,'square']],peak:[[523,'sine'],[784,'sine'],[1047,'sine'],[1568,'sine']],origins:[[349,'triangle'],[440,'triangle']],power:[[220,'sawtooth'],[440,'sawtooth'],[880,'sawtooth']]}[pk];
+  tier(ti){if(sP('pk_t'+Math.max(0,Math.min(4,ti))))return;const N=[[523],[523,659],[523,659,784],[392,523,659,784,1047],[262,392,523,659,784,1047]][ti]||[523];N.forEach((f,i)=>sTone(f,.5+ti*.15,{type:ti>=3?'triangle':'triangle',vol:ti>=3?.05:.06,at:i*.07}));if(ti>=3)sNoise(1.2,{type:'highpass',f:2000,to:6000,vol:.08,a:.4});if(ti>=4)SND.boom()},
+  riser(d=1.4){if(sP('pk_riser',1,{max:Math.max(.5,d),jit:0}))return;sNoise(d,{f:300,to:5000,q:2,vol:.18,a:d*.9});sTone(200,d,{to:900,type:'triangle',vol:.03,a:d*.9})},
+  fanfare(pk){if(sP('fan_'+pk))return;const P={ignition:[[330,'triangle'],[392,'triangle'],[523,'triangle']],prime:[[440,'triangle'],[554,'triangle'],[659,'triangle'],[880,'triangle']],feared:[[98,'triangle'],[117,'triangle'],[147,'triangle']],icon:[[523,'triangle'],[659,'triangle'],[784,'triangle'],[1047,'triangle']],throwback:[[392,'triangle'],[330,'triangle'],[392,'triangle']],breakout:[[392,'triangle'],[494,'triangle'],[587,'triangle']],peak:[[523,'sine'],[784,'sine'],[1047,'sine'],[1568,'sine']],origins:[[349,'triangle'],[440,'triangle']],power:[[220,'triangle'],[440,'triangle'],[880,'triangle']]}[pk];
     if(!P)return;P.forEach(([f,t],i)=>sTone(f,.7,{type:t,vol:.055,at:i*.1}));if(pk==='feared')sNoise(.6,{type:'lowpass',f:400,vol:.3});if(pk==='ignition')sNoise(1.2,{f:600,q:.5,vol:.12,a:.2})},
-  step(){if(sP('gm_step',.7,{jit:.08}))return;sNoise(.04,{type:'lowpass',f:500,vol:.06})},
-  tab(){if(!sP('ui_tab'))SND.click()},back(){if(!sP('ui_back'))SND.click()},open(){sP('ui_open',.8)},err(){if(!sP('ui_error'))sTone(160,.18,{type:'square',vol:.08})},
+  step(){if(sP('gm_step',.6,{jit:.06}))return;sNoise(.04,{type:'lowpass',f:400,vol:.03})},
+  tab(){if(!sP('ui_tab'))SND.click()},back(){if(!sP('ui_back'))SND.click()},open(){sP('ui_open',.8)},err(){if(!sP('ui_error'))sTone(160,.18,{type:'triangle',vol:.08})},
   coins(){if(!sP('ui_coins'))SND.coin()},start(){if(!sP('ui_start'))SND.coin()},win(){if(!sP('ui_success'))SND.coin()},equip(){if(!sP('ui_equip'))SND.click()},pick(){sP('ui_select',.8)},levelup(){if(!sP('ui_levelup'))SND.coin()},swish(){sP('ui_swish',.7)},
   bid(){if(!sP('auc_bid'))SND.coin()},outbid(){sP('auc_outbid')},sold(){if(!sP('auc_win'))SND.coin()},shake(){sP('pk_shake')},walkout(){sP('pk_walkout')},
   ability(x){if(!sP(x?'gm_xfactor':'gm_ability',x?1:.85))SND.whoosh(1)},shutter(){if(!sP('gm_shutter'))SND.flip()},buzzer(){if(!sP('gm_buzzer'))SND.horn()},firstdown(){sP('gm_firstdown',.6)},set(){sP('gm_set',.7)},
@@ -6507,7 +6511,7 @@ function voQueueNames(){if(!G)return;const U=G.userT,O=G.oppT,sk=['QB','RB','WR1
 const VO_STAR=()=>{const R=G.userT.roster;return ['QB','RB','WR1','WR2','TE'].map(k=>R[k]).filter(Boolean).sort((a,b)=>(b.ovr||0)-(a.ovr||0))[0]};
 function boothAI(){if(!G||G.demo)return;audWake();voLoad();voQueueNames();VO.pl={said:{}};VO.kicked=false;VO.abN={};VO.abT={};VO.hot=new Set();VO.big=new Map();VO.sit={};VO.halfBack=0;
   const home=G.userHome?G.userT:G.oppT,away=G.userHome?G.oppT:G.userT,star=VO_STAR();
-  const go=(n=0)=>{if(!G||G.demo)return;if(!VO.bank&&n<20)return setTimeout(()=>go(n+1),400);
+  const go=(n=0)=>{if(!G||G.demo)return;if(!VO.bank&&n<20)return setTimeout(()=>go(n+1),400);if(!VO.bank)return;
     say([vv('in_welcome')],{prio:2});
     const tryN=(parts,until,then)=>{if(!G||G.demo||VO.kicked)return;if(voParts(parts)){sayLater(parts,{prio:1,until:performance.now()+20000});if(then)then();return}if(performance.now()>until){if(then)then();return}setTimeout(()=>tryN(parts,until,then),400)};
     tryN(VO.bank.clips['inh_'+home.abbr]&&VO.bank.clips['ina_'+away.abbr]?['inh_'+home.abbr,'ina_'+away.abbr]:[vv('in_r_match')],performance.now()+7000,()=>{sayLater([vv('in_r_match')],{prio:1,until:performance.now()+20000});if(star)tryN([{name:bLast(star)},'in_watch'],performance.now()+5000,()=>sayLater([vv('in_watch_r','in_r_key')],{prio:1,until:performance.now()+20000}));else sayLater([vv('in_r_key')],{prio:1,until:performance.now()+20000})})};
@@ -6576,7 +6580,7 @@ function voTick(dt){if(!G||G.demo||!VO.bank||!AC)return;const P=VO.pl;if(!P||!P.
     if(!S.room&&ahead===0&&gain>=6&&Math.hypot(c.vx,c.vy)>5){S.room=1;P.open=true;say([nmP(c.p,0),vv('mp_room')],{prio:2,cut:true,gain:1.1});SND.cheer(.8);SND.crowdLevel(1)}
     if(P.open&&ahead>1)P.open=false;
     if(P.open){for(const m of [50,40,30,20,10]){if(g<=m+.5&&g>m-3&&!P.marks.has(m)&&m<110-G.los-10){P.marks.add(m);if(m===10&&!S.score){S.score=1;say(chance(.5)?['mp_y10']:[nmP(c.p,1),'mp_score0'],{prio:2,cut:true,gain:1.15})}else say(['mp_y'+m],{prio:2,cut:true,gain:1.15});break}}}
-    if(G.ts>=1&&!P.stepT||performance.now()-(P.stepT||0)>220){if(Math.hypot(c.vx,c.vy)>3){P.stepT=performance.now();SND.step()}}}}
+    if(G.ts>=1&&!P.stepT||performance.now()-(P.stepT||0)>300){if(Math.hypot(c.vx,c.vy)>3){P.stepT=performance.now();SND.step()}}}}
 function boothMove(type,c,d){if(!G||G.demo)return;const P=VO.pl||(VO.pl={said:{}});P.mv=P.mv||[];P.mv.push({type,c,d});SND.squeak();SND.cheer(.35);
   const ch=G.mv&&G.mv.chain&&G.mv.q==='perfect',now=performance.now();if(!ch&&now-(P.mvT||0)<900)return;P.mvT=now;if(ch&&P.chSaid)return;if(ch)P.chSaid=1;const id=ch?'mp_chain':{juke:vv('mp_juke'),spin:'mp_spin',hurdle:'mp_hurdle',stiff:'mp_stiff',broken:vv('mp_broke')}[type];if(id)say([id],{prio:2,cut:true})}
 const AB_OFTEN=new Set(['laser','glitchroute','afterburner','pinball','toetap','pancake']);
