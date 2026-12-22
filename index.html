@@ -1018,6 +1018,7 @@ body.touch #booth{top:calc(env(safe-area-inset-top,0px) + 50px)}
 .hubhelp{flex:none;align-self:flex-start;font-family:'Press Start 2P',monospace;font-size:12px;width:34px;height:34px;border:3px solid #000;background:#ffd23f;color:#000;cursor:pointer;box-shadow:2px 2px 0 #000}
 .tutbox{border:3px solid var(--edge);background:var(--bg);padding:10px;margin:10px 0}
 @media (prefers-reduced-motion:reduce){#tut .tspot,#ftip .fring{animation:none}}
+.m3ask{text-align:center}.m3ask img{display:block;width:100%;max-width:440px;max-height:36vh;object-fit:cover;margin:8px auto;border:3px solid #000}.m3ask p{margin:6px 0}.modal .panel:has(.m3ask){max-width:500px}.modal .panel:has(.m3ask) .ov-btns{justify-content:center}
 /* ===== 3D Mode: only applies while the setting is on ===== */
 #m3d,#m3h{position:absolute;inset:0;width:100%;height:100%;display:none}#m3h{touch-action:none;cursor:crosshair}
 body.m3live #crt{display:none}
@@ -5040,6 +5041,12 @@ function set3D(on,quiet){M3D.on=!!on;K.up=K.down=K.left=K.right=0;J.x=J.y=0;try{
   if(!quiet&&G&&!$('#game').classList.contains('hidden'))toast(on?'3D MODE':'2D MODE')}
 M3D.fail=msg=>{set3D(false,true);try{if(G&&!$('#game').classList.contains('hidden'))toast(msg);else utModal(`<h2>3D Mode</h2><p>${msg}</p>`,[['OK',closeModal]])}catch(e){}};
 setTimeout(()=>{let on=false;try{on=localStorage.getItem('gridiron_3d')==='1'}catch(e){}if(on)set3D(true,true);else m3Btn()},0);
+// one-time popup that offers 3D Mode, on the title or club screen once nothing else is open
+const m3Asked=()=>{try{return localStorage.getItem('gridiron_3d_ask')==='1'||localStorage.getItem('gridiron_3d')==='1'}catch(e){return true}};
+const m3Iv=setInterval(()=>{if(m3Asked()){clearInterval(m3Iv);return}const shut=q=>{const e=$(q);return !e||e.classList.contains('hidden')},open_=q=>!shut(q),T=$('#title');
+  if(!(open_('#ut')||open_('#title')&&!T.classList.contains('pre'))||!['#utm','#packov','#tut','#rv','#ftip'].every(shut))return;
+  clearInterval(m3Iv);const pickM=on=>{try{localStorage.setItem('gridiron_3d_ask','1')}catch(e){}closeModal();if(on)set3D(true,true)};
+  utModal(`<div class="m3ask"><h2>Try 3D Mode?</h2><img src="3d-preview.jpg" alt="Quarterback's view of the line before the snap" onerror="this.remove()"><p>Play in first person through the quarterback's eyes. Your team and save stay the same.</p><p class="muted">Switch back anytime in Settings.</p></div>`,[['Turn on 3D',()=>pickM(true)],['Stay in 2D',()=>pickM(false),'alt']])},500);
 function keyGuide(){
   const kb=(k,l)=>`<span><kbd>${k}</kbd> ${l}</span>`;
   if(TOUCH){const t=x=>`<span>${x}</span>`;switch(G.phase){case'pre':return t('Tap a play to call it. Then snap and hold a receiver to throw.');case'set':return G.draw?t(G.draw.stage==='pick'?'Tap the receiver whose route you want to change.':'Drag on the field to draw the route.'):t('Snap when ready. Route lets you redraw a receiver.');case'live':return G.play&&G.play.kind==='pass'&&G.qb.hasBall?t('Tap a receiver to lob it. Press and hold for a bullet.'):t('');case'air':return t('Tap CATCH (or anywhere) right before he catches it.');case'run':return t('Stick steers, push right to burst. Tap a move as a defender closes in.');case'cine':return t('Tap SKIP to skip the replay.');default:return''}}
