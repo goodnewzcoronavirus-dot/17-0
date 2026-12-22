@@ -1170,31 +1170,34 @@ function makeRatings(pos,ovr){const r={};for(const k of RSET[pos])r[k]=clamp(ovr
 const Rt=(p,k)=>(p&&p.r&&p.r[k]!=null)?p.r[k]:k==='spd'?(p?p.spd:70):(p?p.ovr:70);
 const rf=v=>clamp((v-60)/40,0,1.2);
 const NEWAB={
- truck:{n:'Truck Stick',i:'\u270A',g:'Ball carrier',fx:'A perfect stiff arm always wins on an ARM tackle, and often on others. The tackler gets launched into the sky.'},
- ankle:{n:'Ankle Breaker',i:'\u21AF',g:'Ball carrier',fx:'A perfect juke always wins on a SQUARE tackle, and often on others. The tackler spins and faceplants.'},
- superman:{n:'Superman',i:'\u2934',g:'Ball carrier',fx:'Green a hurdle on a LOW tackle and he always wins, then flies 3 extra yards.'},
- matrix:{n:'Matrix',i:'\u21BB',g:'Ball carrier',fx:'A perfect spin always wins on a HIGH tackle, and often on others. He beats the next tackler for free.'},
- clone:{n:'Shadow Clone',i:'\u{1F465}',g:'Ball carrier',fx:'Most perfect jukes win. A clone splits off and the tackler chases it.'},
- afterburner:{n:'Afterburner',i:'\u{1F525}',g:'Ball carrier',fx:'Once per run in open field he rockets off: 35% faster for 2 seconds.'},
- shockwave:{n:'Shockwave',i:'\u{1F4A5}',g:'Ball carrier',fx:'Most perfect stiff arms win and knock down every defender within 3 yards.'},
- pinball:{n:'Pinball',i:'\u{1F3B1}',g:'Ball carrier',fx:'Bounces off the first tackle of every run and keeps his feet.'},
- glitchstep:{n:'Glitch Step',i:'\u25A3',g:'Ball carrier',fx:'Most perfect jukes win and teleport him 2 yards sideways.'},
- moss:{n:'Moss',i:'\u2B06',g:'Receiver',fx:'On deep balls (15+ yards) with one defender on him, he rises over the top and wins the jump ball far more often.'},
- spidey:{n:'Spider-Man',i:'\u{1F578}\uFE0F',g:'Receiver',fx:'Snags off-target throws with one hand. Bigger green window on the catch meter.'},
+ truck:{n:'Truck Stick',i:'\u270A',g:'Ball carrier',fx:'Any stiff arm on a tackler launches him into the sky.'},
+ ankle:{n:'Ankle Breaker',i:'\u21AF',g:'Ball carrier',fx:'Any juke on a tackler drops him and everyone close.'},
+ superman:{n:'Superman',i:'\u2934',g:'Ball carrier',fx:'Any hurdle flies over the tackler for 3 extra yards.'},
+ matrix:{n:'Matrix',i:'\u21BB',g:'Ball carrier',fx:'Any spin dodges the tackler and the next one too.'},
+ clone:{n:'Shadow Clone',i:'\u{1F465}',g:'Ball carrier',fx:'A juke 5+ yards past the line splits off a clone the defense chases.'},
+ afterburner:{n:'Afterburner',i:'\u{1F525}',g:'Ball carrier',fx:'In open field, nobody within 5 yards, he rockets off 35% faster.'},
+ shockwave:{n:'Shockwave',i:'\u{1F4A5}',g:'Ball carrier',fx:'A stiff arm with 2+ defenders close knocks them all down.'},
+ pinball:{n:'Pinball',i:'\u{1F3B1}',g:'Ball carrier',fx:'Bounces off the first tackle attempt on every carry.'},
+ glitchstep:{n:'Glitch Step',i:'\u25A3',g:'Ball carrier',fx:'A juke with 2+ defenders close teleports him past them.'},
+ moss:{n:'Moss',i:'\u2B06',g:'Receiver',fx:'Wins any contested catch 15+ yards downfield.'},
+ spidey:{n:'Spider-Man',i:'\u{1F578}\uFE0F',g:'Receiver',fx:'Snags off-target and contested throws one-handed.'},
  toetap:{n:'Toe Tap',i:'\u{1F45F}',g:'Receiver',fx:'Sideline catches always stay in bounds, even slightly out.'},
- glitchroute:{n:'Glitch Route',i:'\u{1F4F6}',g:'Receiver',fx:'On his route breaks, nearby defenders glitch out and lose a step.'},
- laser:{n:'Laser Cannon',i:'\u26A1',g:'Quarterback',fx:'Bullets fly 15% faster and can never be tipped or intercepted.'},
- houdini:{n:'Houdini',i:'\u{1FA84}',g:'Quarterback',fx:'Escapes the first 2 sacks of every game in a puff of smoke.'},
- moonball:{n:'Moonball',i:'\u{1F319}',g:'Quarterback',fx:'Deep lobs hang in the stars and come down perfect. Cannot be intercepted.'},
- pancake:{n:'Pancake',i:'\u{1F95E}',g:'Lineman',fx:'On run plays he flattens his man and opens a guaranteed hole.'},
- x_train:{n:'Freight Train',i:'\u{1F682}',g:'X-Factor',x:1,k:'run',fx:'On Fire: on his next carry a train flattens everyone in his lane to the end zone.'},
- x_quake:{n:'Earthquake',i:'\u{1F30B}',g:'X-Factor',x:1,k:'run',fx:'On Fire: on his next carry the field cracks open and swallows the defenders ahead of him.'},
- x_warp:{n:'Warp Gate',i:'\u{1F300}',g:'X-Factor',x:1,k:'route',fx:'On Fire: on his next route break he warps 10 yards downfield, wide open.'},
- x_seeker:{n:'Heat Seeker',i:'\u{1F680}',g:'X-Factor',x:1,k:'target',fx:'On Fire: the next throw to him homes in like a missile. Guaranteed catch.'},
- x_wreck:{n:'Wrecking Ball',i:'\u26AB',g:'X-Factor',x:1,k:'snap',fx:'On Fire: a giant wrecking ball clears the defenders on his side of the field.'},
- x_timestop:{n:'Time Stop',i:'\u23F1\uFE0F',g:'X-Factor',x:1,k:'pocket',fx:'On Fire: time freezes and every defender stands still for 3 seconds.'},
- x_orbital:{n:'Orbital Strike',i:'\u{1F6F0}\uFE0F',g:'X-Factor',x:1,k:'throw',fx:'On Fire: his next pass is beamed down from space. Guaranteed catch.'},
- x_wall:{n:'The Wall',i:'\u{1F9F1}',g:'X-Factor',x:1,k:'snap',fx:'On Fire: on the next pass a brick wall rises and no rusher gets through for 4 seconds.'}};
+ glitchroute:{n:'Glitch Route',i:'\u{1F4F6}',g:'Receiver',fx:'Every route break (or 9 yards into a straight route) glitches nearby defenders.'},
+ laser:{n:'Laser Cannon',i:'\u26A1',g:'Quarterback',fx:'Every bullet 8+ yards is a laser: faster, and can never be picked off.'},
+ houdini:{n:'Houdini',i:'\u{1FA84}',g:'Quarterback',fx:'Escapes the first sack of each half in a puff of smoke.'},
+ moonball:{n:'Moonball',i:'\u{1F319}',g:'Quarterback',fx:'Every lob 20+ yards comes down perfect. Cannot be intercepted.'},
+ pancake:{n:'Pancake',i:'\u{1F95E}',g:'Lineman',fx:'Flattens his man on the first block of every run play.'},
+ x_train:{n:'Freight Train',i:'\u{1F682}',g:'X-Factor',x:1,k:'run',fx:'The first tacklers on every carry bounce off his train.'},
+ x_quake:{n:'Earthquake',i:'\u{1F30B}',g:'X-Factor',x:1,k:'run',fx:'Every carry starts with a quake that drops the defenders in front of him.'},
+ x_warp:{n:'Warp Gate',i:'\u{1F300}',g:'X-Factor',x:1,k:'route',fx:'His route break warps him 7 yards downfield, wide open.'},
+ x_seeker:{n:'Heat Seeker',i:'\u{1F680}',g:'X-Factor',x:1,k:'target',fx:'Every throw to him homes in like a missile. Guaranteed catch.'},
+ x_wreck:{n:'Wrecking Ball',i:'\u26AB',g:'X-Factor',x:1,k:'target',fx:'Every throw to him swings a wrecking ball through the defenders near him.'},
+ x_timestop:{n:'Time Stop',i:'\u23F1\uFE0F',g:'X-Factor',x:1,k:'pocket',fx:'Hold the ball 2 seconds in the pocket and the defense freezes for 2 seconds.'},
+ x_orbital:{n:'Orbital Strike',i:'\u{1F6F0}\uFE0F',g:'X-Factor',x:1,k:'throw',fx:'Every throw of 15+ yards is beamed down from space. Guaranteed catch.'},
+ x_wall:{n:'The Wall',i:'\u{1F9F1}',g:'X-Factor',x:1,k:'snap',fx:'On pass plays a brick wall rises and no rusher gets through for 3 seconds.'}};
+const XFRULE={x_train:{ko:'2 carries for no gain or a loss',back:'25 rush yards'},x_quake:{ko:'2 carries for no gain or a loss',back:'25 rush yards'},
+ x_warp:{ko:'2 incompletions thrown his way',back:'2 catches'},x_seeker:{ko:'2 catches for under 5 yards',back:'a 20+ yard catch'},x_wreck:{ko:'2 catches for under 5 yards',back:'a 15+ yard catch'},
+ x_timestop:{ko:'2 sacks or an interception',back:'3 completions in a row'},x_orbital:{ko:'2 sacks or an interception',back:'3 completions in a row'},x_wall:{ko:'a sack allowed',back:'the next quarter with no sack'}};
 const ABPOS={RB:['truck','ankle','superman','matrix','clone','afterburner','shockwave','pinball','glitchstep'],WR:['moss','spidey','glitchroute','afterburner','ankle','glitchstep'],TE:['moss','truck','shockwave','pinball','spidey'],QB:['laser','houdini','moonball'],OL:['pancake']};
 const XFPOS={RB:['x_train','x_quake'],WR:['x_warp','x_seeker'],TE:['x_wreck'],QB:['x_timestop','x_orbital'],OL:['x_wall']};
 const abHash=s=>{let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
@@ -1205,21 +1208,39 @@ const xfFor=(name,g,ovr,prog)=>{const L=XFPOS[g];if(!L||(ovr||0)<95)return null;
 const ABREQ={truck:['str',85],ankle:['agi',88],superman:['spd',88],matrix:['agi',88],clone:['agi',86],afterburner:['spd',91],shockwave:['str',88],pinball:['str',84],glitchstep:['agi',90],
  moss:['hnd',86],spidey:['hnd',88],toetap:['hnd',84],glitchroute:['rte',88],laser:['arm',88],houdini:['spd',78],moonball:['arm',90],pancake:['rbk',85],
  x_train:['str',90],x_quake:['str',92],x_warp:['spd',93],x_seeker:['hnd',92],x_wreck:['blk',88],x_timestop:['poc',90],x_orbital:['acc',92],x_wall:['pbk',90]};
-const abSlots=c=>{const o=effOvr(c);return o>=95?3:o>=90?2:o>=80?1:0};
-const xSlot=c=>effOvr(c)>=95||!!(c.pu&&c.ovr+(c.up||0)>=99);
-function chipInit(c){if(!c||c.eq!==undefined)return;const a=c.abO!==undefined?c.abO:abFor(c.n,c.pos,c.ovr+(c.up||0),c.prog,c.pu);const x=c.xfO!==undefined?c.xfO:xfFor(c.n,c.pos,c.ovr+(c.up||0),c.prog);c.eq=a?[a]:[];c.eqX=x||null}
+// New system: OVR opens slots, you unlock abilities for one specific player with coins, then equip them.
+const AB_OVR1=75,AB_OVR2=85,XF_OVR=92,XF_START=99,AB_REST=2;
+const ABCOST={pancake:2500,afterburner:2500,pinball:2500,houdini:4000,truck:5000,ankle:5000,superman:5000,shockwave:5000,glitchroute:5000,moonball:5000,spidey:6000,clone:6000,glitchstep:6000,laser:8000,matrix:8000,moss:8000},XFCOST=15000;
+const abCost=k=>k&&k.startsWith('x_')?XFCOST:(ABCOST[k]||5000);
+const abSlots=c=>{const o=effOvr(c);return o>=AB_OVR2?2:o>=AB_OVR1?1:0};
+const xSlot=c=>effOvr(c)>=XF_OVR;
+function chipInit(c){if(!c)return;if(c.eq===undefined){const a=c.abO!==undefined?c.abO:abFor(c.n,c.pos,c.ovr+(c.up||0),c.prog,c.pu);const x=c.xfO!==undefined?c.xfO:xfFor(c.n,c.pos,c.ovr+(c.up||0),c.prog);c.eq=a?[a]:[];c.eqX=x||null}
+  if(!c.ul)c.ul=[...new Set(c.eq||[])];if(!c.ulX)c.ulX=c.eqX?[c.eqX]:[]}
 const cardAbs=c=>{if(!c)return[];chipInit(c);return c.eq||[]};
-function chipWhy(c,k){if(!c)return'No player';const xf=k.startsWith('x_');if(!((xf?XFPOS:ABPOS)[c.pos]||[]).includes(k))return'Not for '+c.pos+'s';
-  if(xf){if(cardXf(c)===k)return'Equipped';if(!xSlot(c))return'Needs 95+ OVR';if(cardXf(c))return'X-Factor slot full'}
-  else{const e=cardAbs(c);if(e.includes(k))return'Equipped';const n=abSlots(c);if(!n)return'Needs 80+ OVR';if(e.length>=n)return n<3?'Slots full ('+(n===1?'90':'95')+'+ OVR adds one)':'Slots full'}
-  const q=ABREQ[k];if(q&&cRat(c,q[0])<q[1])return'Needs '+RLAB[q[0]]+' '+q[1];return''}
-function chipEquip(c,k){if(chipWhy(c,k)||!(UT.chips[k]>0))return false;try{SND.equip()}catch(_){}UT.chips[k]--;if(k.startsWith('x_'))c.eqX=k;else c.eq=[...cardAbs(c),k];utSave();return true}
-function chipRemove(c,k){chipInit(c);if(k.startsWith('x_')){if(c.eqX!==k)return;c.eqX=null}else{if(!c.eq.includes(k))return;c.eq=c.eq.filter(a=>a!==k)}UT.chips[k]=(UT.chips[k]||0)+1;utSave()}
-function chipReturn(c){if(!c||!UT)return;UT.chips=UT.chips||{};chipInit(c);for(const k of c.eq||[])UT.chips[k]=(UT.chips[k]||0)+1;if(c.eqX)UT.chips[c.eqX]=(UT.chips[c.eqX]||0)+1;c.eq=[];c.eqX=null}
-function chipGive(k,n=1){UT.chips=UT.chips||{};UT.chips[k]=(UT.chips[k]||0)+n}
+const abPosOK=(c,k)=>!!c&&((k.startsWith('x_')?XFPOS:ABPOS)[c.pos]||[]).includes(k);
+const abUnl=(c,k)=>{if(!c)return false;chipInit(c);return(k.startsWith('x_')?c.ulX:c.ul).includes(k)};
+// why this player can't run this ability right now ('' = he can)
+function chipWhy(c,k){if(!c)return'No player';const xf=k.startsWith('x_');if(!abPosOK(c,k))return'Not for '+c.pos+'s';
+  if(!abUnl(c,k))return'Locked';
+  if(xf){if(cardXf(c)===k)return'Equipped';if(!xSlot(c))return'Needs '+XF_OVR+'+ OVR'}
+  else{const e=cardAbs(c);if(e.includes(k))return'Equipped';const n=abSlots(c);if(!n)return'Needs '+AB_OVR1+'+ OVR';if(e.length>=n)return n<2?'Slot full ('+AB_OVR2+'+ OVR adds one)':'Slots full'}
+  return''}
+function chipEquip(c,k){if(chipWhy(c,k))return false;try{SND.equip()}catch(_){}if(k.startsWith('x_'))c.eqX=k;else c.eq=[...cardAbs(c),k];utSave();return true}
+function chipUnlock(c,k,free){chipInit(c);if(!abPosOK(c,k))return false;if(abUnl(c,k))return true;const pr=abCost(k);if(!free){if((UT.coins||0)<pr)return false;UT.coins-=pr}
+  (k.startsWith('x_')?c.ulX:c.ul).push(k);try{SND.coin()}catch(_){}
+  if(k.startsWith('x_')){if(!cardXf(c))c.eqX=k}else if(cardAbs(c).length<2)c.eq=[...cardAbs(c),k];utSave();return true}
+function chipRemove(c,k){chipInit(c);if(k.startsWith('x_')){if(c.eqX===k)c.eqX=null}else c.eq=c.eq.filter(a=>a!==k);utSave()}
+function chipReturn(c){} // unlocked abilities belong to the player they were bought for
+function chipCarry(from,to){if(!from||!to)return;chipInit(from);chipInit(to);to.ul=[...new Set([...to.ul,...from.ul])];to.ulX=[...new Set([...to.ulX,...from.ulX])];if(!to.eq.length)to.eq=from.eq.slice(0,2);if(!to.eqX&&from.eqX)to.eqX=from.eqX}
+const CHIPCOIN={ab:2000,x:6000};
+const chipVal=k=>k&&k.startsWith('x_')?CHIPCOIN.x:CHIPCOIN.ab;
+function chipGive(k,n=1){const v=chipVal(k)*n;UT.coins=(UT.coins||0)+v;return v} // old chip drops now pay coins for unlocks
 const ALLAB=[...new Set(Object.values(ABPOS).flat())],ALLXF=[...new Set(Object.values(XFPOS).flat())];
 function chipRandom(x){const L=x?ALLXF:ALLAB;return L[Math.floor(Math.random()*L.length)]}
-function chipsMigrate(){if(!UT)return;UT.chips=UT.chips||{};if(UT.chipV)return;for(const c of UT.cards)chipInit(c);for(let i=0;i<3;i++)chipGive(chipRandom(false));chipGive(chipRandom(true));UT.chipV=1;utSave()}
+function chipsMigrate(){if(!UT)return;UT.chips=UT.chips||{};if((UT.chipV||0)>=2)return;
+  for(const c of UT.cards)chipInit(c);
+  let coins=0;for(const [k,n] of Object.entries(UT.chips))if(n>0)coins+=chipGive(k,n);UT.chips={};
+  const had=UT.chipV>=1;UT.chipV=2;utSave();if(had)setTimeout(()=>{try{toastUT(coins?`New ability system: spare chips became ${fmtN(coins)} coins. Unlock abilities on any player's card.`:`New ability system: unlock and equip abilities on each player's card.`)}catch(_){}},1200)}
 const cardAb=c=>c?(cardAbs(c)[0]||null):null;
 const cardXf=c=>{if(!c)return null;chipInit(c);return c.eqX||null};
 const ABDEF={
@@ -2208,7 +2229,7 @@ function startMatch(o){try{dfxClose()}catch(e){}
   G={intM:D.intM,covM:D.covM,rushM:D.rush||1,simB:D.sim||0,m:o.m,userT:o.userT,oppT:o.oppT,userHome:o.userHome,playoff:o.playoff,onEnd:o.onEnd,customFn:o.custom,saveFn:o.save,c:{q:1,clock:qLen,qLen},otLen:Math.round(qLen*2/3),
      su:0,so:0,timeouts:3,pending:0,ot:null,phase:'idle',ents:[],engs:[],camX:60,anim:0,cheer:0,down:0,poss:null,meter:null,ball:null,carrier:null,
      parts:[],sparts:[],ghosts:[],trail:[],zoom:1,zoomT:1,shake:0,ts:1,slowT:0,mvCD:0,pb:null};
-  G.dplan=defPlan(o.oppT);G.box=newBox();G.zone=new Map();G.cool={};G.pre=new Map([...new Set(Object.values(o.userT.roster))].filter(Boolean).map(p=>[p,Object.assign({},p.s||{})]));if(!o.noObj)G.objs=pickObjs();
+  G.dplan=defPlan(o.oppT);G.box=newBox();G.zone=new Map();G.abRest=new Map();G.pn=0;for(const p0 of new Set(Object.values(o.userT.roster)))if(p0&&p0.xf)G.zone.set(p0,{on:(p0.ovr||0)>=XF_START,m:0,c:{}});G.cool={};G.pre=new Map([...new Set(Object.values(o.userT.roster))].filter(Boolean).map(p=>[p,Object.assign({},p.s||{})]));if(!o.noObj)G.objs=pickObjs();
   buildField();loadThree().then(()=>pxWarm(G)).catch(()=>{});
   const win=Math.random()<.5;G.openRecv=win?'U':'O';G.poss=G.openRecv;G.yard=kickStart();
   show('game');updateBoard();hint('');
@@ -2582,7 +2603,7 @@ function doSpike(){if(!G||G.phase!=='set'||!G.pending)return;const secs=Math.min
   if(G.down>4){updateBoard();return overlay('<h3>Turnover on downs</h3>',[['Continue',()=>endPossession('U',{ev:null,next:100-G.yard})]])}updateBoard();clockPill();tcKey=''}
 function snap(){
   try{scorerHide();spotHide()}catch(e){}
-  if(!G||G.phase!=='set'||G.draw)return;
+  if(!G||G.phase!=='set'||G.draw)return;G.pn=(G.pn||0)+1;
   if(G.pending>0){const run=tempoRun(),from=G.c.clock;const ev=tick(G.c,run);G.pending=0;updateBoard();clockAnim(from,G.c.clock);
     if(ev.includes('tmw'))toast('TWO-MINUTE WARNING');if(ev.includes('q')){toast('END OF QUARTER');try{SND.buzzer()}catch(_){}}
     const ee=evEnd(ev);if(ee){G.phase='idle';return overlay(`<h3>${ee==='half'?'End of the half':'Time expires'}</h3><p class="big">${G.userT.abbr} ${G.su} - ${G.so} ${G.oppT.abbr}</p>`,[['Continue',()=>endPossession('U',{ev:ee,next:kickStart()})]])}}
@@ -2601,7 +2622,7 @@ function snap(){
 }
 
 // ================= physics =================
-function routeBreak(e){if(!G.demo&&e.side==='O'&&e.p&&G.qb&&G.qb.hasBall&&G.phase==='live'){if(xfTry(e,'route',{D:nearest(G.ents.filter(d=>d.side==='D'),e)}))return;if(hasAb(e.p,'glitchroute')){for(const d of G.ents)if(d.side==='D'&&dist(d,e)<5)d.stumT=Math.max(d.stumT||0,.8);if(!e.grU&&Math.random()<.5){e.grU=1;abCine('glitchroute',e,nearest(G.ents.filter(d=>d.side==='D'),e))}}}for(const d of G.ents){if(d.side!=='D'||d.down>0||d.rush)continue;const a=d.asg,man=a&&a.t==='man'&&a.r===e;if(!man&&!(a&&a.t==='zone'&&dist(d,e)<4))continue;
+function routeBreak(e){if(!G.demo&&e.side==='O'&&e.p&&G.qb&&G.qb.hasBall&&G.phase==='live'){if(xfTry(e,'route',{D:nearest(G.ents.filter(d=>d.side==='D'),e)}))return;if(hasAb(e.p,'glitchroute')){for(const d of G.ents)if(d.side==='D'&&dist(d,e)<5)d.stumT=Math.max(d.stumT||0,.8);if(!e.grU){e.grU=1;abCine('glitchroute',e,nearest(G.ents.filter(d=>d.side==='D'),e))}}}for(const d of G.ents){if(d.side!=='D'||d.down>0||d.rush)continue;const a=d.asg,man=a&&a.t==='man'&&a.r===e;if(!man&&!(a&&a.t==='zone'&&dist(d,e)<4))continue;
   let t=clamp(.02+(Rt(e.p,'rte')-Rt(d.p,'cov'))*.011,0,.42)*(G.covM||1);if(!man)t*=.5;if(d.ab&&d.ab.has('lockdown'))t*=.45;if(t>.04){d.stumT=t;if(t>.28){fxDust(d.x,d.y,5);e.shook=.8}}}}
 function moveTo(e,tx,ty,spd,dt){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<.03){e.vx=e.vy=0;return}const s=Math.min(spd,d/dt);e.vx=dx/d*s;e.vy=dy/d*s;e.x+=e.vx*dt;e.y+=e.vy*dt}
 function pursue(d,c,dt,spd){const tau=clamp(.42-rf(Rt(d.p,'cov'))*.2-rf(Rt(d.p,'spd'))*.08,.12,.42);d.svx=(d.svx??c.vx)+(c.vx-(d.svx??c.vx))*Math.min(1,dt/tau);d.svy=(d.svy??c.vy)+(c.vy-(d.svy??c.vy))*Math.min(1,dt/tau);const lead=clamp(dist(d,c)/spd,0,1.3)*.8;let tx=c.x+d.svx*lead,ty=c.y+d.svy*lead;if(d.x>c.x+2)tx=Math.max(tx,c.x+.5);moveTo(d,tx,clamp(ty,.5,52.8),spd,dt)}
@@ -2731,13 +2752,13 @@ function throwBall(tx,ty,lob,rec,tt){
   let sep=9;for(const c of G.ents){if(c.side!=='D'||c.rush)continue;const cx=c.x+c.vx*T*.6,cy=c.y+c.vy*T*.6;sep=Math.min(sep,Math.hypot(cx-tx,cy-ty))}
   const qual=clamp(.12+.45*clamp(1-best/3,0,1)+.3*clamp((sep-.5)/4,0,1)+.15*rf(Rt(rec.p,'hnd'))-(press?.15*(1.2-rf(poc)*.6):0)+(lob&&d>18?.08:0)+(tt==='touch'&&d>9&&d<26?.06:0)+(tt==='bullet'&&d<14?.05:0),.04,1);
   G.ball={x0:q.x,y0:q.y,x1:tx,y1:ty,x:q.x,y:q.y,h:0,t:0,T,peak:clamp(d*.11,1.2,6)*(lob?1.8:tt==='bullet'?.6:tt==='touch'?1.3:1),rec,lob,qual,tt};
-  let abT=null;if(!G.demo&&hasAb(q.p,'laser')&&tt==='bullet'){G.ball.T*=.85;G.ball.safe=1;if(d>14)abT='laser'}if(!G.demo&&hasAb(q.p,'moonball')&&lob&&d>20){G.ball.qual=Math.min(1,qual+.3);G.ball.safe=1;G.ball.peak*=1.4;abT='moonball'}
+  let abT=null;if(!G.demo&&hasAb(q.p,'laser')&&tt==='bullet'){G.ball.T*=.85;G.ball.safe=1;if(d>=8)abT='laser'}if(!G.demo&&hasAb(q.p,'moonball')&&lob&&d>20){G.ball.qual=Math.min(1,qual+.3);G.ball.safe=1;G.ball.peak*=1.4;abT='moonball'}
   G.meter={gEnd:.97,gW:clamp((.1+.22*qual)*(q.ab.has('dime')?1.15:1)*(rec.ab.has('onehand')?1.25:1)/T,.05,.65),yW:clamp(.13/T,.05,.3),lock:null,shown:0};
   q.hasBall=false;q.throwT=.32;G.phase='air';G.airT=0;G.trail=[];
   stat(q.p,'pa');stat(rec.p,'tg');rec.target=true;
   fxDust(q.x,q.y,4);if(press)toast('THROWN UNDER PRESSURE');
   if(!G.demo){SND.whoosh();try{voEv('throw',{d,tt,rec})}catch(e){}}
-  if(!G.demo){if(!xfTry(rec,'target',{R:rec}))if(!xfTry(q,'throw',{R:rec}))if(abT)abCine(abT,q,null,{R:rec})}
+  if(!G.demo){if(!xfTry(rec,'target',{R:rec}))if(!xfTry(q,'throw',{R:rec,d}))if(abT)abCine(abT,q,null,{R:rec})}
 }
 const ballCT=b=>b.tc||b.T;
 function pathCatch(b){const recs=G.ents.filter(r=>r.side==='O'&&r!==G.qb&&!r.eng&&r.down<=0&&(r.wps||r===b.rec)&&!OL.includes(r.role));
@@ -2758,7 +2779,7 @@ function resolveCatch(){
   if(G.forceInc)return endPlay('inc',G.los,'BROKEN UP');
   const rec=b.rec;if(G.forceCatch&&rec&&dist(rec,pt)>=2.6){rec.x=pt.x-.6;rec.y=pt.y}const rd=dist(rec,pt);
   const covs=G.ents.filter(d=>d.side==='D'&&!d.rush&&d.down<=0),d=nearest(covs,pt),dd=d?dist(d,pt):99;
-  let CT=null;const airY=Math.hypot(b.x1-b.x0,b.y1-b.y0),near2=covs.filter(o=>dist(o,pt)<3.5).length,mossOK=hasAb(rec.p,'moss')&&airY>=15&&near2===1&&dd<2.2;
+  let CT=null;const airY=Math.hypot(b.x1-b.x0,b.y1-b.y0),near2=covs.filter(o=>dist(o,pt)<3.5).length,mossOK=hasAb(rec.p,'moss')&&airY>=15&&near2>=1&&dd<2.2;
   if(!G.demo&&d&&dd<2.2&&rd<2.8){const R=phys(rec.p,rec.p.pos||'WR'),Dp=phys(d.p,d.p.pos||'CB'),zb={green:6,yellow:0,red:-9,late:-14}[zone]??-14;
     const rs=Rt(rec.p,'hnd')*.45+R.jmp*.3+(R.ht-72)*1.7+zb+(rec.ab.has('onehand')?5:0)+(mossOK?14:0)+(rec.zone?8:0)+(b.lob?(R.jmp-70)*.08:0);
     const ds=Rt(d.p,'cov')*.45+Dp.jmp*.3+(Dp.ht-72)*1.7+(2.2-dd)*4.5+(d.ab.has('lockdown')?4:0)+(d.stumT>0?-8:0);
@@ -2768,8 +2789,8 @@ function resolveCatch(){
   if(G.forceInt&&d)intP=1;if(Math.random()<intP){d.x=pt.x;d.y=pt.y;d.catchT=.5;G.hstop=.12;slowmo(.35,.6);G.zoomT=1.8;fxSpark(d.x,d.y,'#ffd23f');d.flexT=1;stat(d.p,'dint');stat(QB,'pint');shake(2);return endPlay('int',pt.x,'INTERCEPTED by '+nm(d.p))}
   if(rd<2.8){
     let p={green:.94,yellow:.62,red:.25,late:.15}[zone]+(Rt(rec.p,'hnd')-75)*.005;if(CT)p=clamp(sgm(CT.m/5),.03,.97);else if(dd<2)p-=(2-dd)*.24*(rec.ab.has('onehand')?.5:1)*(rec.zone?.5:1);if(G.forceCatch)p=1;
-    if(b.safe)p=.995;if(Math.random()<clamp(p,.03,.98)){rec.x=pt.x;rec.y=pt.y;rec.catchT=.35;if(hasAb(rec.p,'toetap')&&(pt.y<2.6||pt.y>50.7)){rec.y=clamp(rec.y,1.2,52.1);G.toeT=1}const air=airY,elite=mossOK;if(d&&elite&&(zone==='green'||zone==='yellow'||b.lob)&&(!CT||CT.m>=0)&&!(G.hlCD>0)&&!G.demo){stat(QB,'pc');stat(rec.p,'rec');G.play.rec=rec;startRun(rec,null);startCU('moss',rec,d);return}
-    if(rec.ab.has('onehand')&&zone==='green'&&(dd<2.4||Math.random()<.4)){G.pendCU=G.demo?null:['onehand',rec,null];if(G.demo){rec.oneT=.55;toast('ONE-HANDED!',true)}}if(!G.demo){SND.catchSmack();try{voEv('catch',{rec,ct:CT})}catch(e){}}stat(QB,'pc');stat(rec.p,'rec');G.play.rec=rec;startRun(rec,null);fxSpark(rec.x,rec.y,zone==='green'?'#6cff8a':'#fff');if(G.toeT){G.toeT=0;if(abCine('toetap',rec,null))return}if(G.pendCU){const pc=G.pendCU;G.pendCU=null;startCU(...pc);return}if(!(rec.oneT>0)&&zone==='green')toast('GREAT CATCH');return}
+    if(rec.ab.has('onehand')&&hasAb(rec.p,'spidey'))p=Math.max(p,.82);if(b.safe)p=.995;if(Math.random()<clamp(p,.03,.98)){rec.x=pt.x;rec.y=pt.y;rec.catchT=.35;if(hasAb(rec.p,'toetap')&&(pt.y<2.6||pt.y>50.7)){rec.y=clamp(rec.y,1.2,52.1);G.toeT=1}const air=airY,elite=mossOK;if(d&&elite&&(zone==='green'||zone==='yellow'||b.lob)&&(!CT||CT.m>=0)&&!(G.hlCD>0)&&!G.demo){stat(QB,'pc');stat(rec.p,'rec');G.play.rec=rec;startRun(rec,null);startCU('moss',rec,d);return}
+    if(rec.ab.has('onehand')&&(hasAb(rec.p,'spidey')?(zone!=='green'||dd<2.4):zone==='green'&&(dd<2.4||Math.random()<.4))){G.pendCU=G.demo?null:['onehand',rec,null];if(G.demo){rec.oneT=.55;toast('ONE-HANDED!',true)}}if(!G.demo){SND.catchSmack();try{voEv('catch',{rec,ct:CT})}catch(e){}}stat(QB,'pc');stat(rec.p,'rec');G.play.rec=rec;startRun(rec,null);fxSpark(rec.x,rec.y,zone==='green'?'#6cff8a':'#fff');if(G.toeT){G.toeT=0;if(abCine('toetap',rec,null))return}if(G.pendCU){const pc=G.pendCU;G.pendCU=null;startCU(...pc);return}if(!(rec.oneT>0)&&zone==='green')toast('GREAT CATCH');return}
     if(dd<1&&Math.random()<.13)return endPlay('dpi',pt.x,'FLAG: PASS INTERFERENCE');
     if(d&&dd<1.4){d.catchT=.3;fxDust(pt.x,pt.y,5)}
     if(d&&dd<1.4){G.hstop=.06;for(let i=0;i<6;i++)G.parts.push({x:pt.x,y:pt.y,z:16,vx:rnd(-3,3),vy:rnd(-2,2),vz:rnd(10,25),life:.4,col:'#fff',s:1});G.parts.push({x:pt.x,y:pt.y,z:18,vx:rnd(-6,-2),vy:rnd(-3,3),vz:28,life:.9,col:'#8a4a1c',s:3})}
@@ -2779,7 +2800,7 @@ function resolveCatch(){
 }
 function startRunReset(){if(G){G.freeRun=false;G.runDir=null}}
 function startRun(c,rusher){startRunReset();if(rusher&&!G.demo&&rusher!=='QB')try{voEv('handoff',{c,rusher})}catch(e){}
-  G.carrier=c;G.qb.hasBall=false;G.phase='run';G.runT=0;G.chT=0;G.chasers=null;G.ball=null;G.mv=null;c.pinN=0;c.abUsed=0;c.burnT=0;c.freeBeat=0;c.abAuto=0;c.invT=0;c.boostT=0;c.dashT=0;c.holeDone=0;c.holeHit=0;c.stuffT=0;setTimeout(()=>{if(G&&G.carrier===c&&G.phase==='run')xfTry(c,'run')},0);G.jmax=jMax(c);G.juice=G.jmax;G.jReg=0;G.hot=0;G.tripleT=0;heatReset(c);G.fb=null;G.wv=[];G.teach=null;G.jFlash=0;G.jPop=0;G.rFlash=0;
+  G.carrier=c;G.qb.hasBall=false;G.phase='run';G.runT=0;G.chT=0;G.chasers=null;G.ball=null;G.mv=null;c.pinN=0;c.abUsed=0;c.mvAbN=0;c.burnT=0;c.freeBeat=0;c.abAuto=0;c.invT=0;c.boostT=0;c.dashT=0;c.holeDone=0;c.holeHit=0;c.stuffT=0;setTimeout(()=>{if(G&&G.carrier===c&&G.phase==='run')xfTry(c,'run')},0);G.jmax=jMax(c);G.juice=G.jmax;G.jReg=0;G.hot=0;G.tripleT=0;heatReset(c);G.fb=null;G.wv=[];G.teach=null;G.jFlash=0;G.jPop=0;G.rFlash=0;
   if(rusher){G.play.rusher=rusher;stat(c.p,'ra')}
   for(const e of G.engs)e.pass=false;
 }
@@ -2855,8 +2876,10 @@ function beat(d,type,c){
   if(type==='broken'){d.down=.8;fxDust(d.x,d.y,6)}
   G.cheer=Math.max(G.cheer,.8);
 }
-const hasAb=(p,k)=>!!p&&(p.abil===k||(!!p.abils&&p.abils.includes(k)));
-const abList=p=>!p?[]:p.abils&&p.abils.length?p.abils:p.abil?[p.abil]:[];
+// an ability rests for AB_REST plays after the play it fired on
+function abResting(p,k){const m=G&&G.abRest&&G.abRest.get(p),r=m&&m[k];return r!=null&&G.pn>r&&G.pn<=r+AB_REST}
+const hasAb=(p,k)=>!!p&&(p.abil===k||(!!p.abils&&p.abils.includes(k)))&&!abResting(p,k);
+const abList=p=>(!p?[]:p.abils&&p.abils.length?p.abils:p.abil?[p.abil]:[]).filter(k=>!abResting(p,k));
 const ABMOVE={ankle:'juke',truck:'stiff',superman:'hurdle',matrix:'spin',clone:'juke',glitchstep:'juke',shockwave:'stiff'};
 // knock a defender down hard enough that it reads, with KO stars while he's down
 function aKO(e,t){if(!e)return;e.down=Math.max(e.down||0,t);e.tryCD=Math.max(e.tryCD||0,t);e.dive=0;e.wind=0;e.lgT=null;e.tt=null;if(e.eng){e.eng.done=true;e.eng=null}if(G.tokD===e){G.tokD=null;G.tokCD=.3}(G.ko||(G.ko=[])).includes(e)||G.ko.push(e)}
@@ -2878,9 +2901,7 @@ function trafficContact(d,c){const S=Rt(c.p,'str'),A=Rt(c.p,'agi'),T=Rt(d.p,'tak
 // returns true when an ability, immunity or free beat stops the tackle
 function abPre(d,c){if(c.side!=='O'||G.demo)return false;
   {const act0=mvActive()||!!(G.mv&&G.mv.q&&G.mv.q!=='free'&&G.runT-G.mv.t0<=MV[G.mv.type]+.5);if(act0&&G.mv&&(c.invT>0||c.freeBeat>0)&&!((G.heat||0)>=3&&abList(c.p).some(a=>ABMOVE[a]===G.mv.type))){if(c.freeBeat>0)c.freeBeat--;
-    // a perfect move that slips the tackle can still fire the carrier's move ability
-    if(G.mv.q==='perfect'&&!G.abFire){const ab1=c.p&&c.p.abil,mt=G.mv.type,am=ABMOVE[ab1],right=!d.tt||TKT[d.tt].m===mt;if(am&&((am===mt&&(right||Math.random()<ECON.abOff))||(right&&Math.random()<ECON.abAny)))G.abFire={type:ab1,d}}
-    beat(d,G.mv.type,c);return true}}
+        beat(d,G.mv.type,c);return true}}
   if(c.invT>0){aKO(d,1.6);d.vx=(d.x-c.x)*4;d.vy=(d.y-c.y)*4;fxStars(d.x,d.y);return true}
   if(c.freeBeat>0){c.freeBeat--;aKO(d,2.5);fxStars(d.x,d.y);return true}
   const abs=abList(c.p);
@@ -2889,7 +2910,15 @@ function abPre(d,c){if(c.side!=='O'||G.demo)return false;
   const mvAbs=abs.filter(a=>ABMOVE[a]);if(mvAbs.length){const act0=mvActive()||!!(G.mv&&G.mv.q&&G.mv.q!=='free'&&G.runT-G.mv.t0<=MV[G.mv.type]+.5),hitAb=act0&&G.mv?mvAbs.find(a=>ABMOVE[a]===G.mv.type):null;
     if(hitAb&&(G.heat||0)>=3){abFire(hitAb,d,c);if(G.runHL)G.runHL.abil.push((NEWAB[hitAb]||{}).n||hitAb);heatLanded(ABMOVE[hitAb]);return true}}
   return false}
+// a carrier with a move ability fires it whenever he lands that move on a tackler (once per carry)
+const AB_COND=new Set(['shockwave','glitchstep','clone']);
+function abMoveFire(d,c){if(G.demo||!c||c.side!=='O'||!c.p||!G.mv||!mvActive()||c.mvAbN)return false;const mt=G.mv.type,near=G.ents.filter(o=>o.side==='D'&&o.down<=0&&dist(o,c)<4).length;
+  const ok=a=>ABMOVE[a]===mt&&(a==='clone'?c.x-G.los>=5:a==='glitchstep'||a==='shockwave'?near>=2:true);
+  const L=abList(c.p),a=[...L].sort((x,y)=>(AB_COND.has(y)?1:0)-(AB_COND.has(x)?1:0)).find(ok);if(!a)return false;
+  c.mvAbN=1;abFire(a,d,c);if(G.runHL)G.runHL.abil.push((NEWAB[a]||{}).n||a);return true}
 function contact(d,c){
+  if(c&&c.side==='O'&&c.xfB>0&&!G.demo){c.xfB--;aKO(d,3);d.vx=(d.x-c.x)*6;d.vy=(d.y-c.y)*6;c.invT=Math.max(c.invT||0,.35);shake(2);return false}
+  if(abMoveFire(d,c))return false;
   if(abPre(d,c))return false;
   if(c.side==='O'&&!G.demo&&G.traffic&&G.play&&G.play.kind==='run')return trafficContact(d,c);
   const behind=d.x<c.x-.4,dive=d.dive>0&&(G.demo||d.low),timed=G.mv&&G.mv.q&&G.mv.q!=='free'&&G.runT-G.mv.t0<=MV[G.mv.type]+.5,act=mvActive()||!!timed,late=!act&&mvLate(),mt=G.mv&&G.mv.type;
@@ -2900,7 +2929,7 @@ function contact(d,c){
         const edge=mt==='juke'||mt==='spin'?A-T:mt==='hurdle'?(V+A)/2-T:S-(T+DS)/2;
         if(mt==='hurdle'&&tt.m!=='hurdle'){p=(q==='perfect'?.1:.03)+edge*.002}
         else{p=(q==='perfect'?.8:q==='good'?.55:.2)+edge*.012;if(G.mv.elite)p+=.08;if(c.zone)p+=.12;if(q==='perfect'&&G.mv.chain)p+=Math.min(.1,G.mv.chain*.04)}
-        p=clamp(p,.03,.95);{const ab1=c.p&&c.p.abil,pf=q==='perfect',abm={ankle:'juke',truck:'stiff',superman:'hurdle',matrix:'spin'}[ab1],abb={clone:'juke',glitchstep:'juke',shockwave:'stiff'}[ab1],auto=pf&&((abm===mt&&(right||Math.random()<ECON.abOff))||(abb===mt&&Math.random()<ECON.abBroad)||(right&&(abm||abb)&&Math.random()<ECON.abAny));if(auto){p=1;G.abFire={type:ab1,d}}else if(c.freeBeat>0){p=1;c.freeBeat=0}}G.lastMv={t:mt,p,A,S,V,T,q,tt:d.tt,right};if(G.forced)p=G.forced==='beat'?1:0;
+        p=clamp(p,.03,.95);{const ab1=c.p&&c.p.abil,pf=q==='perfect',abm={ankle:'juke',truck:'stiff',superman:'hurdle',matrix:'spin'}[ab1],abb={clone:'juke',glitchstep:'juke',shockwave:'stiff'}[ab1],auto=false;if(auto){p=1;G.abFire={type:ab1,d}}else if(c.freeBeat>0){p=1;c.freeBeat=0}}G.lastMv={t:mt,p,A,S,V,T,q,tt:d.tt,right};if(G.forced)p=G.forced==='beat'?1:0;
         if(Math.random()<p){if(right&&q==='perfect'){G.juice=Math.min(G.jmax,G.juice+1);G.jPop=.3;G.hot++;fxWave(c,G.hot>=2?'#ffb020':'#6cff8a',true);if(G.hot>=2)fxWave(c,'#fff')}else{G.hot=0;fxWave(c,'#fff')}beat(d,mt,c);return false}
         G.hot=0;
         return tackleAnim(d,c,{juke:'ankle',spin:'wrap',hurdle:'undercut',stiff:'drag'}[mt])}
@@ -3054,7 +3083,7 @@ function simPlay(dt){
   G.t+=dt;if(!G.demo&&G.play){if(!G.pkDone&&G.t>.35){G.pkDone=1;
     const te=G.R.TE;if(te&&!xfTry(te,'snap')){if(G.play.kind==='pass')for(const k of OL){const o=G.R[k];if(o&&xfTry(o,'snap'))break}}
     if(G.play.kind==='run'&&!G.cu)for(const k of OL){const o=G.R[k];if(o&&o.p&&hasAb(o.p,'pancake')&&o.eng&&o.eng.d){const en=o.eng,dd=en.d;shed(en);dd.down=2.6;dd.tryCD=2.6;zoneAdd(o.p,.34);abCine('pancake',o,dd);break}}}
-    if(G.phase==='live'&&G.qb.hasBall&&G.t>1&&!G.cu)xfTry(G.qb,'pocket')}
+    if(G.phase==='live'&&G.qb.hasBall&&G.t>2&&!G.cu)xfTry(G.qb,'pocket')}
   for(const e of G.ents){for(const k of ['stun','down','catchT','throwT','moveT','tryCD','oneT','escT'])if(e[k]>0)e[k]-=dt;flyUpd(e,dt);launchUpd(e,dt);growUpd(e,dt)}
   if(G.demoScript)G.demoScript(dt);
   const q=G.qb,L=G.los,R=G.R;
@@ -3099,7 +3128,7 @@ function passStep(dt){
   if(G.phase==='live'&&q.hasBall&&G.t>10)return sack(nearest(G.ents.filter(d=>d.side==='D'),q));
 }
 function sack(d){
-  const q=G.qb;if(!G.demo&&(q.houT||0)>G.t)return;if(!G.demo&&q.p&&hasAb(q.p,'houdini')&&(G.houN||0)<2){G.houN=(G.houN||0)+1;d.down=1.6;d.tryCD=1.6;d.vx=d.vy=0;for(const o of G.ents)if(o.side==='D'&&o!==d&&o.down<=0&&dist(o,q)<3.4){o.down=1.1;o.tryCD=1.3;o.vx=o.vy=0}q.x-=2.2;q.y+=q.y<d.y?-1.2:1.2;q.escT=.4;q.houT=G.t+1.4;abCine('houdini',q,d);return}
+  const q=G.qb;if(!G.demo&&(q.houT||0)>G.t)return;if(!G.demo&&q.p&&hasAb(q.p,'houdini')&&G.houH!==(G.c.q<=2?1:G.c.q<=4?2:3)){G.houH=(G.c.q<=2?1:G.c.q<=4?2:3);G.houN=(G.houN||0)+1;d.down=1.6;d.tryCD=1.6;d.vx=d.vy=0;for(const o of G.ents)if(o.side==='D'&&o!==d&&o.down<=0&&dist(o,q)<3.4){o.down=1.1;o.tryCD=1.3;o.vx=o.vy=0}q.x-=2.2;q.y+=q.y<d.y?-1.2:1.2;q.escT=.4;q.houT=G.t+1.4;abCine('houdini',q,d);return}
   if(q.ab.has('escape')&&!G.escUsed){G.escUsed=true;d.down=1;d.tryCD=1.5;d.vx=d.vy=0;q.faceLock=true;q.escT=.4;q.y+=q.y<d.y?-1.2:1.2;q.x-=.6;toast('ESCAPE ARTIST!',true);slowmo(.4,.4);fxDust(q.x,q.y,10);return}q.down=1.6;d.down=1.2;d.vx=d.vy=0;stat(q.p,'psk');stat(d.p,'sck');stat(d.p,'tkl');shake(4);fxDust(q.x,q.y,12);fxStars(q.x,q.y);G.cheer=.6;
   if(Math.random()<.05){q.hasBall=false;if(Math.random()<.55)return endPlay('fumlost',q.x,'STRIP SACK! Recovered by '+nm(d.p));toast('FUMBLE! Your team recovers')}
   G.hstop=.09;d.down=0;d.flexT=1.4;q.down=1.8;fxSpark(q.x,q.y,'#ff5a47');
@@ -3152,7 +3181,7 @@ function heatLanded(mt){const c=G.carrier;if(!c||G.demo||c.side!=='O')return;con
   let add=1;const L=G.heatMoves.slice(-3);if(L.length===3&&new Set(L).size===3&&!G.tripleT){G.tripleT=1;add=2;afxPop(c,'TRIPLE THREAT','gold');G.cheer=Math.max(G.cheer,2)}
   heatSet((G.heat||0)+add);if(at3){G.heat3m=(G.heat3m||0)+1;takeoverCheck(c)}}
 function takeoverCheck(c){if(G.tko||(G.heat||0)<3||!c||!c.p)return;if(!(G.heat3m>=1||(G.heat3x!=null&&c.x-G.heat3x>=15)))return;G.tko=1;
-  const xf=c.p.xf,X=xf&&NEWAB[xf];if(X&&X.k==='run'){G.zone=G.zone||new Map();G.zone.set(c.p,{on:true,m:1});if(xfTry(c,'run')){afxPop(c,'TAKEOVER','x');if(G.runHL)G.runHL.abil.push(X.n);return}}
+  const xf=c.p.xf,X=xf&&NEWAB[xf];if(X&&X.k==='run'){if(xfTry(c,'run')){afxPop(c,'TAKEOVER','x');if(G.runHL)G.runHL.abil.push(X.n);return}}
   afxPop(c,'UNSTOPPABLE','gold');c.invT=Math.max(c.invT||0,1.2);c.boostT=Math.max(c.boostT||0,1.5)}
 function heatTick(c,dt){if(G.demo||!c||c.side!=='O')return;if(c.burstT>0)c.burstT-=dt;return;
   if(G.mvHoldT&&!G.burstDone&&performance.now()-G.mvHoldT>230){G.burstDone=true;if((G.heat||0)>=1){heatSet(G.heat-1);c.burstT=.95;fxWave(c,'#ffd23f',true);afxPop(c,'BURST','gold')}else G.jFlash=.45}
@@ -3697,13 +3726,14 @@ function cuTag(g,x,y,w,e,lab,val,state,t){g.setTransform(1,0,0,1,0,0);if(!e||!e.
 // particles in close-up world space
 function cuPart(C,x,y,n,cols,pw,grav,up){for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(pw*.3,pw);C.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-(up||0)*rnd(.5,1),g:grav??180,life:rnd(.4,1),col:pick(cols),s:pick([1,1,2])})}}
 function abCine(type,A,D,o={}){abFX(type,A,D,o);return false}
-function xfConsume(e){const z=G.zone&&G.zone.get(e.p);if(z){z.on=false;z.m=0}e.zone=false;e.scl=1;const m=G.xfN||(G.xfN=new Map());m.set(e.p,(m.get(e.p)||0)+1)}
-function xfTry(e,kind,o={}){if(!G||G.demo||!e||!e.p||!e.p.xf||!zoneOn(e.p)||G.cuPend||G.hl)return false;const X=NEWAB[e.p.xf];if(!X||X.k!==kind)return false;if(e.p.xf==='x_wall'&&!(G.play&&G.play.kind==='pass'))return false;xfConsume(e);const t=e.p.xf;
-  if(t==='x_train'||t==='x_quake'){for(const d of G.ents)if(d.side==='D'&&d.x>e.x-.5&&Math.abs(d.y-e.y)<(t==='x_train'?4:5)&&(t==='x_train'||d.x<e.x+24))aKO(d,6);e.invT=t==='x_train'?8:6;e.boostT=t==='x_train'?8:6}
-  if(t==='x_warp'){e.x=Math.min(117,e.x+10);for(const d of G.ents)if(d.side==='D'&&dist(d,e)<9)d.stumT=Math.max(d.stumT||0,1.6)}
-  if(t==='x_wreck'){for(const d of G.ents)if(d.side==='D'&&Math.abs(d.y-e.y)<9&&d.x>e.x-2&&d.x<e.x+14)aKO(d,5)}
-  if(t==='x_timestop'){for(const d of G.ents)if(d.side==='D'){d.stun=Math.max(d.stun||0,2.8)}}
-  if(t==='x_wall'){for(const d of G.ents)if(d.side==='D'&&d.rush)d.stun=Math.max(d.stun||0,4)}
+function xfConsume(e){const m=G.xfN||(G.xfN=new Map());m.set(e.p,(m.get(e.p)||0)+1)}
+function xfTry(e,kind,o={}){if(!G||G.demo||!e||!e.p||!e.p.xf||!zoneOn(e.p)||G.cuPend||G.hl)return false;const X=NEWAB[e.p.xf];if(!X||X.k!==kind)return false;if(e.p.xf==='x_wall'&&!(G.play&&G.play.kind==='pass'))return false;if(e.p.xf==='x_orbital'&&!(o.d>=15))return false;if(e.xfP===G.pn)return false;e.xfP=G.pn;xfConsume(e);const t=e.p.xf;
+  if(t==='x_train'){e.xfB=2;e.boostT=2.5}
+  if(t==='x_quake'){for(const d of G.ents)if(d.side==='D'&&d.x>e.x-.5&&d.x<e.x+7&&Math.abs(d.y-e.y)<5)aKO(d,3.5);e.invT=1;e.boostT=1.5}
+  if(t==='x_warp'){e.x=Math.min(117,e.x+7);for(const d of G.ents)if(d.side==='D'&&dist(d,e)<9)d.stumT=Math.max(d.stumT||0,1.6)}
+  if(t==='x_wreck'){for(const d of G.ents)if(d.side==='D'&&!d.rush&&dist(d,e)<6)aKO(d,3.5)}
+  if(t==='x_timestop'){for(const d of G.ents)if(d.side==='D'){d.stun=Math.max(d.stun||0,2)}}
+  if(t==='x_wall'){for(const d of G.ents)if(d.side==='D'&&d.rush)d.stun=Math.max(d.stun||0,3)}
   if((t==='x_seeker'||t==='x_orbital')&&G.ball)G.ball.safe=1;
   setTimeout(()=>{},0);abCine(t,e,o.D||null,{force:1,R:o.R});return true}
 const PX2MAPT={ankle:'ankle',truck:'truck',matrix:'matrix',superman:'superman',moss:'moss',onehand:'spidey'};
@@ -3865,6 +3895,14 @@ const OBJDEF=[
 function pickObjs(){const hasSig=Object.values(G.userT.roster).some(p=>p&&p.sig);return shuffle(OBJDEF.filter(o=>o.id!=='zone'||hasSig).slice()).slice(0,3).map(o=>Object.assign({},o,{done:false}))}
 function objTick(e,end){if(!G.objs)return;for(const o of G.objs){if(o.done)continue;let ok=false;if(e&&o.f)ok=o.f(e);if(!ok&&o.g)ok=o.g(G.box.u);if(!ok&&end&&o.end)ok=o.end(G.box.u);if(ok){o.done=true;if(!end)setTimeout(()=>{toast('OBJECTIVE DONE: +'+o.c,true);try{SND.win()}catch(_){}},900)}}}
 const objHTML=()=>{if(!G||!G.objs)return'';const n=G.objs.filter(o=>o.done).length;return`<div class="objs"><b>GOALS ${n}/3<span class="ob"><u style="width:${Math.round(n/3*100)}%"></u></span></b>${G.objs.map(o=>`<span class="oc${o.done?' done':''}">${pxIco(o.done?'check':'ball',12)}${esc(o.t)} <em>${pxIco('coin',10)}${o.c}</em></span>`).join('')}</div>`};
+function xfPlay(r,pl,gain,run){if(!G||G.demo||!G.zone||!G.userT)return;const RO=G.userT.roster,rec=pl.rec&&pl.rec.p,tgt=rec||(G.ball&&G.ball.rec&&G.ball.rec.p)||null,rusher=run&&pl.rusher?(pl.rusher==='QB'?RO.QB:RO.RB):null,sack=r.kind==='sack',int=r.kind==='int',inc=r.kind==='inc',pass=!run;
+  for(const [p,z] of G.zone){if(!p||!p.xf)continue;const c=z.c||(z.c={}),k=p.xf,was=z.on;
+    if(k==='x_train'||k==='x_quake'){if(rusher!==p)continue;if(z.on){if(gain<=0&&(c.bad=(c.bad||0)+1)>=2){z.on=false;c.yds=0}}else{c.yds=(c.yds||0)+Math.max(0,gain);z.m=Math.min(1,c.yds/25);if(c.yds>=25){z.on=true;c.bad=0}}}
+    else if(k==='x_warp'){if(z.on){if(tgt===p&&(inc||int)&&(c.bad=(c.bad||0)+1)>=2){z.on=false;c.n=0}}else if(rec===p){c.n=(c.n||0)+1;z.m=Math.min(1,c.n/2);if(c.n>=2){z.on=true;c.bad=0}}}
+    else if(k==='x_seeker'||k==='x_wreck'){const need=k==='x_seeker'?20:15;if(rec!==p)continue;if(z.on){if(gain<5&&(c.bad=(c.bad||0)+1)>=2)z.on=false}else{z.m=Math.max(z.m,Math.min(.9,gain/need));if(gain>=need){z.on=true;c.bad=0}}}
+    else if(k==='x_timestop'||k==='x_orbital'){if(!pass&&!sack)continue;if(z.on){if(int||(sack&&(c.bad=(c.bad||0)+1)>=2)){z.on=false;c.st=0}}else{if(rec&&!int){c.st=(c.st||0)+1}else c.st=0;z.m=Math.min(1,(c.st||0)/3);if(c.st>=3){z.on=true;c.bad=0}}}
+    else if(k==='x_wall'){if(z.on){if(sack){z.on=false;c.q=G.c.q}}else{if(sack)c.q=G.c.q;if(c.q==null)c.q=G.c.q;z.m=G.c.q>c.q?1:.5;if(G.c.q>c.q){z.on=true}}}
+    if(z.on!==was){z.m=z.on?1:0;const nmP=nm(p);if(z.on){G.pendZone=p;G.box.zoned++;setTimeout(()=>{try{toast(nmP+': X-FACTOR ON',true);SND.ability(true)}catch(e){}},900)}else setTimeout(()=>{try{toast(nmP+': X-FACTOR KNOCKED OUT',true)}catch(e){}},900)}}}
 function boxPlay(r){if(!G.box||!G.play)return;const B=G.box.u,pl=G.play;B.plays++;
   const ey=r.kind==='td'?100:['inc','int'].includes(r.kind)?G.yard:clamp(Math.round(r.x-10),1,99),gain=ey-G.yard;
   const pass=pl.kind==='pass'||(pl.kind!=='run'&&!pl.rusher&&['inc','int'].includes(r.kind))||!!pl.rec,run=!!pl.rusher&&!pl.rec;
@@ -3877,6 +3915,7 @@ function boxPlay(r){if(!G.box||!G.play)return;const B=G.box.u,pl=G.play;B.plays+
   if(pl.rec)zoneAdd(pl.rec.p,.34+(gain>=15?.2:0)+(e.td?.5:0));
   if(run&&pl.rusher){const rp=pl.rusher==='QB'?G.userT.roster.QB:G.userT.roster.RB;zoneAdd(rp,(gain>=8?.3:0)+(e.td?.5:0))}
   {const ol=(run&&gain>=4)?.25:(!run&&r.kind!=='sack'&&pl.rec)?.2:0;if(ol)for(const k of['LT','LG','C','RG','RT','TE'])zoneAdd(G.userT.roster[k],ol)}
+  try{xfPlay(r,pl,gain,run)}catch(err){console.error(err)}
   objTick(e)}
 function sitCoachBase(){const d=G.fd-G.yard,dn=G.down,diff=G.su-G.so,q=G.c.q,cl=G.c.clock,late=(q>=4&&cl<=180)||(q===2&&cl<=90),rz=G.yard>=80,gl=G.yard>=93;let tip,picks;
   if(G.twoPt){tip='Two-point try: quick throws or a QB sneak.';picks=['Slant flat','Stick','QB sneak','PA crossers','Snag','Slot fade','Quick outs']}
@@ -3921,8 +3960,8 @@ function sitCoach(){
   const v={tip,picks:ps.slice(0,dn===4||B.tip.startsWith('Two-point')?3:4)};G.coachC={k:G.pbN,v};return v}
 // X-Factor zone
 const zoneOn=p=>!!(G&&G.zone&&p&&G.zone.get(p)&&G.zone.get(p).on);
-function zoneAdd(p,v){if(!G||!G.zone||!p||!p.xf||!v||G.demo)return;if(G.xfN&&(G.xfN.get(p)||0)>=2)return;let z=G.zone.get(p);if(!z){z={m:0,on:false};G.zone.set(p,z)}if(z.on)return;z.m=Math.min(1,z.m+v);if(z.m>=1){z.on=true;G.box.zoned++;G.pendZone=p;objTick(null)}}
-function zoneClear(){if(!G||!G.zone)return;let any=false;for(const z of G.zone.values()){if(z.on)any=true;z.on=false;z.m=Math.min(z.m,.34)}for(const e of G.ents||[])e.zone=false;if(any)setTimeout(()=>toast('ZONE LOST'),400)}
+function zoneAdd(p,v){return;if(!G||!G.zone||!p||!p.xf||!v||G.demo)return;if(G.xfN&&(G.xfN.get(p)||0)>=2)return;let z=G.zone.get(p);if(!z){z={m:0,on:false};G.zone.set(p,z)}if(z.on)return;z.m=Math.min(1,z.m+v);if(z.m>=1){z.on=true;G.box.zoned++;G.pendZone=p;objTick(null)}}
+function zoneClear(){return;if(!G||!G.zone)return;let any=false;for(const z of G.zone.values()){if(z.on)any=true;z.on=false;z.m=Math.min(z.m,.34)}for(const e of G.ents||[])e.zone=false;if(any)setTimeout(()=>toast('ZONE LOST'),400)}
 const XFI={ankle:'AB',matrix:'MX',superman:'SM',truck:'TS',onehand:'1H'};
 const glowC=new WeakMap();
 function glowOf(img,col){let m=glowC.get(img);if(!m){m={};glowC.set(img,m)}if(!m[col])m[col]=tinted(img,col);return m[col]}
@@ -4336,7 +4375,7 @@ const aImg=(e,pose,fr,ball,face)=>sprite({side:e.side,skin:e.skin,face:face??e.f
 const aCur=e=>{const [p,f]=e.fxPose?[e.fxPose,e.fxFr||0]:poseOf(e);return aImg(e,p,f,e===G.carrier||(e===G.qb&&e.hasBall))};
 const aSX=e=>sxW(e.x),aSY=e=>syW(e.y);
 const aTeam=e=>e&&e.side==='D'?G.oppT:G.userT;
-function abFX(type,A,D,o={}){const def=AFX[type];if(!G||!A||!def)return false;if(type==='toetap'&&A.y>3.5&&A.y<49.8)return false;try{if(A.side!=='D'){boothAB(type,A);SND.ability(type.startsWith('x_'))}}catch(e){}
+function abFX(type,A,D,o={}){const def=AFX[type];if(!G||!A||!def)return false;if(!G.demo&&A.p&&G.abRest&&!type.startsWith('x_')&&NEWAB[type]){const m=G.abRest.get(A.p)||{};m[type]=G.pn;G.abRest.set(A.p,m)}if(type==='toetap'&&A.y>3.5&&A.y<49.8)return false;try{if(A.side!=='D'){boothAB(type,A);SND.ability(type.startsWith('x_'))}}catch(e){}
   const f={k:type,A,D:D||null,R:o.R||null,t:0,dur:def.dur,xf:type.startsWith('x_'),d:{},fl:[],touched:new Set()};
   f.own=e=>{if(e){e.fx=1;f.touched.add(e)}return e};
   try{def.init&&def.init(f)}catch(err){console.error(err)}
@@ -4351,7 +4390,7 @@ function afxTick(rdt){const L=G.afx;if(L&&L.length){for(const f of L){f.t+=rdt;c
   if(G.pops&&G.pops.length){for(const p of G.pops)p.t+=rdt;G.pops=G.pops.filter(p=>p.t<1.5)}}
 function afxKO(g){const L=G.ko;if(!L||!L.length)return;G.ko=L.filter(e=>e.down>0&&G.ents.includes(e));for(const e of G.ko){const x=aSX(e)+(e.fxOX||0),y=aSY(e)-Math.round(e.fxZ||0);if(e.fxZ>2)continue;g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,aSY(e),10,4,0,0,7);g.fill();g.globalAlpha=1;for(let i=0;i<3;i++){const a=G.anim*6+i*2.094,sx=Math.round(x+Math.cos(a)*10),sy=Math.round(y-13+Math.sin(a)*3.5),c=i%2?'#fff':'#ffd23f';AP(g,sx-3,sy-1,7,3,'#000');AP(g,sx-1,sy-3,3,7,'#000');AP(g,sx-2,sy,5,1,c);AP(g,sx,sy-2,1,5,c);AP(g,sx-1,sy-1,3,3,c)}}}
 function xfMeters(g){if(!G.zone||G.demo||!['pre','set'].includes(G.phase)||G.poss!=='U')return;g.textAlign='center';g.textBaseline='middle';
-  for(const e of G.ents){if(e.side!=='O'||!e.p||!e.p.xf)continue;const z=G.zone.get(e.p),m=z?z.m:0,on=!!(z&&z.on),done=G.xfN&&(G.xfN.get(e.p)||0)>=2;if(done)continue;const x=sxW(e.x),y=syW(e.y)-AY-9;
+  for(const e of G.ents){if(e.side!=='O'||!e.p||!e.p.xf)continue;const z=G.zone.get(e.p),m=z?z.m:0,on=!!(z&&z.on);const x=sxW(e.x),y=syW(e.y)-AY-9;
     if(on){if(Math.floor(G.anim*6)%2){g.font='7px "Press Start 2P", monospace';AP(g,x-23,y-5,46,10,'#000');g.fillStyle='#ff8a2a';g.fillText('ON FIRE',x,y)}continue}
     AP(g,x-9,y-2,18,5,'#000');AP(g,x-8,y-1,Math.round(16*m),3,m>.66?'#ff6a1a':'#ffb020');for(let i=1;i<3;i++)AP(g,x-8+Math.round(16*i/3),y-1,1,3,'#000');AP(g,x-13,y-3,3,5,'#ff6a1a');AP(g,x-12,y-4,1,2,'#ffd23f')}}
 function afxDraw(g,layer){if(layer==='over'){afxKO(g);xfMeters(g)}const L=G.afx;if(L)for(const f of L){const d=AFX[f.k][layer];if(d)try{d(g,f,aCl(f.t/f.dur))}catch(err){}}if(layer==='over')afxPops(g)}
@@ -5489,7 +5528,7 @@ function bSeason(){const n=$('#sNew');if(n)n.onclick=()=>{newUTSeason();renderUT
 const TABICO={play:'\u{1F3C8}',season:'\u{1F3C6}',lineup:'\u{1F4CB}',coll:'\u{1F5C2}\uFE0F',cat:'\u{1F4D6}',packs:'\u{1F381}',market:'\u{1F6D2}',path:'\u26F0\uFE0F',upgrade:'\u2B06\uFE0F',abil:'\u26A1',club:'\u{1F3DF}\uFE0F'};
 const UTTABS=[['play','Play'],['team','Team'],['cards','Cards'],['store','Store'],['pu','Power Ups'],['club','Club']];
 Object.assign(TABICO,{team:'\u{1F4CB}',cards:'\u{1F5C2}\uFE0F',store:'\u{1F381}',pu:'\u26F0\uFE0F'});
-const UTSUBS={play:[['play','Quick play'],['season','Season']],team:[['lineup','Lineup & chips'],['abil','Ability guide']],cards:[['coll','My cards'],['cat','Every player']],store:[['packs','Packs'],['auction','Auction House'],['market','Market'],['trade','Trade-ins']],pu:[['pu','Power Ups']],club:[['club','Club']]};
+const UTSUBS={play:[['play','Quick play'],['season','Season']],team:[['lineup','Lineup & abilities'],['abil','Ability guide']],cards:[['coll','My cards'],['cat','Every player']],store:[['packs','Packs'],['auction','Auction House'],['market','Market'],['trade','Trade-ins']],pu:[['pu','Power Ups']],club:[['club','Club']]};
 const UTPARENT={season:'play',play:'play',lineup:'team',abil:'team',coll:'cards',cat:'cards',packs:'store',auction:'store',market:'store',upgrade:'store',trade:'store',path:'pu',pu:'pu',club:'club',team:'team',cards:'cards',store:'store'};
 let UTSUB={play:'play',team:'lineup',cards:'coll',store:'packs',pu:'pu',club:'club'};
 // ---------- hub pixel icons ----------
@@ -5609,7 +5648,7 @@ const puGateCard=(c,g)=>UT.cards.filter(x=>!x.pu&&x.pid===c.pid&&x.ovr===g.ovr).
 const gateName=g=>g.ts.map(t=>PROGRAMS[t.p].n).join(' or ')+' '+g.ovr;
 function puPassGate(c){const g=puGateBlock(c);if(!g)return false;const x=puGateCard(c,g);if(!x)return toastUT(`You need his ${gateName(g)} card`),false;
   if((c.pxp||0)<puNeed(c)||(UT.tp||0)<puCost(c))return toastUT('He needs the fantasy points and training for this level too'),false;
-  const sl=starterSlot(x.id);chipReturn(x);UT.cards=UT.cards.filter(y=>y!==x);if(sl)UT.lineup[sl]=starterSlot(c.id)?(UT.cards.find(y=>y.pos===x.pos&&!starterSlot(y.id))||{}).id:c.id;
+  const sl=starterSlot(x.id);chipCarry(x,c);UT.cards=UT.cards.filter(y=>y!==x);if(sl)UT.lineup[sl]=starterSlot(c.id)?(UT.cards.find(y=>y.pos===x.pos&&!starterSlot(y.id))||{}).id:c.id;
   (c.gates=c.gates||{})[g.ovr]=1;c.artP=x.pk||progKey(x.prog)||'core';puTrain(c,1);for(const k of SLOTK)if(!cardById(UT.lineup[k])){const b=UT.cards.filter(y=>y.pos===SLOTGRP[k]&&!starterSlot(y.id)).sort((p,q)=>effOvr(q)-effOvr(p))[0];if(b)UT.lineup[k]=b.id;else{const f=genCard(SLOTGRP[k],null,50,61);UT.cards.push(f);UT.lineup[k]=f.id}}recalcChem();utSave();toastUT(`${c.n} absorbed his ${PROGRAMS[c.artP].n} card and is now ${effOvr(c)}`);return true}
 function puGateHTML(c){const G=puGates(c);if(!G.length)return'';const cur=c.ovr+(c.up||0);return`<div class="pg">${G.map(g=>{const ok=(c.gates||{})[g.ovr]||cur>=g.ovr&&!(c.gates||{})[g.ovr]&&false,has=!!puGateCard(c,g),passed=(c.gates||{})[g.ovr];return`<span class="${passed?'done':has?'has':''}" title="${esc(gateName(g))}"><b>${g.ovr}</b>${esc(PROGRAMS[g.ts[0].p].n.toUpperCase())}${passed?' ✓':has?' ●':''}</span>`}).join('<i>›</i>')}</div>`}
 function puTrain(c,n=1){let done=0;while(done<n&&!c.puPick&&!puGateBlock(c)&&(c.up||0)<puMax(c)&&(c.pxp||0)>=puNeed(c)&&(UT.tp||0)>=puCost(c)){UT.tp-=puCost(c);c.pxp=r1(c.pxp-puNeed(c));puLevelUp(c);done++}if(done){recalcChem();utSave();try{SND.levelup()}catch(_){}}return done}
@@ -5617,7 +5656,7 @@ const puReady=c=>c.pu&&!c.puPick&&(c.up||0)<puMax(c)&&(c.pxp||0)>=puNeed(c);
 const puToMax=c=>{let t=0,u=c.up||0;for(;u<puMax(c);u++)t+=Math.max(2,Math.ceil(gpl(c.ovr+u)*ECON.tpLevel));return t};
 function puGain(c,xp){let cap=0;for(let u=c.up||0,i=0;i<ECON.fpBank&&u<puMax(c);u++,i++)cap+=Math.max(2,Math.round((ECON.posFP[c.pos]||8)*gpl(c.ovr+u)));c.pxp=r1(Math.min(cap,(c.pxp||0)+xp));if((c.up||0)>=puMax(c))c.pxp=0;return[]}
 function puOffer(c,top){const own=new Set([...cardAbs(c),cardXf(c)].filter(Boolean));let L=(top?XFPOS:ABPOS)[c.pos]||[];L=L.filter(k=>!own.has(k));if(L.length<2)L=[...new Set([...L,...(top?ALLXF:ALLAB).filter(k=>!own.has(k))])];return shuffle(L.slice()).slice(0,2)}
-function puClaim(c,k){if(!c||!c.puPick||!c.puPick.includes(k))return;c.puPick=null;puNextPick(c);chipGive(k);const on=chipEquip(c,k);utSave();toastUT(on?`${(NEWAB[k]||{}).n} equipped on ${c.n}`:`${(NEWAB[k]||{}).n} added to your spare chips`)}
+function puClaim(c,k){if(!c||!c.puPick||!c.puPick.includes(k))return;c.puPick=null;puNextPick(c);chipUnlock(c,k,true);utSave();toastUT(`${(NEWAB[k]||{}).n} unlocked for ${c.n}${chipWhy(c,k)==='Equipped'||cardXf(c)===k?'':'. Equip it when he has a free slot'}`)}
 function uPU(){const L=UT.cards.filter(c=>c.pu).sort((a,b)=>(starterSlot(b.id)?1:0)-(starterSlot(a.id)?1:0)||effOvr(b)-effOvr(a));
   const row=c=>{const st=starterSlot(c.id),mx=puMax(c),lv=c.up||0,done=lv>=mx,cost=puCost(c),can=!done&&!c.puPick&&(UT.tp||0)>=cost,pct=Math.round((c.ovr+lv-c.ovr)/Math.max(1,mx)*100);
     const cur=c.ovr+lv,ms=ECON.milestones.find(m=>m>cur),need=puNeed(c),have=c.pxp||0,toMax=puFPtoMax(c),gms=Math.ceil(toMax/(ECON.posFP[c.pos]||8));
@@ -5813,7 +5852,7 @@ function utMatch(opp,label,info){
     else{const diff=info.ov-(userT.off+userT.def)/2;coins=win?clamp(Math.round(ECON.qWin+diff*ECON.qWinPerOvr),ECON.qWinMin,ECON.qWinMax):tie?ECON.qTie:ECON.qLoss}
     let sx=null;if(info.season){coins=0;sx=seasonAfter(win,tie,r);coins+=sx.coins}
     if(win)coins+=Math.min(ECON.marginMax,(r.su-r.so)*ECON.marginPer);coins+=r.objCoins||0;const dp=25+(win?15:0)+(r.objN||0)*20;if(UT.dream)UT.dream.pts=(UT.dream.pts||0)+dp;
-    UT.coins+=coins;if(pack)UT.packs.push(pack);UT.rec[win?'w':tie?'t':'l']++;let winChip=null;if(win&&(Math.random()<.35||(info.solo&&pack))){winChip=chipRandom(false);chipGive(winChip)}if(info.po&&win){const xk=chipRandom(true);chipGive(xk);lines.push('Playoff win: '+(NEWAB[xk]||{}).n+' X-Factor chip')}
+    UT.coins+=coins;if(pack)UT.packs.push(pack);UT.rec[win?'w':tie?'t':'l']++;let winChip=null;if(win&&(Math.random()<.35||(info.solo&&pack))){winChip=chipRandom(false);chipGive(winChip)}if(info.po&&win){const xk=chipRandom(true);chipGive(xk);lines.push('Playoff win: +'+fmtN(chipVal(xk))+' X-Factor coins')}
     const ups=[],puUps=[];
     for(const c of starters){const a=snap.get(c.id)||{},b=c.s||{},dlt=k=>(b[k]||0)-(a[k]||0);
       let xp=20+(win?15:0)+Math.round(dlt('py')/10+dlt('ptd')*15+dlt('ry')/4+dlt('cy')/4+(dlt('rtd')+dlt('ctd'))*20+dlt('tkl')*5+dlt('sck')*20+dlt('dint')*25+dlt('fgm')*10+dlt('rec')*3);
@@ -5833,7 +5872,7 @@ function utMatch(opp,label,info){
     for(const c of starters){c.s=c.s||{};c.s.gp=(c.s.gp||0)+1;if(win)c.s.w=(c.s.w||0)+1}
     const pathDone=starters.filter(c=>c.path&&pathReady(c)),unlDone=starters.filter(c=>c.unl&&unlReady(c)),unlGo=starters.filter(c=>c.unl&&!unlReady(c));
     refreshMarket();try{ahTick(true)}catch(e){}recalcChem();utSave();
-    lines.push(`+${fmtN(coins)} coins`);if(winChip)lines.push(`Win bonus: ${(NEWAB[winChip]||{}).n} chip`);if(fpTop&&fpTop[1]>0)lines.push(`Top fantasy score: ${fpTop[0].n} ${fpTop[1]} FP`);for(const c of starters.filter(c=>c.pu&&fpOf.has(c)))if((c.up||0)<puMax(c))lines.push(`${c.n}: +${fpOf.get(c)} FP${puReady(c)?(puGateBlock(c)?` · CHECKPOINT: needs his ${gateName(puGateBlock(c))} card`:' · READY TO LEVEL UP'):` (${r1(c.pxp||0)} / ${puNeed(c)})`}`);{const tg=ECON.tpGame+(win?ECON.tpWin:0);UT.tp=(UT.tp||0)+tg;lines.push(`+${tg} training`)}for(const [c,n,o0] of puUps)lines.push(`${c.n} +${fpOf.get(c)} FP: up ${n} to ${effOvr(c)} OVR${c.puPick?', pick his free chip in Power Ups':''}`);if(r.objN)lines.push(`${r.objN} of 3 objectives done (${fmtN(r.objCoins)} coins of that)`);if(UT.dream)lines.push(`+${dp} Dream Card points`);if(pack)lines.push(`+${PACKS[pack].n}`);if(sx)lines.push(...sx.lines);for(const c of unlDone)lines.push(`${c.n}'s Power Up is ready. Claim it in Power Ups.`);if(unlGo.length)lines.push('Power Up unlocks: '+unlGo.map(c=>c.n+' '+unlPct(c)+'%').join(', '));
+    lines.push(`+${fmtN(coins)} coins`);if(winChip)lines.push(`Win bonus: +${fmtN(chipVal(winChip))} ability coins`);if(fpTop&&fpTop[1]>0)lines.push(`Top fantasy score: ${fpTop[0].n} ${fpTop[1]} FP`);for(const c of starters.filter(c=>c.pu&&fpOf.has(c)))if((c.up||0)<puMax(c))lines.push(`${c.n}: +${fpOf.get(c)} FP${puReady(c)?(puGateBlock(c)?` · CHECKPOINT: needs his ${gateName(puGateBlock(c))} card`:' · READY TO LEVEL UP'):` (${r1(c.pxp||0)} / ${puNeed(c)})`}`);{const tg=ECON.tpGame+(win?ECON.tpWin:0);UT.tp=(UT.tp||0)+tg;lines.push(`+${tg} training`)}for(const [c,n,o0] of puUps)lines.push(`${c.n} +${fpOf.get(c)} FP: up ${n} to ${effOvr(c)} OVR${c.puPick?', pick his free chip in Power Ups':''}`);if(r.objN)lines.push(`${r.objN} of 3 objectives done (${fmtN(r.objCoins)} coins of that)`);if(UT.dream)lines.push(`+${dp} Dream Card points`);if(pack)lines.push(`+${PACKS[pack].n}`);if(sx)lines.push(...sx.lines);for(const c of unlDone)lines.push(`${c.n}'s Power Up is ready. Claim it in Power Ups.`);if(unlGo.length)lines.push('Power Up unlocks: '+unlGo.map(c=>c.n+' '+unlPct(c)+'%').join(', '));
     const upHtml=ups.length?`<h3>Level ups</h3><div class="cgrid pick">${[...new Set(ups)].map(c=>cardHTML(c,{sm:true,noStar:true})).join('')}</div>`:'';
     renderUT();show('ut');
     utModal(`${FBX}<div class="fbx-rw"><div><p class="kicker">${esc(label)}</p><h2>${win?'Victory':tie?'Tie':'Defeat'}</h2><p class="big">${esc(UT.club.abbr)} ${r.su} - ${r.so} ${esc(opp.abbr)}</p></div><p>${lines.join('<br>')}</p></div><p class="muted">Power Ups bank fantasy points. Spend training to level them up.</p>${upHtml}${pathDone.length?`<h3>Path to Peak complete</h3><p>${pathDone.map(c=>esc(c.n)).join(', ')} finished ${pathDone.length>1?'their':'his'} tasks. Open the Path to Peak tab to upgrade.</p>`:''}${starters.some(c=>c.path&&!pathReady(c))?`<p class="muted">Path to Peak progress: ${starters.filter(c=>c.path&&!pathReady(c)).map(c=>esc(c.n)+' '+pathPct(c)+'%').join(', ')}</p>`:''}`,pack?[['Open pack now',()=>{closeModal();openPackFromInv(UT.packs.length-1)}],['Close',closeModal,'alt']]:[['Close',closeModal]]);if(FBX){const pn=$('#utm .panel');if(pn)pn.classList.add('fbxp')}
@@ -5848,9 +5887,9 @@ function abPick(kind){const max=kind==='ab'?AB_MAX:XF_MAX,onK=kind+'On',offK=kin
   let on=(UT[onK]||[]).map(String).filter(id=>cands.some(q=>q.id===id));const off=new Set((UT[offK]||[]).map(String));
   for(const q of cands.slice().sort((a,b)=>effOvr(b.c)-effOvr(a.c))){if(on.length>=max)break;if(!on.includes(q.id)&&!off.has(q.id))on.push(q.id)}
   return{on:on.slice(0,max),cands,max}}
-const abLiveList=c=>{if(!c)return[];if(!UT)return cardAbs(c);const on=abPick('ab').on;return cardAbs(c).filter(a=>on.includes(c.id+':'+a))};
+const abLiveList=c=>{if(!c)return[];return cardAbs(c).slice(0,abSlots(c))};
 const abLive=c=>abLiveList(c).length>0;
-const xfLive=c=>!UT||!c||abPick('xf').on.includes(c.id+':'+cardXf(c));
+const xfLive=c=>!c||(!!cardXf(c)&&xSlot(c));
 function abToggle(kind,id){const P=abPick(kind),onK=kind+'On',offK=kind+'Off';let on=P.on.slice(),off=new Set((UT[offK]||[]).map(String));
   if(on.includes(id)){on=on.filter(x=>x!==id);off.add(id)}else{off.delete(id);on.push(id);while(on.length>P.max){const b=on.shift();off.add(b)}}
   UT[onK]=on;UT[offK]=[...off];utSave()}
@@ -5871,7 +5910,7 @@ let LSEL={side:'off',chip:null,back:false};
 const abName=k=>esc((NEWAB[k]||ABDEF[k]||{n:k}).n);
 function lnToken(k){const c=cardById(UT.lineup[k]),ch=LSEL.chip;if(!c)return`<button class="ltk empty" data-slot="${k}"><span class="lk">${k}</span><b>+</b></button>`;
   const n=abSlots(c),eq=cardAbs(c),xf=cardXf(c),T=TIERS[c.tier]||TIERS.gold,why=ch?chipWhy(c,ch):'',ok=ch&&!why,dim=ch&&why;
-  const dots=[0,1,2].map(i=>eq[i]?'<i class="on"></i>':i<n?'<i></i>':'<i class="lk"></i>').join('')+(XFPOS[c.pos]?(xf?'<i class="x on"></i>':xSlot(c)?'<i class="x"></i>':'<i class="x lk"></i>'):'');
+  const dots=[0,1].map(i=>eq[i]&&i<n?'<i class="on"></i>':i<n?'<i></i>':'<i class="lk"></i>').join('')+(XFPOS[c.pos]?(xf?'<i class="x on"></i>':xSlot(c)?'<i class="x"></i>':'<i class="x lk"></i>'):'');
   return`<div class="ltk card${ok?' ok':''}${dim?' dim':''}" data-slot="${k}" style="--tc:${T.c}"><span class="lk">${k}</span>${LSEL.back?`<div class="ucard mback" data-id="${c.id}" style="--tc:${T.c}"><b>${effOvr(c)}</b><em>${esc(lastNameOf(c.n))}</em>${(RSET[c.pos]||[]).map(rk=>`<span><i>${RLAB[rk]}</i>${cRat(c,rk)}</span>`).join('')}<span class="fp"><i>FP</i>${Math.round(c.fpT||0)}</span></div>`:flipHTML(c,{sm:true,noStar:true})}<span class="ld">${dots}</span>${dim&&!why.startsWith('Not for')?`<small>${esc(why)}</small>`:''}</div>`}
 function uLineup(){
   const o=teamOvr(),base=Math.round(SLOTK.reduce((a,k)=>a+effOvr(cardById(UT.lineup[k])),0)/SLOTK.length),ch=chemAvg(),A=abPick('ab'),X=abPick('xf');
@@ -5883,12 +5922,10 @@ function uLineup(){
    <div class="lu-f"><div class="lu-top"><div class="lu-ovr"><b>${o.all}</b><small>TEAM OVR</small></div><div class="lu-sub"><span>CARDS ${base}</span>${ch?`<span class="chem">+${ch} CHEM</span>`:''}<span>OFF ${o.o}</span><span>DEF ${o.d}</span></div>
      <div class="lu-side">${[['off','OFFENSE'],['def','DEFENSE'],['st','KICKERS']].map(([k,l])=>`<button class="${LSEL.side===k?'on':''}" data-side="${k}">${l}</button>`).join('')}</div></div>
      <div class="lu-field ${LSEL.side}">${R.map(r=>`<div class="lu-row">${r.map(lnToken).join('')}</div>`).join('')}</div>
-     <div class="lu-key"><span><i class="on"></i>CHIP</span><span><i></i>EMPTY SLOT</span><span><i class="lk"></i>LOCKED</span><span><i class="x on"></i>X-FACTOR</span><button class="btn" id="luFlip">${LSEL.back?'SHOW FRONTS':'FLIP FOR STATS'}</button><button class="btn" id="auto">BEST LINEUP</button></div></div>
-   <div class="lu-t"><div class="lu-th">CHIPS ${pxIco('chip',14)}</div>
-     ${sel?`<div class="lu-sel"><b>${chipLabel(sel)}</b><p>${esc((NEWAB[sel]||{}).fx||'')}</p><small>${rq?`Needs ${RLAB[rq[0]]} ${rq[1]}. `:''}Tap a glowing player to equip.</small><button class="btn" id="chipX">CANCEL</button></div>`:''}
-     <div class="lu-inv">${inv.length?inv.map(([k,n])=>`<button class="lu-chip${k===sel?' on':''}${k.startsWith('x_')?' xf':''}" data-chip="${k}">${pxIco(k.startsWith('x_')?'pu':'chip',12)}<span>${abName(k)}</span><b>×${n}</b></button>`).join(''):'<p class="muted">No spare chips. Win games and open packs to earn more.</p>'}</div>
-     <div class="lu-th">LIVE IN GAMES <span>${A.on.length}/${AB_MAX} ABILITIES · ${X.on.length}/${XF_MAX} X</span></div>
-     <div class="lu-live">${live(A,'ab')}${live(X,'xf')||''}${!A.cands.length&&!X.cands.length?'<p class="muted">Equip chips to see them here.</p>':''}</div></div></div>`;
+     <div class="lu-key"><span><i class="on"></i>ABILITY</span><span><i></i>EMPTY SLOT</span><span><i class="lk"></i>LOCKED</span><span><i class="x on"></i>X-FACTOR</span><button class="btn" id="luFlip">${LSEL.back?'SHOW FRONTS':'FLIP FOR STATS'}</button><button class="btn" id="auto">BEST LINEUP</button></div></div>
+   <div class="lu-t"><div class="lu-th">ABILITIES ${pxIco('chip',14)}</div>
+     <p class="muted" style="font-size:9px;padding:0 6px">Tap a player, then ABILITIES, to unlock and equip his loadout. Slots open at ${AB_OVR1} and ${AB_OVR2} OVR, X-Factors at ${XF_OVR}.</p>
+     <div class="lu-live">${(()=>{const rows=SLOTK.map(k=>[k,cardById(UT.lineup[k])]).filter(([,c])=>c&&(cardAbs(c).length||cardXf(c)));return rows.length?rows.map(([k,c])=>{const lv=abLiveList(c),xf=cardXf(c);return`<div class="lv${lv.length||xfLive(c)&&xf?' on':''}" data-slot2="${k}"><span>${esc(lastNameOf(c.n))}<small>${k} ${effOvr(c)}</small></span><span style="font-size:9px">${cardAbs(c).map(a=>`${lv.includes(a)?'':'<s>'}${abName(a)}${lv.includes(a)?'':'</s>'}`).join(', ')}${xf?`${cardAbs(c).length?', ':''}${xSlot(c)?'':'<s>'}${abName(xf)}${xSlot(c)?'':'</s>'}`:''}</span></div>`}).join(''):'<p class="muted">No starters have abilities yet. Open a player and unlock one.</p>'})()}</div></div></div>`;
 }
 function bLineup(){
   $('#auto').onclick=()=>{const before=teamOvr().all;UT.lineup=bestLineup();recalcChem();utSave();renderUT();const after=teamOvr().all;toastUT(after>before?`Best lineup: OVR ${before} to ${after}`:`Already your best lineup (OVR ${after})`)};
@@ -5899,7 +5936,7 @@ function bLineup(){
     if(!c)return slotPicker(k);cardScreen(c,{kind:'own'})}});
   document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{LSEL.chip=LSEL.chip===b.dataset.chip?null:b.dataset.chip;const st=SLOTK.map(k=>cardById(UT.lineup[k])).filter(Boolean),fit=st.filter(c=>!chipWhy(c,LSEL.chip||'')),pos=fit[0]&&SLOTK.find(k=>UT.lineup[k]===fit[0].id);if(LSEL.chip&&pos)LSEL.side=OFFROWS.flat().includes(pos)?'off':DEFROWS.flat().includes(pos)?'def':'st';renderUT()});
   const cx=$('#chipX');if(cx)cx.onclick=()=>{LSEL.chip=null;renderUT()};
-  document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{abToggle(b.dataset.tg,b.dataset.id);renderUT()});
+  document.querySelectorAll('[data-slot2]').forEach(b=>b.onclick=()=>{const c=cardById(UT.lineup[b.dataset.slot2]);if(c)cardScreen(c,{kind:'own',tab:'ab'})});
   document.querySelectorAll('.lv-x').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.rm.split(':');chipRemove(cardById(+id),k);renderUT()});
 }
 const SLOTW={QB:.32,RB:.15,WR1:.0625,WR2:.0625,WR3:.0625,TE:.0625,LT:.056,LG:.056,C:.056,RG:.056,RT:.056,DE1:.0875,DT1:.0875,DT2:.0875,DE2:.0875,LB1:.0833,LB2:.0833,LB3:.0833,CB1:.1,CB2:.1,S1:.1,S2:.1,K:.03,P:.02};
@@ -5961,8 +5998,8 @@ function csHigh(c){const L=(typeof reelsFor==='function'?reelsFor(c):[]),q=encod
 function csUpgrade(c){return`${c.pu?puPanel(c):''}${c.pu?`<p class="muted">Checkpoints are his other cards' ratings. Owning that card (packs, auction house, market) lets him pass, and his art changes to that program.</p>`:''}${!c.pu?`<div class="pathbox">${unlSection(c)||'<p class="muted">Regular cards keep their rating. Unlock or buy his Power Up to upgrade him.</p>'}</div>`:''}`}
 function cardScreen(c,ctx={}){if(!c)return;const own=ctx.kind==='own'||(!ctx.kind&&cardById(c.id)===c);ctx.kind=ctx.kind||(own?'own':'view');CS={c,ctx,tab:ctx.tab||'ov'};csRender()}
 function csRender(){if(!CS)return;const {c,ctx}=CS,own=ctx.kind==='own',T=TIERS[c.tier]||TIERS.gold,st=own?starterSlot(c.id):null,tb=tbOf(c.team);
-  const tabs=[['ov','OVERVIEW'],['rt','RATINGS'],['stt','STATS'],['hl','HIGHLIGHTS']];if(own)tabs.push(['up','UPGRADE']);
-  const body={ov:()=>csOverview(c,own),rt:()=>csRatings(c),stt:()=>csStats(c,own),hl:()=>csHigh(c),up:()=>csUpgrade(c)}[CS.tab]();
+  const tabs=[['ov','OVERVIEW'],['rt','RATINGS'],['stt','STATS'],['hl','HIGHLIGHTS']];if(own&&(ABPOS[c.pos]||XFPOS[c.pos]))tabs.push(['ab','ABILITIES']);if(own)tabs.push(['up','UPGRADE']);
+  const body={ov:()=>csOverview(c,own),rt:()=>csRatings(c),stt:()=>csStats(c,own),hl:()=>csHigh(c),up:()=>csUpgrade(c),ab:()=>csAbil(c)}[CS.tab]();
   const btns=[];
   if(ctx.kind==='own'){if(st)btns.push([`SWAP ${st}`,()=>{closeModal();slotPicker(st)}]);else{const sl=SLOTK.filter(k=>SLOTGRP[k]===c.pos);if(sl.length)btns.push([`START AT ${sl[0]}${sl.length>1?'…':''}`,()=>{if(sl.length===1){setSlot(sl[0],c.id);recalcChem();csRender();renderUT();return}utModal(`<h3>Start ${esc(c.n)} at</h3><div class="row">${sl.map(k=>{const cur=cardById(UT.lineup[k]);return`<button class="btn" data-ss="${k}">${k}${cur?` (over ${esc(lastNameOf(cur.n))} ${effOvr(cur)})`:''}</button>`}).join('')}</div>`,[['Back',()=>csRender(),'alt']]);document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{setSlot(b.dataset.ss,c.id);recalcChem();renderUT();csRender()})}])}
     if(!st)btns.push([`QUICK SELL +${fmtN(qsTP(c)*(c.pu?3:1))} TRAINING`,()=>sellCard(c,'tp'),'alt'])}
@@ -5981,7 +6018,21 @@ function csRender(){if(!CS)return;const {c,ctx}=CS,own=ctx.kind==='own',T=TIERS[
   m.querySelectorAll('[data-gate]').forEach(b=>b.onclick=()=>{if(puPassGate(c)){renderUT();csRender()}});
   m.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{const n=puTrain(c,1);if(n){SND.coin&&SND.coin();toastUT(`${c.n} is now ${effOvr(c)}`)}renderUT();csRender()});
   m.querySelectorAll('[data-reel]').forEach(b=>b.onclick=()=>{const r=reelsFor(c)[+b.dataset.reel];if(r)playReel(r)});
-  m.querySelectorAll('[data-pup]').forEach(b=>b.onclick=()=>{puClaim(c,b.dataset.k);renderUT();csRender()})}
+  m.querySelectorAll('[data-pup]').forEach(b=>b.onclick=()=>{puClaim(c,b.dataset.k);renderUT();csRender()});
+  m.querySelectorAll('[data-abu]').forEach(b=>b.onclick=()=>{const k=b.dataset.abu;if((UT.coins||0)<abCost(k))return toastUT('Not enough coins');if(chipUnlock(c,k)){toastUT(`${(NEWAB[k]||{}).n} unlocked for ${c.n}`);renderUT();csRender()}});
+  m.querySelectorAll('[data-abe]').forEach(b=>b.onclick=()=>{const k=b.dataset.abe;if(chipEquip(c,k)){renderUT();csRender()}else toastUT(chipWhy(c,k))});
+  m.querySelectorAll('[data-abr]').forEach(b=>b.onclick=()=>{chipRemove(c,b.dataset.abr);renderUT();csRender()})}
+function csAbil(c){chipInit(c);const o=effOvr(c),n=abSlots(c),eq=cardAbs(c),live=abLiveList(c),xf=cardXf(c),L=ABPOS[c.pos]||[],XL=XFPOS[c.pos]||[];
+  const nxt=o<AB_OVR1?`Upgrade him to ${AB_OVR1} to open his first slot.`:o<AB_OVR2?`${AB_OVR2} OVR opens a second slot.`:o<XF_OVR&&XL.length?`${XF_OVR} OVR opens his X-Factor slot.`:'';
+  const btn=(lbl,attr,on,dis)=>`<button class="btn${on?' primary':''}" ${attr} ${dis?'disabled':''} style="font-size:9px;padding:7px 9px;white-space:nowrap">${lbl}</button>`;
+  const row=k=>{const A=NEWAB[k]||{},xfk=k.startsWith('x_'),u=abUnl(c,k),onK=xfk?xf===k:eq.includes(k),isLive=xfk?onK&&xSlot(c):live.includes(k),why=chipWhy(c,k),R=XFRULE[k];
+    const act=!u?btn(`UNLOCK ${fmtN(abCost(k))}`,`data-abu="${k}"`,(UT.coins||0)>=abCost(k),(UT.coins||0)<abCost(k)):onK?btn('UNEQUIP',`data-abr="${k}"`):btn('EQUIP',`data-abe="${k}"`,!why,!!why);
+    const tag=onK?(isLive?'<b style="color:#2a8a3a">LIVE</b>':`<b style="color:#b06a00">EQUIPPED, ${xfk?'NEEDS '+XF_OVR:'NEEDS '+(n?AB_OVR2:AB_OVR1)}+ OVR</b>`):u?'<span class="muted">UNLOCKED</span>':'';
+    return`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:2px solid #0002"><div style="min-width:0"><b style="font-size:12px">${A.i||''} ${esc(A.n||k)}</b> <span style="font-size:9px">${tag}</span><div class="muted" style="font-size:10px;margin-top:3px">${esc(A.fx||'')}${R?`<br>Knocked out by ${R.ko}. Comes back after ${R.back}.`:''}</div></div>${act}</div>`};
+  return`<div class="cs-ab"><p><b>${o} OVR</b>: ${n} of 2 ability slots open${XL.length?`, X-Factor slot ${xSlot(c)?'open':'locked'}`:''}. ${nxt}</p>
+   <p class="muted" style="font-size:10px">Slots open at ${AB_OVR1} and ${AB_OVR2} OVR, the X-Factor slot at ${XF_OVR}. Unlocks belong to this player for good and you can swap what's equipped anytime. After an ability fires it rests for ${AB_REST} plays. You have ${fmtN(UT.coins||0)} coins.</p>
+   ${L.length?`<h3>Abilities</h3>${L.map(row).join('')}`:''}
+   ${XL.length?`<h3>X-Factor</h3><p class="muted" style="font-size:10px">On from kickoff only at ${XF_START} OVR. Otherwise he starts the game off and turns it on by hitting its comeback goal.</p>${XL.map(row).join('')}`:''}</div>`}
 // every card you tap, anywhere in Ultimate Team, opens the card screen (unless the page wired it to something else)
 function csWire(root){(root||document).querySelectorAll('.ucard[data-id],.ucard[data-tid],.flip[data-id]').forEach(b=>{if(b.onclick||b.closest('.flip')&&b.closest('.flip')!==b&&b.closest('.flip').onclick)return;b.onclick=e=>{e.stopPropagation();const id=+b.dataset.id,c=cardById(id);if(c)return cardScreen(c,{kind:'own'});if(b.dataset.tid)return examineTpl(b.dataset.tid)}})}
 
@@ -5989,7 +6040,7 @@ function cardDetail(id){const c0=cardById(id);if(c0)return cardScreen(c0,{kind:'
 function cardDetailOld(id){
   const c=cardById(id);if(!c)return;const st=starterSlot(id),T=TIERS[c.tier],cost=trainCost(c),canUp=c.up<capUp(c),ab=cAbil(c);
   const btns=[];
-  if(false)for(const f of UT.cards.filter(x=>x.pid===c.pid&&x.id!==id&&!starterSlot(x.id)))btns.push([`Merge ${f.prog} ${f.ovr} (+${Math.min(capUp(c)-c.up,mergeGain(c,f))})`,()=>{c.up=Math.min(capUp(c),c.up+mergeGain(c,f));chipReturn(f);UT.cards=UT.cards.filter(x=>x!==f);utSave();toastUT(`Merged: ${c.n} is now ${effOvr(c)}`);cardDetail(id);renderUT()}]);
+  if(false)for(const f of UT.cards.filter(x=>x.pid===c.pid&&x.id!==id&&!starterSlot(x.id)))btns.push([`Merge ${f.prog} ${f.ovr} (+${Math.min(capUp(c)-c.up,mergeGain(c,f))})`,()=>{c.up=Math.min(capUp(c),c.up+mergeGain(c,f));chipCarry(f,c);UT.cards=UT.cards.filter(x=>x!==f);utSave();toastUT(`Merged: ${c.n} is now ${effOvr(c)}`);cardDetail(id);renderUT()}]);
   for(const k of SLOTK.filter(k=>SLOTGRP[k]===c.pos&&UT.lineup[k]!==id))btns.push([`Start at ${k} (over ${effOvr(cardById(UT.lineup[k]))})`,()=>{setSlot(k,id);closeModal();renderUT()},'alt']);
   if(!st){btns.push([`Quick sell +${fmtN(qsTP(c))} training`,()=>sellCard(c,'tp'),'alt']);0}
   btns.push(['Close',closeModal,'alt']);
@@ -6012,7 +6063,7 @@ const TOUR=[
   {t:'Welcome to Ultimate Team',b:()=>`<p>The loop: <b>win games</b> for coins, open packs, <b>quick sell</b> extras for training, and <b>train Power Ups</b> to 99. The <b>Next up</b> box on the Play tab always tells you the one thing to do next.</p>`},
   {tab:'play',sel:'#utBody .nxu',t:'Next up',b:()=>`<p>Your to-do tiles. The glowing one is the best thing to do now. Tap it and it takes you right there.</p>`},
   {tab:'team',sel:'#auto',t:'Team',b:()=>`<p>Your lineup. Tap a slot to swap a player, or let it pick your best lineup. Same-team starters give chemistry boosts.</p>`},
-  {tab:'team',sel:'#utBody .lu-t',t:'Ability chips',b:()=>`<p>Abilities and X-Factors are <b>chips</b>. Tap a chip in the tray and every player who can use it glows. Tap him to equip it. The dots under each player are his slots.</p><p>Only <b>5 abilities and 3 X-Factors</b> work in a game, so you choose which.</p>`},
+  {tab:'team',sel:'#utBody .lu-t',t:'Abilities',b:()=>`<p>Abilities belong to players. Tap a player, open <b>ABILITIES</b>, unlock what you want for him and equip it. The dots under each player are his slots: 75 OVR opens one, 85 two, 92 the X-Factor.</p>`},
   {tab:'cards',sel:'#utBody .row',t:'Cards',b:()=>`<p>Your collection and every player in the game, including <b>Throwback legends</b>. Tap a card to start, sell or look at it. Selling keeps its chips.</p>`},
   {tab:'store',sel:'#utBody .row',t:'Store',b:()=>`<p>Packs (with exact odds and bonus chips), the Market for one specific player, and <b>Trade-ins</b> that turn bench cards into chips and packs. The Featured pack changes every week.</p>`},
   {tab:'pu',sel:'#fantasy',up:'.action',t:'Power Ups',b:()=>`<p>Every player has a <b>Power Up</b> card that grows to <b>99</b>. Get one from a Fantasy Pack (your first is free), buy any player's in Cards, or unlock it free by playing a card of him you pulled.</p><p>Power Ups level up from the <b>fantasy points</b> they score while starting. You pick a free chip at 80, 85, 90 and 95, and an X-Factor at 99. Training from quick sells is a shortcut.</p>`},
@@ -6091,7 +6142,7 @@ function bPacks(){
   const fp=$('#sFP');if(fp)fp.onclick=()=>{const F=UT.fplay,t=buildCatalog().find(x=>x.tid===F.tid);if(!t||F.bought||UT.coins<F.price)return;UT.coins-=F.price;F.bought=1;const c=cardFlair(inst(t));UT.cards.push(c);logPull(c);utSave();renderUT();revealCard(c,()=>cardScreen(c,{kind:'own'}))};
   document.querySelectorAll('[data-bund]').forEach(b=>b.onclick=()=>{const B=BUNDLES.find(x=>x.id===b.dataset.bund);if(!B||UT.coins<B.price)return;UT.coins-=B.price;UT.packs.push(...B.packs);utSave();renderUT();toastUT(`${B.n}: ${B.packs.length} packs added to My packs`)});
   document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const M=MILESTONES.find(x=>x.id===b.dataset.ms);UT.ms=UT.ms||{};if(!M||UT.ms[M.id])return;UT.ms[M.id]=1;UT.packs.push(M.pack);utSave();renderUT();toastUT(`${M.n}: ${PACKS[M.pack].n} added to My packs`)});
-  document.querySelectorAll('[data-odds]').forEach(b=>b.onclick=()=>{const P=PACKS[b.dataset.odds];utModal(`<div class="sodds"><div>${packArt(b.dataset.odds)}</div><div><h3>${esc(P.n)}</h3><p>${P.cards} cards${P.groups?' · '+P.groups.join(', ')+' only':''}${P.guar?` · ${TIERS[P.guar].n}+ guaranteed`:''}</p>${P.prog?`<p><b>Every card is from: ${P.prog.map(k=>PROGRAMS[k].n).join(', ')}</b>${P.pw?' ('+Object.entries(P.pw).map(([k,v])=>PROGRAMS[k].n+' '+Math.round(v*100)+'%').join(', ')+')':''}</p>`:''}${Object.entries(P.odds||{}).map(([t,v])=>`<div class="so"><span>${TIERS[t].n}</span><i><u style="width:${Math.max(2,Math.round(v*100))}%;background:${TIERS[t].c}"></u></i><b>${(v*100).toFixed(v<.1?1:0)}%</b></div>`).join('')}<p class="muted">Each card rolls on its own. Bonus chips can drop too.</p></div></div>`,[['Close',closeModal,'alt']])});
+  document.querySelectorAll('[data-odds]').forEach(b=>b.onclick=()=>{const P=PACKS[b.dataset.odds];utModal(`<div class="sodds"><div>${packArt(b.dataset.odds)}</div><div><h3>${esc(P.n)}</h3><p>${P.cards} cards${P.groups?' · '+P.groups.join(', ')+' only':''}${P.guar?` · ${TIERS[P.guar].n}+ guaranteed`:''}</p>${P.prog?`<p><b>Every card is from: ${P.prog.map(k=>PROGRAMS[k].n).join(', ')}</b>${P.pw?' ('+Object.entries(P.pw).map(([k,v])=>PROGRAMS[k].n+' '+Math.round(v*100)+'%').join(', ')+')':''}</p>`:''}${Object.entries(P.odds||{}).map(([t,v])=>`<div class="so"><span>${TIERS[t].n}</span><i><u style="width:${Math.max(2,Math.round(v*100))}%;background:${TIERS[t].c}"></u></i><b>${(v*100).toFixed(v<.1?1:0)}%</b></div>`).join('')}<p class="muted">Each card rolls on its own. Bonus ability coins can drop too.</p></div></div>`,[['Close',closeModal,'alt']])});
 }
 // ---- pack art v2: foil wrapper with crimped edges ----
 function packArt(type,sm){const P=PACKS[type],T=TIERS[P.art],pk=type==='featured'?featProg():'';return`<div class="pack v2${sm?' sm':''} pa-${P.art}${pk?' pf-'+pk:''}" style="--tc:${T.c};--tc2:${T.c2}"><i class="pcrimp t"></i><span class="plogo">GRIDIRON<br>RETRO</span><span class="pgem"></span><b>${P.n.replace(' Pack','').toUpperCase()}</b><small>${P.cards} CARDS</small><i class="pcrimp b"></i></div>`}
@@ -6152,7 +6203,7 @@ function walkout(c){
 function pkDone(){
   if(!PK||PK.state==='done')return;PK.state='done';const bronze=PK.cards.filter(c=>c.tier==='bronze'||c.tier==='silver'),val=bronze.reduce((s,c)=>s+qsTP(c),0);
   const bestC=PK.cards.slice().sort((a,b)=>TORD.indexOf(b.tier)-TORD.indexOf(a.tier)||b.ovr-a.ovr)[0];
-  const f=$('#pkfoot');f.innerHTML=`${bestC&&TORD.indexOf(bestC.tier)>=2?`<div class="pk-best"><b>BEST PULL</b><span>${esc(bestC.n)} · ${effOvr(bestC)} ${esc(bestC.pos)}${bestC.ser?' · #'+esc(bestC.ser):''}${bestC.auto?' · AUTO':''}</span></div>`:''}${PK.unl?`<p class="pk-hint" style="color:#6cffd0">${esc(PK.unl.n)}: his Power Up unlock started. Start him and hit his goals (Power Ups tab).</p>`:''}${PK.chips&&PK.chips.length?`<p class="pk-hint" style="color:#ffd23f">Bonus chip${PK.chips.length>1?'s':''}: ${PK.chips.map(k=>chipLabel(k)).join(', ')}. Equip it in Team.</p>`:''}<div class="row" style="justify-content:center"><button class="btn primary" id="pkOk">Send to collection</button>${bronze.length?`<button class="btn" id="pkQs">Quick sell ${bronze.length} bronze and silver (+${fmtN(val)} training)</button>`:''}</div>`;
+  const f=$('#pkfoot');f.innerHTML=`${bestC&&TORD.indexOf(bestC.tier)>=2?`<div class="pk-best"><b>BEST PULL</b><span>${esc(bestC.n)} · ${effOvr(bestC)} ${esc(bestC.pos)}${bestC.ser?' · #'+esc(bestC.ser):''}${bestC.auto?' · AUTO':''}</span></div>`:''}${PK.unl?`<p class="pk-hint" style="color:#6cffd0">${esc(PK.unl.n)}: his Power Up unlock started. Start him and hit his goals (Power Ups tab).</p>`:''}${PK.chips&&PK.chips.length?`<p class="pk-hint" style="color:#ffd23f">Bonus: +${fmtN(PK.chips.reduce((a,k)=>a+chipVal(k),0))} coins for ability unlocks.</p>`:''}<div class="row" style="justify-content:center"><button class="btn primary" id="pkOk">Send to collection</button>${bronze.length?`<button class="btn" id="pkQs">Quick sell ${bronze.length} bronze and silver (+${fmtN(val)} training)</button>`:''}</div>`;
   $('#pkOk').onclick=pkClose;if(bronze.length)$('#pkQs').onclick=()=>{const ids=new Set(bronze.map(c=>c.id));for(const c0 of UT.cards)if(ids.has(c0.id))chipReturn(c0);UT.cards=UT.cards.filter(c=>!ids.has(c.id));UT.tp=(UT.tp||0)+val;utSave();pkClose()};
 }
 function pkClose(){PK=null;$('#packov').classList.add('hidden');$('#packov').innerHTML='';renderUT()}
@@ -6176,13 +6227,13 @@ function uUpgrade(){
   return`<h3>Team sets</h3><p class="muted">Five bench cards from one team trade in for that team's best special card, usually its signature star.</p><div class="solos">${sets}</div>`;
 }
 function setReward(tm){const cat=buildCatalog().filter(t=>t.team===tm&&!t.pu&&['ignition','throwback','breakout','prime','feared'].includes(t.p));if(!cat.length)return null;cat.sort((a,b)=>(b.sig?10:0)+b.ovr-((a.sig?10:0)+a.ovr));const ok=cat.filter(t=>t.ovr<=88);return(ok[0]||cat.at(-1))}
-const CHIPTR=[{n:'Ability chip trade-in',cnt:3,min:75,x:false,d:'3 bench cards rated 75+ for a random ability chip'},{n:'X-Factor chip trade-in',cnt:5,min:85,x:true,d:'5 bench cards rated 85+ for a random X-Factor chip'}];
+const CHIPTR=[{n:'Ability coins trade-in',cnt:3,min:75,x:false,d:'3 bench cards rated 75+ for 2,000 coins'},{n:'X-Factor coins trade-in',cnt:5,min:85,x:true,d:'5 bench cards rated 85+ for 6,000 coins'}];
 const trPool=m=>UT.cards.filter(c=>!starterSlot(c.id)&&!c.pu&&effOvr(c)>=m.min).sort((a,b)=>effOvr(a)-effOvr(b));
 function uTrade(){const ex=EXCH.map((e,i)=>{const pool=UT.cards.filter(c=>c.tier===e.need&&!starterSlot(c.id));return`<div class="solo"><div><b>${e.n}</b><span class="muted">${e.cnt} bench ${TIERS[e.need].n.toLowerCase()} cards for a ${PACKS[e.pack].n}</span></div><div class="muted">You have ${pool.length}</div><button class="btn${pool.length>=e.cnt?' primary':''}" data-ex="${i}" ${pool.length>=e.cnt?'':'disabled'}>Trade</button></div>`}).join('');
   const ct=CHIPTR.map((m,i)=>{const n=trPool(m).length;return`<div class="solo"><div><b>${m.n}</b><span class="muted">${m.d}</span></div><div class="muted">You have ${n}</div><button class="btn${n>=m.cnt?' primary':''}" data-ctr="${i}" ${n>=m.cnt?'':'disabled'}>Trade</button></div>`}).join('');
   return`<p class="muted lhint">Turn bench cards you don't use into chips, packs and special cards. Your starters and Power Ups are never traded, and the lowest cards go first.</p><h3>Chips</h3><div class="solos">${ct}</div><h3>Packs</h3><div class="solos">${ex}</div>`+uUpgrade()}
 function bTrade(){bUpgrade();document.querySelectorAll('[data-ctr]').forEach(b=>b.onclick=()=>{const m=CHIPTR[+b.dataset.ctr],pool=trPool(m).slice(0,m.cnt);if(pool.length<m.cnt)return;
-    utModal(`<h3>${m.n}</h3><p>Trade these ${m.cnt} cards for a random ${m.x?'X-Factor':'ability'} chip:</p><div class="cgrid pick">${pool.map(c=>cardHTML(c,{sm:true})).join('')}</div>`,[['Trade',()=>{const ids=new Set(pool.map(c=>c.id));for(const c0 of UT.cards)if(ids.has(c0.id))chipReturn(c0);UT.cards=UT.cards.filter(c=>!ids.has(c.id));const k=chipRandom(m.x);chipGive(k);utSave();closeModal();renderUT();toastUT('New chip: '+(NEWAB[k]||{}).n+'. Equip it in Team.')}],['Cancel',closeModal,'alt']])});
+    utModal(`<h3>${m.n}</h3><p>Trade these ${m.cnt} cards for ${fmtN(m.x?CHIPCOIN.x:CHIPCOIN.ab)} coins:</p><div class="cgrid pick">${pool.map(c=>cardHTML(c,{sm:true})).join('')}</div>`,[['Trade',()=>{const ids=new Set(pool.map(c=>c.id));for(const c0 of UT.cards)if(ids.has(c0.id))chipReturn(c0);UT.cards=UT.cards.filter(c=>!ids.has(c.id));const k=chipRandom(m.x);chipGive(k);utSave();closeModal();renderUT();toastUT('+'+fmtN(chipVal(k))+' coins. Spend them unlocking abilities on a player.')}],['Cancel',closeModal,'alt']])});
   document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=EXCH[+b.dataset.ex],pool=UT.cards.filter(c=>c.tier===e.need&&!starterSlot(c.id)).sort((a,b)=>a.ovr-b.ovr).slice(0,e.cnt);if(pool.length<e.cnt)return;const ids=new Set(pool.map(c=>c.id));for(const c0 of UT.cards)if(ids.has(c0.id))chipReturn(c0);UT.cards=UT.cards.filter(c=>!ids.has(c.id));UT.packs.push(e.pack);utSave();renderUT();toastUT(PACKS[e.pack].n+' added. Open it in Store, Packs.')})}
 function bUpgrade(){
   document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const tm=b.dataset.set,pool=UT.cards.filter(c=>c.team===tm&&!starterSlot(c.id)&&!c.pu).sort((a,b)=>a.ovr-b.ovr).slice(0,5),rw=setReward(tm);
@@ -6233,7 +6284,7 @@ const unlFix=c=>{if(c.unl&&typeof c.unl.need==='object')c.unl={got:0,need:unlNee
 const unlReady=c=>{unlFix(c);return!!(c.unl&&(c.unl.got||0)>=c.unl.need)};
 const unlPct=c=>{unlFix(c);return Math.min(100,Math.round((c.unl.got||0)/c.unl.need*100))};
 function unlTasksHTML(c){unlFix(c);const v=c.unl.need,pv=Math.min(v,r1(c.unl.got||0));return`<div class="ptasks"><div class="ptask${pv>=v?' done':''}"><span>${pv>=v?'\u2713 ':''}fantasy points as a starter</span><i><u style="width:${Math.round(pv/v*100)}%"></u></i><em>${pv} / ${v}</em></div></div>`}
-function unlClaim(c){if(!unlReady(c))return;const t=puTplFor(c);if(!t)return;const p=inst(t);const sl=p.ovr>=effOvr(c)?starterSlot(c.id):null;if(sl)chipReturn(c);delete c.unl;UT.cards.push(p);if(sl)UT.lineup[sl]=p.id;(UT.puUnl=UT.puUnl||{})[c.pid]=1;recalcChem();utSave();renderUT();
+function unlClaim(c){if(!unlReady(c))return;const t=puTplFor(c);if(!t)return;const p=inst(t);const sl=p.ovr>=effOvr(c)?starterSlot(c.id):null;chipCarry(c,p);delete c.unl;UT.cards.push(p);if(sl)UT.lineup[sl]=p.id;(UT.puUnl=UT.puUnl||{})[c.pid]=1;recalcChem();utSave();renderUT();
   utModal(`<div class="detail"><div style="flex:0 0 auto">${flipHTML(p,{big:true})}</div><div><p class="kicker">Power Up unlocked</p><h2>${esc(p.n)}</h2><p>You keep his ${esc(c.prog)} card and get his Power Up too. It starts at ${p.ovr}${sl?' and took his spot at '+sl:''}.</p><p class="muted">Level him with fantasy points and training. At each of his other versions' ratings you'll need that card to pass the checkpoint.</p></div></div>`,[['Nice',closeModal]]);bindFlip($('#utm'))}
 function unlSection(c){if(c.pu)return'';const t=puTplFor(c);if(!t)return'';
   if(ownsPU(c.pid))return`<h3>His Power Up</h3><p class="muted">You already own his Power Up.</p>`;
@@ -6254,12 +6305,12 @@ function uPath(){const act=activePaths(),cand=UT.cards.filter(c=>!c.path&&pathNe
   <h3>Active paths (${act.length} of 3)</h3>${act.length?act.map(c=>{const t=pathTo(c);return`<div class="pathrow"><div class="pcard">${cardHTML(c,{sm:true})}</div><div class="pbody"><b>${esc(c.n)}</b> <span class="muted">to ${PROGRAMS[t.p].n} ${t.ovr}${starterSlot(c.id)?'':', on the bench, tasks paused'}</span>${ladderHTML(c)}${pathTasksHTML(c)}${pathReady(c)?`<button class="btn primary" data-pdone="${c.id}">Upgrade to ${PROGRAMS[t.p].n} ${t.ovr}</button>`:''}</div><div class="pnext">${cardHTML(t.pu?Object.assign({},c,{id:-2,up:t.ovr-c.ovr}):tplCard(t),{sm:true})}</div></div>`}).join(''):'<p class="muted">No paths running yet. Start one below.</p>'}
   <h3>Start a path</h3><p class="muted">Players you own who can still climb, starters first.</p><div class="cgrid">${cand.map(c=>`<div class="pcand">${cardHTML(c,{sm:true})}<small>Potential ${pathLadder(c).at(-1).ovr}</small><button class="btn${act.length<3?' primary':''}" data-pstart="${c.id}" ${act.length>=3?'disabled':''}>Start path</button></div>`).join('')||'<p class="muted">Draft or pull a Power Up to start a path.</p>'}</div>`}
 function bPathTab(){bindPath($('#utBody'));document.querySelectorAll('#utBody .ucard[data-id]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;if(cardById(id))cardDetail(id)})}
-function uAbil(){const own=new Set();for(const k of SLOTK){const c=cardById(UT.lineup[k]);if(c){for(const a of cardAbs(c))own.add(a);if(cardXf(c))own.add(cardXf(c))}}
+function uAbil(){const own=new Set();for(const k of SLOTK){const c=cardById(UT.lineup[k]);if(c){for(const a of abLiveList(c))own.add(a);if(xfLive(c)&&cardXf(c))own.add(cardXf(c))}}
   const posOf=k=>Object.entries(k.startsWith('x_')?XFPOS:ABPOS).filter(([,L])=>L.includes(k)).map(([p])=>p).join(', ');
-  const row=k=>{const A=NEWAB[k]||{},q=ABREQ[k];return`<div class="abr${own.has(k)?' have':''}"><b>${A.i||''} ${esc(A.n||k)}${own.has(k)?' <i>In your lineup</i>':''}</b><span>${esc(A.fx||'')}</span><em>${posOf(k)}${q?' · needs '+RLAB[q[0]]+' '+q[1]+'+':''} · you own ${(UT.chips[k]||0)} spare</em></div>`};
-  return`<p class="muted lhint">Every ability and X-Factor is a chip. Put chips on players in Team. A player needs the right position, a free slot (80+ overall gets one, 90+ two, 95+ three plus an X-Factor slot) and the skill rating listed.</p>
-  <h3>Abilities</h3><div class="abx">${ALLAB.map(row).join('')}</div><h3>X-Factors</h3><p class="muted">Fire when the player is On Fire. Fill his flame meter by making plays with him.</p><div class="abx">${ALLXF.map(row).join('')}</div>
-  <h3>Where chips come from</h3><p class="muted">Packs (better packs drop more), wins, playoff wins (X-Factor chips), Power Up level rewards, and Store trade-ins. Selling a card keeps its chips.</p>`}
+  const row=k=>{const A=NEWAB[k]||{},R=XFRULE[k];return`<div class="abr${own.has(k)?' have':''}"><b>${A.i||''} ${esc(A.n||k)}${own.has(k)?' <i>Live in your lineup</i>':''}</b><span>${esc(A.fx||'')}${R?` Knocked out by ${R.ko}, back after ${R.back}.`:''}</span><em>${posOf(k)} · unlock ${fmtN(abCost(k))} coins per player</em></div>`};
+  return`<p class="muted lhint">Abilities belong to players. Open any player's card, tap ABILITIES, unlock the ones you want for him with coins, and equip them. ${AB_OVR1}+ OVR opens one slot, ${AB_OVR2}+ two, ${XF_OVR}+ the X-Factor slot. Each ability has one trigger and rests ${AB_REST} plays after it fires.</p>
+  <h3>Abilities</h3><div class="abx">${ALLAB.map(row).join('')}</div><h3>X-Factors</h3><p class="muted">On all game from kickoff only for ${XF_START} OVR players. Everyone else starts off and switches it on by hitting its comeback goal. The defense can knock it out.</p><div class="abx">${ALLXF.map(row).join('')}</div>
+  <h3>Getting coins for unlocks</h3><p class="muted">Wins, packs (bonus coins can drop), playoff wins and Store trade-ins. Power Ups also earn free unlocks as they level.</p>`}
 function uClub(){const c=UT.club;return`<div class="row"><label>City <input id="cl_city" value="${esc(c.city)}" maxlength="20"></label><label>Name <input id="cl_name" value="${esc(c.name)}" maxlength="20"></label><label>Abbreviation <input id="cl_abbr" value="${esc(c.abbr)}" size="4" maxlength="4"></label></div>
   <div class="row"><label>Primary <input type="color" id="cl_c1" value="${c.c1}"></label><label>Secondary <input type="color" id="cl_c2" value="${c.c2}"></label><button class="btn primary" id="clSave">Save club</button></div><h3>Play as a team</h3><p class="muted">Tap a team to load its name and colors, then save.</p>${teamPickHTML(c.abbr)}
   <h3>Custom plays</h3>${UT.custom.length?'<table>'+UT.custom.map((p,i)=>`<tr><td>${esc(p.n)}</td><td><button class="btn" data-del="${i}">Delete</button></td></tr>`).join('')+'</table>':'<p class="muted">Press R before a snap to draw a route, then S to save the play.</p>'}
