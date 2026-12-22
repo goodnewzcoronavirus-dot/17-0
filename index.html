@@ -5027,7 +5027,7 @@ addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
 // ================= 3D MODE: optional first person view. Off by default; the 2D game is untouched =================
-const M3V='20261222a';
+const M3V='20261222b';
 window.M3D=window.M3D||{};
 function m3On(){return !!(window.M3D&&M3D.on)}
 function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off')}

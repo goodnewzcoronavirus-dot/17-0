@@ -356,7 +356,7 @@ function ballMat(){const m=tex(canv(1024,512,(g,W,H_)=>{g.fillStyle='#6b3216';g.
 function buildHands(){const t=G.userT,p=t.roster.QB,pal=palFor(t,G.userHome,p.skin??0),g=new T3.Group(),std=(c,r=.6)=>new T3.MeshStandardMaterial({color:new T3.Color(c).convertSRGBToLinear(),roughness:r,envMapIntensity:.6});
   const cloth=tex(canv(128,128,(q,W)=>{q.fillStyle='rgb(128,128,255)';q.fillRect(0,0,W,W);for(let y=0;y<W;y+=4)for(let x=0;x<W;x+=4){q.fillStyle=(x+y)%8?'rgba(140,120,255,.8)':'rgba(116,138,255,.8)';q.fillRect(x,y,3,3)}}),false,true);cloth.repeat.set(4,4);
   const gm=std(G.userHome?'#b9bcc4':t.c1,.7),ga=std(t.c2,.5),sk=std(mixHex(pal.skin,'#a08a80',.3),.55),jr=std(pal.jer,.75),wr=std('#c4c6cc',.85);for(const m of[gm,jr,wr]){m.normalMap=cloth;m.normalScale=new T3.Vector2(.5,.5)}
-  const RB_=.0935,surf=(y,ang,o)=>{const r=RB_*Math.pow(Math.max(.02,1-Math.pow(Math.abs(y)/.155,2.05)),.72)+o;return new T3.Vector3(Math.cos(ang)*r,y,Math.sin(ang)*r)};
+  S.vmSkin=sk;S.vmWho='QB';const RB_=.0935,surf=(y,ang,o)=>{const r=RB_*Math.pow(Math.max(.02,1-Math.pow(Math.abs(y)/.155,2.05)),.72)+o;return new T3.Vector3(Math.cos(ang)*r,y,Math.sin(ang)*r)};
   const tb=(pts,r0,r1,m,par,seg=16)=>{const c=new T3.CatmullRomCurve3(pts),N=seg,rs=10,pos=[],ix=[],fr=c.computeFrenetFrames(N,false),v=new T3.Vector3();for(let i=0;i<=N;i++){const q=c.getPointAt(i/N),k=i/N,kn=1+.1*Math.exp(-(((k-.34)/.07)**2))+.09*Math.exp(-(((k-.67)/.06)**2)),r=mix(r0,r1,k)*(k>.93?Math.sqrt(Math.max(.02,1-((k-.93)/.075)**2)):1)*(par===undefined?1:kn);for(let j=0;j<=rs;j++){const a=j/rs*2*PI;v.copy(fr.normals[i]).multiplyScalar(Math.cos(a)*r).addScaledVector(fr.binormals[i],Math.sin(a)*r).add(q);pos.push(v.x,v.y,v.z);if(i<N&&j<rs){const b=i*(rs+1)+j;ix.push(b,b+1,b+rs+1,b+1,b+rs+2,b+rs+1)}}}const G_=new T3.BufferGeometry();G_.setAttribute('position',new T3.Float32BufferAttribute(pos,3));const uv=[];for(let i=0;i<=N;i++)for(let j=0;j<=rs;j++)uv.push(j/rs,i/N);G_.setAttribute('uv',new T3.Float32BufferAttribute(uv,2));G_.setIndex(ix);G_.computeVertexNormals();const o=new T3.Mesh(G_,m);m.side=T3.DoubleSide;return o};
   // each hand is modelled wrapped around the ball: ball axis is local Y, fingers wrap to the far side (-z), thumb stays near
   const hand=s=>{const h=new T3.Group(),A=a=>s>0?a:PI-a;
@@ -373,18 +373,22 @@ const V={mode:'fp',pos:null,q:null,bk:1,bp:null,bq:null,yaw:0,pitch:0,ly:0,lp:0,
 const EYE=2.12;
 function camera(dt,tm){const q=G.qb,ph=G.phase,c=G.carrier,ents=G.ents.length>0;let mode='idle';
   if(S.intro)mode='intro';
-  else if(ents){const fpC=c&&c===q;if(ph==='pre'||ph==='set'||(ph==='live'))mode='fp';else if(ph==='air')mode=G.airT<.2?'fp':'ball';else if(ph==='run'||ph==='tackle')mode=fpC?'fp':'run';else if(ph==='dead'||ph==='wait')mode=G.celeb?'td':fpC||G.result&&G.result.kind==='sack'||q.hasBall?'fp':V.mode==='ball'||V.mode==='run'?V.mode:'fp'}
+  else if(ents){mode=G.celeb&&(ph==='dead'||ph==='wait')?'td':'fp'}
+  // first person the whole play: the quarterback's eyes, then the eyes of whoever is carrying the ball
+  const s=ents&&c&&c.side==='O'&&['run','tackle','dead','wait'].includes(ph)?c:q;if(mode==='fp'&&V.mode==='fp'&&V.who&&V.who!==s.role&&ph!=='pre'&&ph!=='set'){V.bk=0;V.bd=.34;V.bp=CAM.position.clone();V.bq=CAM.quaternion.clone();V.bf=V.fov;V.x=s.x;V.z=s.y;V.fall=0;V.ly=V.yaw=cl(Math.atan2(s.vy||0,Math.max(s.vx||0,1)),-.9,.9);V.lp=0}V.who=s?s.role:null
   if(mode!==V.mode){const cut=mode==='intro'||mode==='idle'||V.mode==='idle'||V.mode==='intro'||(mode==='fp'&&(ph==='pre'||ph==='set'));V.bk=cut?1:0;V.bd=mode==='ball'?.32:mode==='run'&&V.mode==='ball'?.35:.5;V.bp=CAM.position.clone();V.bq=CAM.quaternion.clone();V.bf=V.fov;V.mode=mode;if(cut){V.fall=0;V.init=true}if(mode==='td')V.orb=0}
   const P=_v3.set(0,0,0),Lk=S.lk;let fov=62,roll=0;const ar=CAM.aspect;
-  if(mode==='fp'){const mv=Math.hypot(q.vx||0,q.vy||0);if(V.init){V.x=q.x;V.z=q.y;V.init=false}const k=damp(18,dt);V.x+=(q.x-V.x)*k;V.z+=(q.y-V.z)*k;V.bob+=mv*dt;
-    const running=c===q&&ph==='run',sk=(ph==='dead'||ph==='wait'||ph==='tackle')&&(G.result&&G.result.kind==='sack'||c===q)&&(q.down>0||G.tk&&G.tk.t>.15);V.fall+=((sk?1:0)-V.fall)*damp(sk?7:20,dt);
+  if(mode==='fp'){const mv=Math.hypot(s.vx||0,s.vy||0);if(V.init){V.x=s.x;V.z=s.y;V.init=false}const k=damp(18,dt);V.x+=(s.x-V.x)*k;V.z+=(s.y-V.z)*k;V.bob+=mv*dt;
+    const running=c===s&&ph==='run',sk=(ph==='dead'||ph==='wait'||ph==='tackle')&&(G.result&&G.result.kind==='sack'||c===s)&&(s.down>0||G.tk&&G.tk.t>.15);V.fall+=((sk?1:0)-V.fall)*damp(sk?7:20,dt);
     // look: drag (touch) or mouse. It eases back downfield when you let go.
     if(!V.ldrag&&ph==='live')V.ly*=1-damp(.55,dt);const yT=V.ly+(TOUCH?0:V.mx*(ph==='set'||ph==='live'?.62:.2));let pT=V.lp;
     if(running&&!V.ldrag){const h=Math.atan2(c.vy,c.vx);V.ly+=(cl(h,-1.1,1.1)*.75-V.ly)*damp(4,dt)}
-    V.yaw+=(yT-V.yaw)*damp(13,dt);V.pitch+=(pT-V.pitch)*damp(10,dt);const f=V.fall,fe=f*f*(3-2*f);
-    const y=mix(EYE,.32,fe)+(running?Math.sin(V.bob*2.6)*.055:Math.sin(V.bob*3.1)*.022)+Math.sin(tm*1.6)*.004;P.set(V.x+.12-fe*.5,y,V.z);
-    const pit=-.088+V.pitch+fe*.62;Lk.set(P.x+Math.cos(V.yaw)*Math.cos(pit),P.y+Math.sin(pit),P.z+Math.sin(V.yaw)*Math.cos(pit));roll=fe*.85+(running?Math.sin(V.bob*1.3)*.018:0);
-    fov=ph==='set'||ph==='pre'?64:running?74:66}
+    // after the throw your head follows the ball to the receiver and your eyes focus in on him
+    let yw=yT,zoom=0;if((ph==='air'||(ph==='dead'||ph==='wait')&&s===q&&G.result&&G.result.kind!=='sack')&&(G.ball||S.lastB)){const b=G.ball||S.lastB,f=cl(b.t/ballCT(b),0,1),r=b.rec||{x:b.x1,y:b.y1},k2=sm(.12,.62,f),tx=mix(S.ballP.x,r.x,k2),tz=mix(S.ballP.z,r.y,k2);yw=Math.atan2(tz-V.z,Math.max(.4,tx-V.x));zoom=sm(.18,.85,f)*sm(6,22,Math.hypot(r.x-V.x,r.y-V.z));pT=.03+Math.atan2(mix(S.ballP.y,1.5,k2)-EYE,Math.hypot(tx-V.x,tz-V.z))*.8+.05*zoom;V.ly=yw}
+    V.yaw+=(yw-V.yaw)*damp(ph==='air'?10:13,dt);V.pitch+=(pT-V.pitch)*damp(10,dt);const f=V.fall,fe=f*f*(3-2*f);
+    const mvA=running&&G.mv&&mvActive()?G.mv:null;const y=mix(EYE,.32,fe)+(s.z||0)*.05+zoom*.3+(running?Math.sin(V.bob*2.6)*.055:Math.sin(V.bob*3.1)*.022)+Math.sin(tm*1.6)*.004;P.set(V.x+.12-fe*.5,y,V.z);
+    const pit=-.088+V.pitch+fe*.62;const yv=V.yaw+(mvA&&mvA.type==='spin'&&!REDUCE?sm(0,1,(G.runT-mvA.t0)/MV.spin)*2*PI:0);V.jr=(V.jr||0)+((mvA&&mvA.type==='juke'?(mvA.dir||1)*-.2:0)-(V.jr||0))*damp(14,dt);Lk.set(P.x+Math.cos(yv)*Math.cos(pit),P.y+Math.sin(pit),P.z+Math.sin(yv)*Math.cos(pit));roll=V.jr+fe*.85+(running?Math.sin(V.bob*1.3)*.018:0);
+    fov=ph==='set'||ph==='pre'?64:running?76:mix(66,30,zoom)}
   else if(mode==='ball'){const b=G.ball||S.lastB,B_=S.ballP;const dx=b.x1-b.x0,dz=b.y1-b.y0,l=Math.hypot(dx,dz)||1,r=b.rec||{x:b.x1,y:b.y1};const f=cl(b.t/b.T,0,1),bkD=mix(2.2,5.4,sm(0,.8,f));P.set(B_.x-dx/l*bkD,Math.max(1.5,mix(B_.y+.35,2.7,sm(.45,1,f))),B_.z-dz/l*bkD);Lk.set(mix(B_.x+dx/l*6,r.x,sm(.1,.75,f)),mix(1.6,1.45,f),mix(B_.z+dz/l*6,r.y,sm(.1,.75,f)));if(ph!=='air'){const e=nearest(G.ents,{x:b.x1,y:b.y1});Lk.set(e.x,1,e.y)}fov=mix(66,54,sm(.3,1,f))}
   else if(mode==='run'){const e=c||q,h=Math.atan2(e.vy||0,Math.max(e.vx||0,2.5)),k=damp(4.5,dt);if(V.bk<1&&V.rh==null)V.rh=h*.4;V.rh=mix(V.rh??0,cl(h,-.75,.75)*.5,k);if(V.rx==null||Math.hypot(V.rx-e.x,V.rz-e.y)>4){V.rx=e.x;V.rz=e.y}V.rx+=(e.x-V.rx)*damp(15,dt);V.rz+=(e.y-V.rz)*damp(15,dt);
     const tk=ph!=='run';V.tk=(V.tk||0)+((tk?1:0)-(V.tk||0))*damp(2.4,dt);const D=mix(4.7,3.6,V.tk),a=V.rh+V.tk*.9;P.set(V.rx-Math.cos(a)*D,mix(2.55,1.35,V.tk)+(e.z||0)*.02,V.rz-Math.sin(a)*D);Lk.set(V.rx+Math.cos(a)*mix(5,0,V.tk),mix(1.15,.75,V.tk),V.rz+Math.sin(a)*mix(5,0,V.tk));fov=66+cl((e.spd||0)*0+Math.hypot(e.vx||0,e.vy||0)-6,0,4)*2.2}
@@ -398,12 +402,15 @@ function camera(dt,tm){const q=G.qb,ph=G.phase,c=G.carrier,ents=G.ents.length>0;
   if(V.bk<1){V.bk=Math.min(1,V.bk+dt/V.bd);const k=V.bk*V.bk*(3-2*V.bk);_q.copy(CAM.quaternion);CAM.position.lerpVectors(V.bp,P,k);CAM.quaternion.copy(V.bq).slerp(_q,k);V.fov=mix(V.bf,vf,k)}else V.fov+=(vf-V.fov)*damp(7,dt);
   const sh=REDUCE?0:Math.min(8,G.shake||0);V.sh=Math.max(sh,V.sh-dt*10);if(V.sh>0){const s=V.sh*.0055,t=tm*37;CAM.rotateX(Math.sin(t*1.3)*s);CAM.rotateY(Math.sin(t*1.7+1)*s);CAM.rotateZ(Math.sin(t*.9+2)*s*1.3)}
   CAM.fov=V.fov;CAM.updateProjectionMatrix();CAM.updateMatrixWorld()}
-function viewModel(dt,tm){const q=G.qb,ph=G.phase,fp=V.mode==='fp'&&G.ents.length>0,holding=q&&q.hasBall||(ph==='run'||ph==='tackle')&&G.carrier===q;const vis=fp&&(ph==='set'||ph==='live'||ph==='pre'||ph==='air'||(ph==='run'||ph==='tackle')&&G.carrier===q)&&V.fall<.5;VM.g.visible=vis;if(!vis){V.wind=0;return}
+function viewModel(dt,tm){const q=G.qb,ph=G.phase,fp=V.mode==='fp'&&G.ents.length>0,holding=q&&q.hasBall||(ph==='run'||ph==='tackle')&&!!G.carrier&&G.carrier.side==='O';const vis=fp&&(ph==='set'||ph==='live'||ph==='pre'||ph==='air'||(ph==='run'||ph==='tackle')&&holding)&&V.fall<.5;VM.g.visible=vis;if(!vis){V.wind=0;return}
   if(ph==='air')V.thr+=dt;else V.thr=0;const aim=(G.aim||G.chg)&&holding&&ph==='live';V.wind+=((aim?1:0)-V.wind)*damp(16,dt);
   VM.g.position.copy(CAM.position);VM.g.quaternion.copy(CAM.quaternion);
   const got=ph==='live'?sm(.16,.26,G.t):ph==='pre'||ph==='set'?0:1,b=V.bob;VM.ball.visible=ph==='air'?false:holding&&ph!=='pre'&&ph!=='set'?got>=1:false;
   const gp=VM.grip,sw=Math.sin(b*3.1)*.012,w=V.wind;gp.position.set(.0+sw+w*.3,-.40+Math.abs(Math.cos(b*3.1))*.012+Math.sin(tm*1.8)*.003+w*.2,-.60+w*.2);gp.rotation.set(-.42+w*.5,-V.yaw*.0,.16-w*.5);
   const open=ph==='set'||ph==='pre'||got<1?1-got:0;VM.L.position.set(-.05*open-w*.35,-.03*open-w*.3,w*.05);VM.R.position.set(.05*open,-.03*open,0);
+  // carrying: ball tucked high and tight in the right arm, left arm pumping or stiff-arming
+  if(ph==='run'||ph==='tackle'){const c=G.carrier,m=ph==='run'&&G.mv&&mvActive()?G.mv.type:'',st=Math.sin(V.bob*2.6);if(S.vmWho!==c.role){S.vmWho=c.role;S.vmSkin.color.set(mixHex(palFor(G.userT,G.userHome,c.p.skin??0).skin,'#a08a80',.3)).convertSRGBToLinear()}
+    V.sa=(V.sa||0)+((m==='stiff'?1:0)-(V.sa||0))*damp(18,dt);gp.position.set(.2+st*.012,-.33+Math.abs(st)*.02,-.5);gp.rotation.set(-1.0,.35,-.35);const sa=V.sa;gp.updateMatrix();_m.copy(gp.matrix).invert();_v.set(mix(-.2,.02,sa),mix(-.42+.09*st,-.13,sa),mix(-.5-.13*st,-.7,sa));_q.setFromEuler(_e.set(mix(-.25,-.1,sa),mix(.25,1.25,sa),0));VM.L.position.copy(_v).applyMatrix4(_m);_q2.copy(gp.quaternion).invert();VM.L.quaternion.copy(_q2).multiply(_q)}else{VM.L.rotation.set(0,0,0);if(S.vmWho&&S.vmWho!=='QB'){S.vmWho='QB';S.vmSkin.color.set(mixHex(palFor(G.userT,G.userHome,G.userT.roster.QB.skin??0).skin,'#a08a80',.3)).convertSRGBToLinear()}}
   if(ph==='air'){const t=V.thr,k=sm(0,.2,t);gp.position.set(mix(.3,-.06,k),mix(.02,-.32,k)+Math.sin(k*PI)*.14,mix(-.3,-.66,k));gp.rotation.set(mix(.2,-1.35,k),0,mix(-.3,.4,k));VM.L.position.set(-.45,-.35,.1)}}
 // ================= HUD: drawn over the 3D picture =================
 let HC=null,hx=null,HW=0,HH=0,HD=1;const hits=[];
@@ -485,7 +492,7 @@ function ballStep(dt,tm){const b=S.ball,ph=G.phase,q=G.qb,P=S.ballP;b.visible=tr
   else if(ph==='air'&&G.ball){const B_=G.ball,f=cl(B_.t/B_.T,0,1);S.lastB=B_;const h=f=>mix(2.0,1.55,f)+4*B_.peak*f*(1-f)*.85;P.set(B_.x,h(f),B_.y);const dh=(h(Math.min(1,f+.02))-h(f))/.02,dx=B_.x1-B_.x0,dz=B_.y1-B_.y0;_v2.set(dx,dh,dz);spin=34;S.loose={vx:dx/B_.T*.25,vz:dz/B_.T*.25,vy:-1};S.hold=null}
   else{let e=G.carrier||(q&&q.hasBall?q:null);const r=G.result;if(ph==='dead'&&r&&(r.kind==='int')){if(!S.hold)S.hold=nearest(G.ents.filter(d=>d.side==='D'),{x:P.x,y:P.z});e=S.hold}else if((ph==='dead'||ph==='wait')&&r&&r.kind==='inc')e=null;else if(r&&r.kind==='sack')e=q;
     if(G.celeb&&(G.celeb.spiked))e=null;
-    if(e){const a=S.act[e.role];a.b[B.RF].updateWorldMatrix(true,true);a.b[B.RF].getWorldPosition(P);a.b[B.RH].getWorldPosition(_v);_v2.copy(_v).sub(P);P.lerp(_v,.55);_v3.set(.075,0,-.03).applyQuaternion(a.root.quaternion);P.add(_v3);S.loose={vx:0,vy:2,vz:0};if(V.mode==='fp'&&e===q)b.visible=false}
+    if(e){const a=S.act[e.role];a.b[B.RF].updateWorldMatrix(true,true);a.b[B.RF].getWorldPosition(P);a.b[B.RH].getWorldPosition(_v);_v2.copy(_v).sub(P);P.lerp(_v,.55);_v3.set(.075,0,-.03).applyQuaternion(a.root.quaternion);P.add(_v3);S.loose={vx:0,vy:2,vz:0};if(V.mode==='fp'&&e.role===V.who)b.visible=false}
     else{const l=S.loose||(S.loose={vx:1,vy:1,vz:0});l.vy-=11*dt;P.x+=l.vx*dt;P.y+=l.vy*dt;P.z+=l.vz*dt;if(P.y<.1){P.y=.1;l.vy=Math.abs(l.vy)*.48;l.vx=l.vx*.7+(Math.random()-.5)*l.vy;l.vz=l.vz*.7+(Math.random()-.5)*l.vy}_v2.set(Math.cos(P.x*3),Math.sin(P.x*2)*.4*(P.y>.14?1:0),Math.sin(P.x*3))}}
   if(V.mode==='fp'&&ph==='live'&&G.t>=.24&&q.hasBall)b.visible=false;
   _v2.normalize();_q.setFromUnitVectors(_v.set(0,1,0),_v2);S.sp=(S.sp||0)+spin*dt;_q2.setFromAxisAngle(_v.set(0,1,0),S.sp);b.quaternion.copy(_q).multiply(_q2);b.position.copy(P)}
@@ -532,13 +539,15 @@ function frame(rdt){const tm=(S.tm=(S.tm||0)+rdt);afxTick(rdt);G.camX=cl((G.carr
   for(const k in S.act)if(!G.ents.length)S.act[k].root.visible=false;S.blob.visible=!!G.ents.length;
   ballStep(rdt,tm);camera(rdt,tm);
   // your own body: keep the shadow, hide the mesh while the camera is inside the helmet
-  const qa=S.act.QB,own=V.mode==='fp'&&V.bk>=0||V.mode==='run'&&V.bk<.25||V.mode==='ball'&&V.bk<.3;const cp=CAM.position,hd=G.carrier;if(G.ents.length)for(const e of G.ents){const a=S.act[e.role],m=a.mesh.material;if(!m.map)continue;let hide=e===G.qb&&own;
+  const own=V.mode==='fp';const cp=CAM.position,hd=G.carrier;if(G.ents.length)for(const e of G.ents){const a=S.act[e.role],m=a.mesh.material;if(!m.map)continue;let hide=own&&e.role===V.who;
+    // tracking a throw: linemen in the way of the receiver drop out of the picture
+    if(!hide&&own&&G.phase==='air'&&G.ball&&G.ball.rec&&e!==G.ball.rec&&G.ball.t/G.ball.T>.25){const r=S.act[G.ball.rec.role],ux=r.px-cp.x,uz=r.pz-cp.z,l=Math.hypot(ux,uz)||1,dx=a.px-cp.x,dz=a.pz-cp.z,al=(dx*ux+dz*uz)/l;if(al>0&&al<l-3&&Math.abs(dx*uz-dz*ux)/l<.5+al*.13)hide=true}
     if(!hide&&!(hd===e&&V.mode!=='fp')){const dx=a.px-cp.x,dz=a.pz-cp.z,d=Math.hypot(dx,dz),lim=V.mode==='fp'?.8:V.mode==='intro'?1:V.mode==='td'?3:2.1;hide=d<lim;
       // anyone standing between a follow camera and the ball carrier steps out of the picture too
       if(!hide&&hd&&(V.mode==='td'||V.mode==='run')){const h=S.act[hd.role],ux=h.px-cp.x,uz=h.pz-cp.z,l=Math.hypot(ux,uz)||1,al=(dx*ux+dz*uz)/l,of=Math.abs(dx*uz-dz*ux)/l;hide=al>0&&al<l-1.1&&of<(V.mode==='td'?1.05:.55)}}
     m.colorWrite=!hide;m.depthWrite=!hide}
   viewModel(rdt,tm);routes();aimFx();particles(rdt);
-  const fc=V.mode==='fp'?{x:G.qb?G.qb.x+9:60,y:G.qb?G.qb.y:FCZ}:V.mode==='intro'||V.mode==='idle'?{x:60,y:FCZ}:{x:S.lk.x+2,y:S.lk.z},snap=42/S.key.shadow.mapSize.x*4,fx=Math.round(fc.x/snap)*snap,fz=Math.round(fc.y/snap)*snap,K_=S.D.key;S.key.position.set(fx+K_[0],K_[1],fz+K_[2]);S.key.target.position.set(fx,0,fz);
+  const af=G.phase==='air'&&G.ball&&G.ball.t/G.ball.T>.35,fc=V.mode==='fp'?af?{x:G.ball.x1,y:G.ball.y1}:{x:V.x+Math.cos(V.yaw)*9,y:V.z+Math.sin(V.yaw)*9}:V.mode==='intro'||V.mode==='idle'?{x:60,y:FCZ}:{x:S.lk.x+2,y:S.lk.z},snap=42/S.key.shadow.mapSize.x*4,fx=Math.round(fc.x/snap)*snap,fz=Math.round(fc.y/snap)*snap,K_=S.D.key;S.key.position.set(fx+K_[0],K_[1],fz+K_[2]);S.key.target.position.set(fx,0,fz);
   const pre=['pre','set','live'].includes(G.phase)&&G.ents.length;S.fu.uLos.value=pre?G.los:-50;S.fu.uFd.value=G.ents.length&&G.fd<100&&G.phase!=='wait'?10+G.fd:-50;
   S.cu.uT.value=tm;const ch=cl(.1+(G.cheer||0)*.38+(G.phase==='run'&&G.carrier&&G.carrier.x-G.los>12?.5:0)+(S.intro?.5:0),0,1);S.cu.uCheer.value+=(ch-S.cu.uCheer.value)*damp(3,rdt);S.bt.offset.x=tm*.012;
   const jk=G.su+'|'+G.so+'|'+$('#cc').textContent+$('#dd').textContent;if(jk!==S.jk&&(S.jn=(S.jn||0)+1)%20===0){S.jk=jk;paintJumbo()}
