@@ -920,7 +920,7 @@ body.phone #bUT::before,body.phone #bFD::before,body.phone #bNew::before,body.ph
 body.phone #bUT::before{content:'\1F0CF';font-size:32px}body.phone #bFD::before{content:'\1F3B2'}body.phone #bNew::before{content:'\1F3C8'}body.phone #bCont::before{content:'\25B6\FE0F'}
 body.phone #bFD{background:linear-gradient(120deg,#5a3cc7,#2a1f6b)}body.phone #bNew{background:linear-gradient(120deg,#2f8a45,#16502a)}
 body.phone #title .row>label{grid-column:span 6;display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}body.phone #title .row label select{flex:1}
-body.phone #tcToggle,body.phone #bLab,body.phone #bData,body.phone #bXfer,body.phone #bBooth,body.phone #bBoothAI{font-size:7px;padding:8px 6px;min-height:36px;border-radius:999px;background:#141b34;box-shadow:0 3px 0 #03050c}
+body.phone #b3D,body.phone #tcToggle,body.phone #bLab,body.phone #bData,body.phone #bXfer,body.phone #bBooth,body.phone #bBoothAI{font-size:7px;padding:8px 6px;min-height:36px;border-radius:999px;background:#141b34;box-shadow:0 3px 0 #03050c}
 body.phone #title .inst{grid-column:1;grid-row:2;font-size:15px;border-radius:12px;padding:8px 10px;margin:0}
 @media (orientation:portrait){body.phone #title .wrap{grid-template-columns:1fr;align-content:center}body.phone #title .row{grid-row:auto;grid-column:1}body.phone #title .inst{grid-row:auto}}
 /* club hub: slim header */
@@ -1018,6 +1018,24 @@ body.touch #booth{top:calc(env(safe-area-inset-top,0px) + 50px)}
 .hubhelp{flex:none;align-self:flex-start;font-family:'Press Start 2P',monospace;font-size:12px;width:34px;height:34px;border:3px solid #000;background:#ffd23f;color:#000;cursor:pointer;box-shadow:2px 2px 0 #000}
 .tutbox{border:3px solid var(--edge);background:var(--bg);padding:10px;margin:10px 0}
 @media (prefers-reduced-motion:reduce){#tut .tspot,#ftip .fring{animation:none}}
+/* ===== 3D Mode: only applies while the setting is on ===== */
+#m3d,#m3h{position:absolute;inset:0;width:100%;height:100%;display:none}#m3h{touch-action:none;cursor:crosshair}
+body.m3live #crt{display:none}
+body.m3live #game{--m3f:"Saira Condensed","Arial Narrow",sans-serif}
+body.m3live #bug{font-family:var(--m3f);font-weight:700;font-size:15px;background:rgba(9,12,20,.86);border:0;border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+body.m3live #bug .tm,body.m3live #bug .clk,body.m3live #bug .bto{border-right:1px solid rgba(255,255,255,.12)}
+body.m3live #bug .tm b{border:0;border-radius:3px;font-weight:800;font-size:16px;padding:1px 7px}
+body.m3live #bug .tm .s{font-size:24px;font-weight:800;color:#fff}
+body.m3live #bug .dd{font-size:16px;font-weight:700}
+body.m3live #toast{font-family:var(--m3f);font-weight:800;font-size:24px;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+body.m3live #toast.big{font-size:clamp(30px,6vw,52px)}
+body.m3live #keys{font-family:var(--m3f)}
+body.m3live #tbtns .tb,body.m3live #tmini .tm2{font-family:var(--m3f);font-weight:800;font-size:13px}
+body.m3live #tbtns .tb.pri{border:2px solid rgba(255,255,255,.55);font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+body.m3live #tmini .tm2{min-width:44px}
+body.m3live .dcard h3,body.m3live .dcard-b .btn{font-family:var(--m3f)!important;font-weight:800;font-size:17px!important}
+body.touch.m3live #bug{font-size:13px}body.touch.m3live #bug .tm b{font-size:13px}body.touch.m3live #bug .tm .s{font-size:18px}body.touch.m3live #bug .dd{font-size:13px}
+body.touch.m3live #stage{width:100vw;height:100dvh;aspect-ratio:auto}
 </style>
 </head>
 <body>
@@ -1026,7 +1044,7 @@ body.touch #booth{top:calc(env(safe-area-inset-top,0px) + 50px)}
   <div id="tstart"><b>PRESS START</b><small>TAP ANYWHERE</small></div>
   <div class="wrap">
     <div class="tleft"><div class="logo"><span class="l1">GRIDIRON</span><span class="l2">RETRO</span><small>ULTIMATE TEAM &middot; ARCADE FOOTBALL</small></div><div class="tmq"><span>INSERT COIN &#9679; BUILD YOUR SQUAD &#9679; PULL LEGENDS &#9679; CHASE 17&amp;0 &#9679; INSERT COIN &#9679; BUILD YOUR SQUAD &#9679; PULL LEGENDS &#9679; CHASE 17&amp;0 &#9679;</span></div><div class="thi">&copy; 2026 NAV &middot; HI-SCORE 17-0</div></div>
-    <div class="row"><button class="btn primary" id="bUT">Ultimate Team</button><button class="btn" id="bFD">Fantasy Draft</button><button class="btn" id="bNew">New franchise</button><button class="btn hidden" id="bCont">Continue franchise</button><label style="font-size:18px">Difficulty <select id="diffT"></select></label><button class="btn" id="tcToggle">Touch controls</button><button class="btn" id="bLab">Animation lab</button><button class="btn" id="bData">Import data</button><button class="btn" id="bXfer">Move save</button><button class="btn" id="bBooth">Commentary: On</button><button class="btn" id="bBoothAI">Audio</button></div><div class="inst hidden" id="instHint"><div><b>Play it like an app</b><p>Install the home screen version for full screen with no browser bars. Bring your save with Move save.</p></div></div>
+    <div class="row"><button class="btn primary" id="bUT">Ultimate Team</button><button class="btn" id="bFD">Fantasy Draft</button><button class="btn" id="bNew">New franchise</button><button class="btn hidden" id="bCont">Continue franchise</button><label style="font-size:18px">Difficulty <select id="diffT"></select></label><button class="btn" id="b3D">3D Mode: Off</button><button class="btn" id="tcToggle">Touch controls</button><button class="btn" id="bLab">Animation lab</button><button class="btn" id="bData">Import data</button><button class="btn" id="bXfer">Move save</button><button class="btn" id="bBooth">Commentary: On</button><button class="btn" id="bBoothAI">Audio</button></div><div class="inst hidden" id="instHint"><div><b>Play it like an app</b><p>Install the home screen version for full screen with no browser bars. Bring your save with Move save.</p></div></div>
     <div class="howto">
       <h3>How to play</h3>
       <p>Ultimate Team: create a club, draft your core, then build the rest by opening packs, buying on the market, training cards and stacking chemistry. Play quick matches and solo challenges to earn coins and packs. Franchise is the classic season mode. The Animation lab previews every animation and replay, and Import data loads your own teams, players and stats.</p>
@@ -4975,12 +4993,15 @@ cv.addEventListener('pointerup',e=>{if(G&&G.qbDrag&&G.qbDrag.id===e.pointerId){G
 const RK={};let SPR=false;
 const roleFor=code=>{const m=/^(Digit|Numpad)([1-5])$/.exec(code);return m?RCV[+m[2]-1]:null};
 const ARROW={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
+// 3D Mode looks downfield, so forward on the stick or keys is upfield there
+const ARROW3={KeyW:'right',KeyS:'left',KeyA:'up',KeyD:'down'},arrowOf=c=>(m3On()?ARROW3:ARROW)[c];
 addEventListener('keydown',e=>{
   if(!G||$('#game').classList.contains('hidden'))return;
   if(e.target&&e.target.tagName==='INPUT')return;
   const k=e.key,lk=k.toLowerCase();
-  if(ARROW[e.code]&&!e.ctrlKey&&!e.metaKey)K[ARROW[e.code]]=1;
+  if(ARROW[e.code]&&!e.ctrlKey&&!e.metaKey)K[arrowOf(e.code)]=1;
   if(k===' ')e.preventDefault();
+  if(lk==='v'&&!e.repeat&&!G.demo&&!ovOpen()){set3D(!m3On());return}
   if(G&&G.cu)return;
   if(G.phase==='intro')return;
   if(G.phase==='cine')return;
@@ -5002,12 +5023,27 @@ addEventListener('keydown',e=>{
     case'run':{const mv={j:'juke',k:'spin',l:'hurdle',h:'stiff'}[lk];if(mv)tryMove(mv);else if(k===' '){if(!e.repeat){tryMove('smart');if(G){G.mvHoldT=performance.now();G.burstDone=false}}}break}
   }
 });
-addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&!$('#game').classList.contains('hidden'))throwRole(rk.role,rk.lob||e.shiftKey?'lob':performance.now()-rk.t>220?'touch':'bullet')}if(ARROW[e.code])K[ARROW[e.code]]=0;if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
+addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&!$('#game').classList.contains('hidden'))throwRole(rk.role,rk.lob||e.shiftKey?'lob':performance.now()-rk.t>220?'touch':'bullet')}if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
+// ================= 3D MODE: optional first person view. Off by default; the 2D game is untouched =================
+const M3V='20261222a';
+window.M3D=window.M3D||{};
+function m3On(){return !!(window.M3D&&M3D.on)}
+function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off')}
+function m3Load(){if(M3D.p)return M3D.p;
+  if(!$('#m3font')){const l=document.createElement('link');l.id='m3font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap';document.head.appendChild(l)}
+  const fonts=document.fonts?Promise.all([500,700,800].map(w=>document.fonts.load(w+' 20px "Saira Condensed"'))).catch(()=>{}):0;
+  return M3D.p=Promise.all([loadThree(),Promise.race([fonts,new Promise(r=>setTimeout(r,2500))])]).then(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src='mode3d.js?v='+M3V;s.onload=res;s.onerror=rej;document.head.appendChild(s)}))}
+function set3D(on,quiet){M3D.on=!!on;K.up=K.down=K.left=K.right=0;J.x=J.y=0;try{localStorage.setItem('gridiron_3d',on?'1':'0')}catch(e){}document.body.classList.toggle('m3d',M3D.on);m3Btn();tcKey='';keysHTML='';
+  if(on)m3Load().catch(()=>{M3D.p=null;M3D.fail('3D Mode could not load. Check your connection and try again.')});
+  if(!quiet&&G&&!$('#game').classList.contains('hidden'))toast(on?'3D MODE':'2D MODE')}
+M3D.fail=msg=>{set3D(false,true);try{if(G&&!$('#game').classList.contains('hidden'))toast(msg);else utModal(`<h2>3D Mode</h2><p>${msg}</p>`,[['OK',closeModal]])}catch(e){}};
+setTimeout(()=>{let on=false;try{on=localStorage.getItem('gridiron_3d')==='1'}catch(e){}if(on)set3D(true,true);else m3Btn()},0);
 function keyGuide(){
   const kb=(k,l)=>`<span><kbd>${k}</kbd> ${l}</span>`;
   if(TOUCH){const t=x=>`<span>${x}</span>`;switch(G.phase){case'pre':return t('Tap a play to call it. Then snap and hold a receiver to throw.');case'set':return G.draw?t(G.draw.stage==='pick'?'Tap the receiver whose route you want to change.':'Drag on the field to draw the route.'):t('Snap when ready. Route lets you redraw a receiver.');case'live':return G.play&&G.play.kind==='pass'&&G.qb.hasBall?t('Tap a receiver to lob it. Press and hold for a bullet.'):t('');case'air':return t('Tap CATCH (or anywhere) right before he catches it.');case'run':return t('Stick steers, push right to burst. Tap a move as a defender closes in.');case'cine':return t('Tap SKIP to skip the replay.');default:return''}}
+  if(m3On()){if(G.phase==='set'&&!G.draw)return kb('Mouse','look around')+kb('Space','snap')+kb('A','audible')+kb('P','playbook')+kb('V','2D view');if(G.phase==='live'&&G.play&&G.play.kind==='pass'&&G.qb.hasBall)return kb('1-5','tap bullet, hold touch')+kb('Shift+1-5','lob')+kb('Drag','aim anywhere')+kb('W S A D','move in the pocket')+kb('Space','scramble')+kb('X','throw away')}
   switch(G.phase){
     case'pre':return kb('Type','search')+kb('Tab','category')+kb('Arrows','choose')+kb('Enter','call play');
     case'set':if(G.draw)return G.draw.stage==='pick'?kb('1-5','pick receiver')+kb('Esc','cancel'):'<span>Drag on the field with the mouse</span>'+kb('Esc','cancel');
@@ -5026,7 +5062,7 @@ function setTouch(on){if(TOUCH===on)return;TOUCH=on;document.body.classList.togg
 (function initTouch(){let pref=null;try{pref=localStorage.getItem('gridiron_touch')}catch(e){}setTouch(pref?pref==='1':(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0));
   const zone=$('#jzone'),joy=$('#joy'),knob=$('#knob');let jid=null,cx=0,cy=0;const R=56;
   const home=()=>{joy.style.left='';joy.style.top='';joy.style.bottom='';joy.classList.remove('live')};
-  const upd=e=>{let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}J.x=Math.abs(dx)<.16?0:dx;J.y=Math.abs(dy)<.16?0:dy;knob.style.transform=`translate(${dx*R*.62}px,${dy*R*.62}px)`};
+  const upd=e=>{let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}{const a=Math.abs(dx)<.16?0:dx,b=Math.abs(dy)<.16?0:dy;if(m3On()){J.x=-b;J.y=a}else{J.x=a;J.y=b}}knob.style.transform=`translate(${dx*R*.62}px,${dy*R*.62}px)`};
   zone.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;try{zone.setPointerCapture(jid)}catch(_){}cx=e.clientX;cy=e.clientY;joy.style.left=(cx-64)+'px';joy.style.top=(cy-64)+'px';joy.style.bottom='auto';joy.classList.add('live');upd(e)});
   zone.addEventListener('pointermove',e=>{if(e.pointerId===jid)upd(e)});
   const end=e=>{if(e.pointerId!==jid)return;jid=null;J.x=J.y=0;knob.style.transform='';home()};zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
@@ -5050,7 +5086,7 @@ function touchAct(a){
   if(a.startsWith('mv:')){const [,t,d]=a.split(':');return tryMove(t,d?+d:undefined)}
   switch(a){case'snap':return snap();case'route':G.draw={stage:'pick'};return hint('Tap the receiver whose route you want to change.');case'cancel':G.draw=null;return hint('');
     case'pb':setupFormation();alignShell();return openPlaybook();case'aud':return audible();case'to':return callTimeout();case'tempo':return tempoCycle();case'spike':return doSpike();case'save':return saveCustom();case'scr':return scramble();case'away':return throwAway();case'give':return rpoGive();case'catch':return lockMeter();
-    case'skip':if(G.logT)return G.logFinish();return;case'back':return endDemo();case'booth':return boothCycle();case'fs':{const el=document.documentElement;if(document.fullscreenElement)document.exitFullscreen&&document.exitFullscreen();else el.requestFullscreen&&el.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});return}}
+    case'skip':if(G.logT)return G.logFinish();return;case'back':return endDemo();case'booth':return boothCycle();case'm3d':return set3D(!m3On());case'fs':{const el=document.documentElement;if(document.fullscreenElement)document.exitFullscreen&&document.exitFullscreen();else el.requestFullscreen&&el.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});return}}
 }
 // slot layout: angle in degrees (180 = left of the main button, 90 = above it) and radius in px
 const SLOT=(a,r,s)=>{const t=a*Math.PI/180;return{x:Math.round(-46+Math.cos(t)*r),y:Math.round(-46-Math.sin(t)*r),s}};
@@ -5074,6 +5110,7 @@ function syncTouch(){
   if(G.cu||ph==='cine'||ph==='intro')btns=[];
   else if(G.logT)btns=[{a:'skip',l:'SKIP',i:'\u23ED',pri:1,pc:'#2a3a66',s:70}];
   if(G.demo&&ph!=='cine')mini.push(['back','Back']);
+  if(!G.demo)mini.push(['m3d',m3On()?'2D':'3D']);
   if(!G.demo)mini.push(['booth',BOOTH.on?'\u{1F50A}':'\u{1F507}']);
   if(document.documentElement.requestFullscreen&&!STANDALONE)mini.push(['fs','\u26F6']);
   const key=ph+'|'+stick+'|'+JSON.stringify(btns)+JSON.stringify(mini);
@@ -5081,7 +5118,7 @@ function syncTouch(){
     $('#tbtns').innerHTML=btns.map(b=>{const P=b.pri?{x:b.px??PRI.x,y:b.py??PRI.y,s:b.s||PRI.s}:b;const st=`--x:${P.x}px;--y:${P.y}px;--s:${P.s}px;${b.pc?'--pc:'+b.pc+';':''}${b.rcv!=null?'--rc:'+KEYCOL[b.rcv]+';':''}`;
       return `<button class="tb${b.pri?' pri':''}${b.pet?' pet':''}${b.mvb?' mvb':''}${b.one?' one':''}${b.rcv!=null?' rcv':''}${b.lock?' locked':''}${b.dis?' done':''}" data-act="${b.a}" style="${st}" aria-label="${b.l}">${b.rcv!=null?'<span class="tt"></span>':''}<i>${b.i}</i><b>${b.l}</b></button>`}).join('');
     $('#tmini').innerHTML=mini.map(([a,l,c])=>`<button class="tm2 ${c||''}" data-act="${a}">${l}</button>`).join('')}
-  tc.style.visibility=G.cuPend||(G.hl&&!G.cu)?'hidden':'';{const jy=$('#joy');if(jy)jy.style.visibility=G.cu||G.cuPend?'hidden':''}  tc.classList.toggle('stick',stick);tc.classList.toggle('pocket',!!passing&&!G.demo);if(!passing&&tc._pk){tc._pk=0;J.x=J.y=0}if(passing)tc._pk=1;if(tc.classList.contains('hidden'))tc.classList.remove('hidden');
+  tc.style.visibility=G.cuPend||(G.hl&&!G.cu)?'hidden':'';{const jy=$('#joy');if(jy)jy.style.visibility=G.cu||G.cuPend?'hidden':''}  tc.classList.toggle('stick',stick||(!!passing&&m3On()));tc.classList.toggle('pocket',!!passing&&!G.demo);if(!passing&&tc._pk){tc._pk=0;J.x=J.y=0}if(passing)tc._pk=1;if(tc.classList.contains('hidden'))tc.classList.remove('hidden');
   if(ph==='run'&&!G.demo&&c){const W=G.tokD,tell=!!(W&&(W.wind>0||W.dive>0)),perf=tell&&perfWin(G.threat),m=smartPick(c),h3=(G.heat||0)>=3;
     document.querySelectorAll('#tbtns .tb.mvb').forEach(b=>{const bm=b.dataset.act.slice(3),isRec=tell&&bm===m;
       b.classList.remove('rec','now','fire')})}
@@ -5089,7 +5126,7 @@ function syncTouch(){
 }
 function loop(ts){
   const dt=Math.min(.05,(ts-last)/1000);last=ts;
-  if(G&&fieldC&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{step(dt);if(G&&G.phase!=='cine')render(dt);if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
+  if(G&&fieldC&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{step(dt);if(G&&!(window.M3D&&M3D.render&&M3D.render(dt))&&G&&G.phase!=='cine')render(dt);if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
 if(document.fonts&&document.fonts.load)document.fonts.load('10px "Press Start 2P"').then(()=>{if(G)buildField()}).catch(()=>{});
@@ -6913,7 +6950,7 @@ $('#dFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new Fil
 $('#dFetch').onclick=async()=>{const u=$('#dUrl').value.trim();if(!u)return;$('#dMsg').textContent='Loading...';try{const r=await fetch(u);const j=await r.json();$('#dMsg').textContent='';doImport(j)}catch(err){$('#dMsg').textContent='Could not load that URL. Published claude.ai pages block requests to other sites, so download the JSON from your API and load the file or paste it instead.'}};
 $('#dExample').onclick=()=>{$('#dJson').value=JSON.stringify(DATA_EXAMPLE,null,2)};
 $('#dClear').onclick=()=>{DATA=null;try{localStorage.removeItem(DKEY)}catch(e){}applyData();renderData();$('#dMsg').textContent='Back to the built-in league.'};
-$('#bLab').onclick=openLab;$('#tcToggle').onclick=()=>setTouch(!TOUCH);$('#tcToggle').textContent=TOUCH?'Touch controls: on':'Touch controls: off';$('#bData').onclick=openData;$('#labBack').onclick=()=>{labOn=false;renderTitle()};$('#dataBack').onclick=renderTitle;
+$('#b3D').onclick=()=>set3D(!m3On());m3Btn();$('#bLab').onclick=openLab;$('#tcToggle').onclick=()=>setTouch(!TOUCH);$('#tcToggle').textContent=TOUCH?'Touch controls: on':'Touch controls: off';$('#bData').onclick=openData;$('#labBack').onclick=()=>{labOn=false;renderTitle()};$('#dataBack').onclick=renderTitle;
 (function labLoop(t){labTick(t);requestAnimationFrame(labLoop)})(0);
 
 loadData();applyData();
