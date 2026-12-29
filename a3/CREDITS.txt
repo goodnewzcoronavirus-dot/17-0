@@ -1,0 +1,4 @@
+Hands: WebXR Input Profiles "generic-hand" (Immersive Web Community Group), MIT License. Subdivided and repacked.
+Surface scans: Poly Haven (polyhaven.com), CC0: leafy_grass, cotton_jersey, brown_leather, concrete_floor_worn_001. Repacked.
+Motion: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+BVH conversion of the CMU data by Bruce Hahne (cgspeed). Retargeted and trimmed.

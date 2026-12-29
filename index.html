@@ -920,7 +920,7 @@ body.phone #bUT::before,body.phone #bFD::before,body.phone #bNew::before,body.ph
 body.phone #bUT::before{content:'\1F0CF';font-size:32px}body.phone #bFD::before{content:'\1F3B2'}body.phone #bNew::before{content:'\1F3C8'}body.phone #bCont::before{content:'\25B6\FE0F'}
 body.phone #bFD{background:linear-gradient(120deg,#5a3cc7,#2a1f6b)}body.phone #bNew{background:linear-gradient(120deg,#2f8a45,#16502a)}
 body.phone #title .row>label{grid-column:span 6;display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}body.phone #title .row label select{flex:1}
-body.phone #b3D,body.phone #tcToggle,body.phone #bLab,body.phone #bData,body.phone #bXfer,body.phone #bBooth,body.phone #bBoothAI{font-size:7px;padding:8px 6px;min-height:36px;border-radius:999px;background:#141b34;box-shadow:0 3px 0 #03050c}
+body.phone #b3D,body.phone #b3Q,body.phone #tcToggle,body.phone #bLab,body.phone #bData,body.phone #bXfer,body.phone #bBooth,body.phone #bBoothAI{font-size:7px;padding:8px 6px;min-height:36px;border-radius:999px;background:#141b34;box-shadow:0 3px 0 #03050c}
 body.phone #title .inst{grid-column:1;grid-row:2;font-size:15px;border-radius:12px;padding:8px 10px;margin:0}
 @media (orientation:portrait){body.phone #title .wrap{grid-template-columns:1fr;align-content:center}body.phone #title .row{grid-row:auto;grid-column:1}body.phone #title .inst{grid-row:auto}}
 /* club hub: slim header */
@@ -1022,6 +1022,7 @@ body.touch #booth{top:calc(env(safe-area-inset-top,0px) + 50px)}
 /* ===== 3D Mode: only applies while the setting is on ===== */
 #m3d,#m3h{position:absolute;inset:0;width:100%;height:100%;display:none}#m3h{touch-action:none;cursor:crosshair}
 body.m3live #crt{display:none}
+body.m3live:has(#dfx.on) #tmini{display:none}
 body.m3live #game{--m3f:"Saira Condensed","Arial Narrow",sans-serif}
 body.m3live #bug{font-family:var(--m3f);font-weight:700;font-size:15px;background:rgba(9,12,20,.86);border:0;border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 body.m3live #bug .tm,body.m3live #bug .clk,body.m3live #bug .bto{border-right:1px solid rgba(255,255,255,.12)}
@@ -1045,7 +1046,7 @@ body.touch.m3live #stage{width:100vw;height:100dvh;aspect-ratio:auto}
   <div id="tstart"><b>PRESS START</b><small>TAP ANYWHERE</small></div>
   <div class="wrap">
     <div class="tleft"><div class="logo"><span class="l1">GRIDIRON</span><span class="l2">RETRO</span><small>ULTIMATE TEAM &middot; ARCADE FOOTBALL</small></div><div class="tmq"><span>INSERT COIN &#9679; BUILD YOUR SQUAD &#9679; PULL LEGENDS &#9679; CHASE 17&amp;0 &#9679; INSERT COIN &#9679; BUILD YOUR SQUAD &#9679; PULL LEGENDS &#9679; CHASE 17&amp;0 &#9679;</span></div><div class="thi">&copy; 2026 NAV &middot; HI-SCORE 17-0</div></div>
-    <div class="row"><button class="btn primary" id="bUT">Ultimate Team</button><button class="btn" id="bFD">Fantasy Draft</button><button class="btn" id="bNew">New franchise</button><button class="btn hidden" id="bCont">Continue franchise</button><label style="font-size:18px">Difficulty <select id="diffT"></select></label><button class="btn" id="b3D">3D Mode: Off</button><button class="btn" id="tcToggle">Touch controls</button><button class="btn" id="bLab">Animation lab</button><button class="btn" id="bData">Import data</button><button class="btn" id="bXfer">Move save</button><button class="btn" id="bBooth">Commentary: On</button><button class="btn" id="bBoothAI">Audio</button></div><div class="inst hidden" id="instHint"><div><b>Play it like an app</b><p>Install the home screen version for full screen with no browser bars. Bring your save with Move save.</p></div></div>
+    <div class="row"><button class="btn primary" id="bUT">Ultimate Team</button><button class="btn" id="bFD">Fantasy Draft</button><button class="btn" id="bNew">New franchise</button><button class="btn hidden" id="bCont">Continue franchise</button><label style="font-size:18px">Difficulty <select id="diffT"></select></label><button class="btn" id="b3D">3D Mode: Off</button><button class="btn hidden" id="b3Q">3D Graphics</button><button class="btn" id="tcToggle">Touch controls</button><button class="btn" id="bLab">Animation lab</button><button class="btn" id="bData">Import data</button><button class="btn" id="bXfer">Move save</button><button class="btn" id="bBooth">Commentary: On</button><button class="btn" id="bBoothAI">Audio</button></div><div class="inst hidden" id="instHint"><div><b>Play it like an app</b><p>Install the home screen version for full screen with no browser bars. Bring your save with Move save.</p></div></div>
     <div class="howto">
       <h3>How to play</h3>
       <p>Ultimate Team: create a club, draft your core, then build the rest by opening packs, buying on the market, training cards and stacking chemistry. Play quick matches and solo challenges to earn coins and packs. Franchise is the classic season mode. The Animation lab previews every animation and replay, and Import data loads your own teams, players and stats.</p>
@@ -2307,7 +2308,7 @@ addEventListener('resize',()=>{const a=$('#dfx .dv'),b=$('#spot .sv');if(a)vfit(
 const FACEC=new Map();
 function faceURL(p,T,home){const k=(p.name||'')+T.c1+T.c2+(home?1:0);let u=FACEC.get(k);if(u)return u;try{const cv=document.createElement('canvas');cv.width=66;cv.height=66;const g=cv.getContext('2d');pxPortrait(g,0,0,3,p,palFor(T,home,p.skin||0),1);u=cv.toDataURL()}catch(e){u=''}FACEC.set(k,u);return u}
 function cardOf(p){try{if(typeof UT==='undefined'||!UT||!UT.cards||G.ut===false)return null;const ids=new Set(Object.values(UT.lineup||{}));return UT.cards.find(x=>x.n===p.name&&ids.has(x.id))||null}catch(e){return null}}
-function vfit(el){const st=$('#stage');if(st&&el)el.style.transform=`scale(${st.clientWidth/640})`}
+function vfit(el){const st=$('#stage');if(!st||!el)return;const w=st.clientWidth,h=st.clientHeight||w*.5625,k=Math.min(w/640,h/360);el.style.transform=`translate(${Math.round((w-640*k)/2)}px,${Math.round((h-360*k)/2)}px) scale(${k})`}
 function spotlight(o){try{
   const st=$('#stage');if(!st||!o.p)return;let el=$('#spot');if(!el){el=document.createElement('div');el.id='spot';st.appendChild(el)}
   const p=o.p,T=o.team,home=o.home,ph=photoFor(p),card=cardOf(p),tier=card?TIERS[card.tier]:null,nm=String(p.name||'').trim().split(/\s+/),last=(nm.slice(-1)[0]||'').toUpperCase(),first=nm.slice(0,-1).join(' ').toUpperCase();
@@ -2384,7 +2385,8 @@ function dfxNext(){if(!DFX||DFX.busy)return;clearTimeout(DFX.at);DFX.i++;const L
   if(e.k==='td'){try{SND.groan(.8)}catch(_){}}
   if(DFX.auto)DFX.at=setTimeout(dfxNext,e.k==='info'?600:1150)}
 function dfxSkip(){if(!DFX)return;clearTimeout(DFX.at);if(DFX.rp)DFX.rp.skip=1;DFX.i=DFX.log.length-1;DFX.busy=false;spotHide();const e=DFX.log[DFX.i];if(e)dfxCard(e);dfxEnd()}
-function dfxEnd(){const D=DFX;if(!D||D.ended)return;D.ended=1;clearTimeout(D.at);D.apply();if(D.refund){const r0=D.r;if(r0.ev){G.c.q=D.q0;G.c.clock=Math.max(1,D.refund);if(/^(End of half|Time expires)$/.test(r0.result||'')){r0.result='Clock saved';G.yard=D.cEnd.yard;D.done=()=>{G.poss='O';oppDrive()}}r0.ev=null}else G.c.clock=Math.min(D.clk0,G.c.clock+D.refund);updateBoard()}const tb=$('#dfTO');if(tb)tb.style.display='none';const r=D.r,O=G.oppT;const s1=$('#dfSu'),s2=$('#dfSo');if(s1)s1.textContent=G.su;if(s2)s2.textContent=G.so;
+function dfxEnd(){const D=DFX;if(!D)return;if(D.ended){const b=$('#dfNext');if(b&&!b.onclick)b.onclick=ev=>{ev.stopPropagation();dfxClose();D.done()};return}try{dfxEnd2(D)}catch(err){console.error(err);const b=$('#dfNext');if(b){b.textContent='CONTINUE';b.onclick=ev=>{ev.stopPropagation();dfxClose();D.done()}}}}
+function dfxEnd2(D){D.ended=1;clearTimeout(D.at);D.apply();if(D.refund){const r0=D.r;if(r0.ev){G.c.q=D.q0;G.c.clock=Math.max(1,D.refund);if(/^(End of half|Time expires)$/.test(r0.result||'')){r0.result='Clock saved';G.yard=D.cEnd.yard;D.done=()=>{G.poss='O';oppDrive()}}r0.ev=null}else G.c.clock=Math.min(D.clk0,G.c.clock+D.refund);updateBoard()}const tb=$('#dfTO');if(tb)tb.style.display='none';const r=D.r,O=G.oppT;const s1=$('#dfSu'),s2=$('#dfSo');if(s1)s1.textContent=G.su;if(s2)s2.textContent=G.so;
   const bad=r.ptsO>0,good=r.ptsD>0||/Interception|Fumble|downs|Pick|Safety/.test(r.result||''),el=$('#dfCard');
   if(el){el.className='df-card end '+(bad?'bad':good?'good':'');el.innerHTML=`<div class="df-endk">${bad?esc(O.abbr)+' SCORE':good?'TAKEAWAY':'DRIVE OVER'}</div><div class="df-endh">${esc(D.head)}</div><div class="df-ends">${r.plays} PLAYS · ${r.yards} YDS</div>`}
   const nx=$('#dfNext');if(nx){nx.textContent=r.ev?'CONTINUE':'TAKE THE FIELD';nx.onclick=ev=>{ev.stopPropagation();dfxClose();D.done()}}const sm=$('#dfSim');if(sm)sm.style.visibility='hidden';
@@ -2399,7 +2401,8 @@ function dfxReplay(e,cb){const cv=$('#dfRp');if(!cv)return cb();cv.classList.rem
   const T={sack:1.25,safety:1.25,int:1.15,pick6:1.15,fum:1.2,tod:1.2}[k]||1.2,END=k==='pick6'?3.1:2.6;
   const lerp=(a,b,f)=>a+(b-a)*clamp(f,0,1),ez=f=>1-(1-clamp(f,0,1))**2;
   const draw=(ent,pose,fr,ball,x,y,face,z=0)=>{const img=sprite(Object.assign({face},ent),pose,fr,ball);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(Math.round(x-9*S/1.5),GY+y-3,Math.round(18*S/1.5),6);g.drawImage(img,Math.round(x-AX*S),Math.round(GY+y-AY*S-z),SPW*S,SPH*S)};
-  const step=now=>{if(DFX&&DFX.rp!==R)return;const rd=Math.min(.05,(now-last)/1000);last=now;const slow=R.t>T-.3&&R.t<T+.45;R.t+=rd*(slow?.32:1);const t=R.t;
+  const step=now=>{if(!DFX||DFX.rp!==R)return;try{step2(now)}catch(err){console.error(err);if(DFX)DFX.rp=null;cv.classList.add('hidden');cb()}};
+  const step2=now=>{const rd=Math.min(.05,(now-last)/1000);last=now;const slow=R.t>T-.3&&R.t<T+.45;R.t+=rd*(slow?.32:1);const t=R.t;
     if(R.skip||t>=END){DFX.rp=null;cv.classList.add('hidden');return cb()}
     if(!hit&&t>=T){hit=true;flashT=.18;shake=.35;try{SND.crunch(true)}catch(_){}}
     const cam=k==='pick6'&&t>T?-(t-T)*120:0,sx=shake>0?(Math.random()-.5)*10*shake:0,sy=shake>0?(Math.random()-.5)*6*shake:0;shake-=rd;
@@ -5028,14 +5031,17 @@ addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
 // ================= 3D MODE: optional first person view. Off by default; the 2D game is untouched =================
-const M3V='20261222b';
+const M3V='20261228a';window.M3V_=M3V;
 window.M3D=window.M3D||{};
 function m3On(){return !!(window.M3D&&M3D.on)}
-function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off')}
+function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off');const q=$('#b3Q');if(q){q.classList.toggle('hidden',!m3On());q.textContent='3D Graphics: '+['Smooth','High','Ultra'][m3Q()]}}
+// 0 Smooth, 1 High, 2 Ultra. A 17 Pro size phone or a computer starts on Ultra
+function m3Q(){try{const v=localStorage.getItem('gridiron_3dq');if(v!=null&&v!=='')return clamp(+v||0,0,2)}catch(e){}if(M3D.lvl)return M3D.lvl();return matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)>=402&&devicePixelRatio>=3?2:1):2}
+function m3SetQ(){const n=(m3Q()+1)%3;try{localStorage.setItem('gridiron_3dq',n)}catch(e){}if(M3D.quality)M3D.quality(n);m3Btn()}
 function m3Load(){if(M3D.p)return M3D.p;
   if(!$('#m3font')){const l=document.createElement('link');l.id='m3font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&display=swap';document.head.appendChild(l)}
   const fonts=document.fonts?Promise.all([500,700,800].map(w=>document.fonts.load(w+' 20px "Saira Condensed"'))).catch(()=>{}):0;
-  return M3D.p=Promise.all([loadThree(),Promise.race([fonts,new Promise(r=>setTimeout(r,2500))])]).then(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src='mode3d.js?v='+M3V;s.onload=res;s.onerror=rej;document.head.appendChild(s)}))}
+  return M3D.p=Promise.all([loadThree(),Promise.race([fonts,new Promise(r=>setTimeout(r,2500))])]).then(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src='mode3d.js?v='+M3V;s.onload=()=>M3D.assets?M3D.assets.then(res,rej):res();s.onerror=rej;document.head.appendChild(s)}))}
 function set3D(on,quiet){M3D.on=!!on;K.up=K.down=K.left=K.right=0;J.x=J.y=0;try{localStorage.setItem('gridiron_3d',on?'1':'0')}catch(e){}document.body.classList.toggle('m3d',M3D.on);m3Btn();tcKey='';keysHTML='';
   if(on)m3Load().catch(()=>{M3D.p=null;M3D.fail('3D Mode could not load. Check your connection and try again.')});
   if(!quiet&&G&&!$('#game').classList.contains('hidden'))toast(on?'3D MODE':'2D MODE')}
@@ -6957,7 +6963,7 @@ $('#dFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new Fil
 $('#dFetch').onclick=async()=>{const u=$('#dUrl').value.trim();if(!u)return;$('#dMsg').textContent='Loading...';try{const r=await fetch(u);const j=await r.json();$('#dMsg').textContent='';doImport(j)}catch(err){$('#dMsg').textContent='Could not load that URL. Published claude.ai pages block requests to other sites, so download the JSON from your API and load the file or paste it instead.'}};
 $('#dExample').onclick=()=>{$('#dJson').value=JSON.stringify(DATA_EXAMPLE,null,2)};
 $('#dClear').onclick=()=>{DATA=null;try{localStorage.removeItem(DKEY)}catch(e){}applyData();renderData();$('#dMsg').textContent='Back to the built-in league.'};
-$('#b3D').onclick=()=>set3D(!m3On());m3Btn();$('#bLab').onclick=openLab;$('#tcToggle').onclick=()=>setTouch(!TOUCH);$('#tcToggle').textContent=TOUCH?'Touch controls: on':'Touch controls: off';$('#bData').onclick=openData;$('#labBack').onclick=()=>{labOn=false;renderTitle()};$('#dataBack').onclick=renderTitle;
+$('#b3D').onclick=()=>set3D(!m3On());$('#b3Q').onclick=m3SetQ;m3Btn();$('#bLab').onclick=openLab;$('#tcToggle').onclick=()=>setTouch(!TOUCH);$('#tcToggle').textContent=TOUCH?'Touch controls: on':'Touch controls: off';$('#bData').onclick=openData;$('#labBack').onclick=()=>{labOn=false;renderTitle()};$('#dataBack').onclick=renderTitle;
 (function labLoop(t){labTick(t);requestAnimationFrame(labLoop)})(0);
 
 loadData();applyData();
