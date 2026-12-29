@@ -5031,7 +5031,7 @@ addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
 // ================= 3D MODE: optional first person view. Off by default; the 2D game is untouched =================
-const M3V='20261228b';window.M3V_=M3V;
+const M3V='20261229a';window.M3V_=M3V;
 window.M3D=window.M3D||{};
 function m3On(){return !!(window.M3D&&M3D.on)}
 function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off');const q=$('#b3Q');if(q){q.classList.toggle('hidden',!m3On());q.textContent='3D Graphics: '+['Smooth','High','Ultra'][m3Q()]}}
@@ -6474,48 +6474,42 @@ function ac(){if(AC)return AC;try{const C=window.AudioContext||window.webkitAudi
   const m=AC.createGain();m.gain.value=.9;const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;m.connect(comp);comp.connect(AC.destination);
   const mk=(v,to)=>{const g=AC.createGain();g.gain.value=v;g.connect(to||m);return g};
   BUS={m,sfx:mk(AUD.sfx),crowd:mk(AUD.crowd),voice:mk(AUD.voice)};BUS.duck=mk(1,BUS.crowd);
-  const len=AC.sampleRate*2,nb=AC.createBuffer(1,len,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;NOISE=nb;
+  
   if(G&&!G.demo&&!$('#game').classList.contains('hidden'))SND.crowdOn()}catch(e){AC=null}return AC}
 const CRB={buf:new Map(),loading:false};
-async function crowdLoad(){if(CRB.loading)return;CRB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/crowd.json?v=20261107n').then(r=>r.json()),fetch('vo/crowd.mp3?v=20261107n').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
-  for(const k in j){const [o,l]=j[k];try{CRB.buf.set(k,await c.decodeAudioData(bin.slice(o,o+l)))}catch(e){}}SND.crowdSmp()}catch(e){}}
+async function crowdLoad(){if(CRB.loading)return;CRB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/crowd.json?v=20261229a').then(r=>r.json()),fetch('vo/crowd.mp3?v=20261229a').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
+  for(const k in j){const [o,l,a,p]=j[k];try{const b=await c.decodeAudioData(bin.slice(o,o+l));if(p){b.ls=a;b.le=a+p}CRB.buf.set(k,b)}catch(e){}}SND.crowdSmp()}catch(e){}}
 const SFXB={buf:new Map(),loading:false,ready:false};
-async function sfxLoad(){if(SFXB.loading)return;SFXB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/sfx.json?v=20261221a').then(r=>r.json()),fetch('vo/sfx.mp3?v=20261221a').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
-  for(const k in j){const [o,l]=j[k];try{const b=await c.decodeAudioData(bin.slice(o,o+l));const base=k.replace(/_\d+$/,'');if(!SFXB.buf.has(base))SFXB.buf.set(base,[]);SFXB.buf.get(base).push(b)}catch(e){}}SFXB.ready=true}catch(e){}}
+async function sfxLoad(){if(SFXB.loading)return;SFXB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/real.json?v=20261229a').then(r=>r.json()),fetch('vo/real.bin?v=20261229a').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
+  for(const k in j){const [o,l,a,p]=j[k];try{const b=await c.decodeAudioData(bin.slice(o,o+l));if(p){b.ls=a;b.le=a+p}const base=k.replace(/_\d+$/,'');if(!SFXB.buf.has(base))SFXB.buf.set(base,[]);SFXB.buf.get(base).push(b)}catch(e){}}SFXB.ready=true}catch(e){}}
 // play a recorded sound: random take, slight pitch jitter so repeats don't sound copy-pasted
 function sP(k,v=1,o={}){const c=AC,L=SFXB.buf.get(k);if(!c||!BUS||!L||!L.length||AUD.sfx<=0)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=L[Math.floor(Math.random()*L.length)];const j=o.jit??.035;s.playbackRate.value=(o.rate||1)*(1-j+Math.random()*j*2);g.gain.value=v;s.connect(g);g.connect(o.bus||BUS.sfx);const t=c.currentTime+(o.at||0);s.start(t);if(o.max){g.gain.setValueAtTime(v,t+Math.max(0,o.max-.15));g.gain.linearRampToValueAtTime(0,t+o.max);s.stop(t+o.max+.02)}return s}
 const audWake=()=>{const c=ac();if(c&&c.state==='suspended')c.resume();if(c&&!VO.bank&&!VO.loading)voLoad();if(c&&!CRB.loading)crowdLoad();if(c&&!SFXB.loading)sfxLoad()};
 addEventListener('pointerdown',audWake,{capture:true,passive:true});addEventListener('keydown',audWake,{capture:true});
 function audApply(){if(!BUS)return;const t=AC.currentTime;BUS.sfx.gain.setTargetAtTime(AUD.sfx,t,.05);BUS.crowd.gain.setTargetAtTime(AUD.crowd,t,.05);BUS.voice.gain.setTargetAtTime(AUD.voice,t,.05)}
-// primitives
-function sTone(f,dur,o={}){const c=AC;if(!c||!BUS)return;const t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
-  const v=o.vol??.3,a=o.a??.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+dur);os.connect(g);g.connect(o.bus||BUS.sfx);os.start(t);os.stop(t+dur+.05)}
-function sNoise(dur,o={}){const c=AC;if(!c||!BUS)return null;const t=c.currentTime+(o.at||0),src=c.createBufferSource();src.buffer=NOISE;src.loop=true;src.playbackRate.value=o.rate||1;
-  const f=c.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+dur);f.Q.value=o.q??1;
-  const g=c.createGain(),v=o.vol??.3,a=o.a??.004;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);if(o.hold)g.gain.setValueAtTime(v,t+a+o.hold);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
-  src.connect(f);f.connect(g);g.connect(o.bus||BUS.sfx);src.start(t,Math.random()*1.5);src.stop(t+dur+.05);return g}
+// Real recordings only (vo/CREDITS.txt). These used to synthesize a stand-in; now a sound without a recording stays silent
+function sTone(){}
+function sNoise(){return null}
 const SND={
   click(){if(sP('ui_click',.8))return;sTone(1400,.05,{type:'triangle',vol:.05});sTone(2100,.03,{type:'triangle',vol:.03,at:.012})},
   coin(){if(sP('ui_coin'))return;sTone(1320,.12,{type:'triangle',vol:.07});sTone(1980,.28,{type:'triangle',vol:.07,at:.07})},
   flip(){if(sP('pk_flip'))return;sNoise(.09,{f:3200,q:.7,vol:.18,to:1800})},
   rip(){if(sP('pk_rip'))return;sNoise(.55,{type:'highpass',f:900,to:4000,vol:.35,a:.02,hold:.2});sTone(90,.3,{vol:.25})},
   whoosh(v=1){if(sP('gm_throw',.85*v))return;sNoise(.32,{f:500,to:2600,q:.9,vol:.22*v,a:.06})},
-  thud(v=1){sTone(120,.22,{to:45,vol:.5*v});sNoise(.12,{type:'lowpass',f:600,vol:.25*v})},
-  pads(v=1){sNoise(.08,{f:1300,q:1.4,vol:.35*v});sTone(180,.1,{to:80,vol:.3*v})},
+  thud(v=1){sP('gm_ground',v)},
+  pads(v=1){sP('gm_pads',v)},
   snap(){if(sP('gm_snap'))return;SND.pads(.9);sTone(220,.06,{type:'triangle',vol:.15,at:.02});setTimeout(()=>SND.pads(.6),70);setTimeout(()=>SND.pads(.5),130)},
   catchSmack(){if(sP('gm_catch'))return;sNoise(.07,{type:'highpass',f:1800,vol:.45});sTone(320,.08,{to:160,vol:.2})},
   ground(){if(sP('gm_ground'))return;sNoise(.18,{type:'lowpass',f:500,vol:.3});sTone(90,.15,{vol:.18})},
   crunch(big){if(sP(big?'gm_bighit':'gm_tackle',big?1:.85))return;const v=big?1.25:.8;SND.pads(v);sNoise(big?.45:.25,{type:'lowpass',f:big?900:700,to:200,vol:.45*v,a:.003});sTone(70,big?.4:.25,{to:35,vol:.55*v})},
   squeak(){if(sP('gm_cut',.9))return;sTone(1700,.09,{to:2700,type:'sine',vol:.08});sNoise(.2,{f:800,to:2400,vol:.12,a:.03})},
-  whistle(two){if(sP(two?'gm_whistle2':'gm_whistle',.85))return;const c=AC;if(!c||!BUS)return;const t=c.currentTime,o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();o.frequency.value=2850;l.frequency.value=28;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.setValueAtTime(.12,t+.42);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(BUS.sfx);o.start(t);l.start(t);o.stop(t+.65);l.stop(t+.65)},
+  whistle(two){sP(two?'gm_whistle2':'gm_whistle',.7)},
   horn(){if(sP('gm_horn'))return;for(const [f,d] of [[147,1.4],[185,1.4],[220,1.4],[294,1.3]])sTone(f,d,{type:'triangle',vol:.06,a:.04})},
   kick(){if(sP('gm_kick'))return;sTone(160,.18,{to:60,vol:.55});sNoise(.1,{type:'lowpass',f:900,vol:.3});setTimeout(()=>SND.whoosh(.7),60)},
   boom(){if(sP('gm_boom'))return;sTone(60,1.1,{to:28,vol:.5});sNoise(1.2,{type:'lowpass',f:300,to:60,vol:.45,a:.01})},
-  tier(ti){if(sP('pk_t'+Math.max(0,Math.min(4,ti))))return;const N=[[523],[523,659],[523,659,784],[392,523,659,784,1047],[262,392,523,659,784,1047]][ti]||[523];N.forEach((f,i)=>sTone(f,.5+ti*.15,{type:ti>=3?'triangle':'triangle',vol:ti>=3?.05:.06,at:i*.07}));if(ti>=3)sNoise(1.2,{type:'highpass',f:2000,to:6000,vol:.08,a:.4});if(ti>=4)SND.boom()},
-  riser(d=1.4){if(sP('pk_riser',1,{max:Math.max(.5,d),jit:0}))return;sNoise(d,{f:300,to:5000,q:2,vol:.18,a:d*.9});sTone(200,d,{to:900,type:'triangle',vol:.03,a:d*.9})},
-  fanfare(pk){if(sP('fan_'+pk))return;const P={ignition:[[330,'triangle'],[392,'triangle'],[523,'triangle']],prime:[[440,'triangle'],[554,'triangle'],[659,'triangle'],[880,'triangle']],feared:[[98,'triangle'],[117,'triangle'],[147,'triangle']],icon:[[523,'triangle'],[659,'triangle'],[784,'triangle'],[1047,'triangle']],throwback:[[392,'triangle'],[330,'triangle'],[392,'triangle']],breakout:[[392,'triangle'],[494,'triangle'],[587,'triangle']],peak:[[523,'sine'],[784,'sine'],[1047,'sine'],[1568,'sine']],origins:[[349,'triangle'],[440,'triangle']],power:[[220,'triangle'],[440,'triangle'],[880,'triangle']]}[pk];
-    if(!P)return;P.forEach(([f,t],i)=>sTone(f,.7,{type:t,vol:.055,at:i*.1}));if(pk==='feared')sNoise(.6,{type:'lowpass',f:400,vol:.3});if(pk==='ignition')sNoise(1.2,{f:600,q:.5,vol:.12,a:.2})},
+  tier(ti){if(ti>=3)SND.cOne(ti>=4?'roar2':'pop',ti>=4?.9:.7)},
+  riser(){},
+  fanfare(){},
   step(){if(sP('gm_step',.6,{jit:.06}))return;sNoise(.04,{type:'lowpass',f:400,vol:.03})},
   tab(){if(!sP('ui_tab'))SND.click()},back(){if(!sP('ui_back'))SND.click()},open(){sP('ui_open',.8)},err(){if(!sP('ui_error'))sTone(160,.18,{type:'triangle',vol:.08})},
   coins(){if(!sP('ui_coins'))SND.coin()},start(){if(!sP('ui_start'))SND.coin()},win(){if(!sP('ui_success'))SND.coin()},equip(){if(!sP('ui_equip'))SND.click()},pick(){sP('ui_select',.8)},levelup(){if(!sP('ui_levelup'))SND.coin()},swish(){sP('ui_swish',.7)},
@@ -6524,24 +6518,20 @@ const SND={
   qb(k){return sP(k,.55,{jit:.02})},
   // crowd
   // real crowd samples (vo/crowd.*), synth versions above/below are the fallback
-  crowdOn(){if(!AC||!BUS||SND._cr)return;if(!CRB.buf.has('bed'))return SND.crowdOnS();const c=AC,t=c.currentTime,mk=(k,v)=>{const s=c.createBufferSource();s.buffer=CRB.buf.get(k);s.loop=true;s.loopStart=.03;s.loopEnd=s.buffer.duration-.03;const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(v,t,.8);s.connect(g);g.connect(BUS.duck);s.start(t,Math.random()*s.buffer.duration);return{s,g}};
+  crowdOn(){if(!AC||!BUS||SND._cr)return;if(!CRB.buf.has('bed'))return;const c=AC,t=c.currentTime,mk=(k,v)=>{const s=c.createBufferSource();s.buffer=CRB.buf.get(k);s.loop=true;s.loopStart=s.buffer.ls??.03;s.loopEnd=s.buffer.le??s.buffer.duration-.03;const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(v,t,.8);s.connect(g);g.connect(BUS.duck);s.start(t,Math.random()*s.buffer.duration);return{s,g}};
     SND._cr={smp:1,a:mk('bed',.55),b:mk('bed_hot',0),lv:.6};SND._crT=setInterval(()=>{const C=SND._cr;if(!C||!AC)return;const t2=AC.currentTime,hot=Math.max(0,Math.min(1,(C.lv-.9)/.35)),k=Math.min(1.3,C.lv)*(.92+Math.random()*.16);
       if(C.smp){C.a.g.gain.setTargetAtTime(.75*k*(1-hot*.8),t2,.7);C.b.g.gain.setTargetAtTime(.8*k*hot,t2,.7)}},700)},
-  crowdSmp(){if(SND._cr&&!SND._cr.smp&&CRB.buf.has('bed')){const lv=SND._cr.lv;SND.crowdOff();SND.crowdOn();if(SND._cr)SND._cr.lv=lv}},
+  crowdSmp(){if(!SND._cr&&G&&!G.demo&&!$('#game').classList.contains('hidden')&&CRB.buf.has('bed'))return SND.crowdOn();if(SND._cr&&!SND._cr.smp&&CRB.buf.has('bed')){const lv=SND._cr.lv;SND.crowdOff();SND.crowdOn();if(SND._cr)SND._cr.lv=lv}},
   cOne(k,v,at=0){if(!AC||!BUS||!CRB.buf.has(k))return false;const c=AC,s=c.createBufferSource(),g=c.createGain();s.buffer=CRB.buf.get(k);s.playbackRate.value=.94+Math.random()*.12;g.gain.value=v;s.connect(g);g.connect(BUS.duck);s.start(c.currentTime+at);return true},
   cheer(a=1){try{if(G)G.cheer=Math.max(G.cheer||0,a*1.5)}catch(e){}
     const ok=a<.9?SND.cOne('pop',.55+.5*a):a<1.7?SND.cOne(Math.random()<.5?'roar':'roar2',.6+.25*a):(SND.cOne('roar2',.9+.15*a),SND.cOne('roar',.5,.35));if(!ok)SND.cheerS(a)},
   groan(a=1){try{if(G)G.groanT=Math.max(G.groanT||0,a*1.6)}catch(e){}if(!SND.cOne('groan',.5+.45*a))SND.groanS(a)},
   ooh(){if(!SND.cOne('ooh',.85))SND.oohS()},
   boo(a=1){SND.cOne('boo',.5+.4*a)},
-  crowdOnS(){if(!AC||!BUS||SND._cr)return;const c=AC,t=c.currentTime,mk=(f,q,v)=>{const s=c.createBufferSource();s.buffer=NOISE;s.loop=true;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(v,t,.8);s.connect(fl);fl.connect(g);g.connect(BUS.duck);s.start(t,Math.random());return{s,g,f:fl,v}};
-    SND._cr={a:mk(650,.5,.12),b:mk(260,.7,.1),lv:.6};SND._crT=setInterval(()=>{const C=SND._cr;if(!C||!AC)return;const k=C.lv*(.85+Math.random()*.3),t2=AC.currentTime;C.a.g.gain.setTargetAtTime(C.a.v*k,t2,.6);C.b.g.gain.setTargetAtTime(C.b.v*k,t2,.6);C.a.f.frequency.setTargetAtTime(560+Math.random()*220,t2,.8)},900)},
+  crowdOnS(){},
   crowdOff(){const C=SND._cr;if(!C)return;clearInterval(SND._crT);const t=AC.currentTime;for(const x of [C.a,C.b]){x.g.gain.setTargetAtTime(0,t,.3);try{x.s.stop(t+1.2)}catch(e){}}SND._cr=null},
   crowdLevel(x){if(SND._cr)SND._cr.lv=x},
-  cheerS(a=1){sNoise(1.1+a*1.4,{f:1500,q:.6,vol:.12+.12*a,a:.12,hold:.4*a,bus:BUS&&BUS.duck});sNoise(.9+a,{f:700,q:.6,vol:.1+.08*a,a:.15,hold:.3*a,bus:BUS&&BUS.duck});
-    for(let i=0;i<Math.round(2+a*4);i++)sTone(1800+Math.random()*1500,.25+Math.random()*.3,{to:1500+Math.random()*1800,vol:.012+.01*a,at:.1+Math.random()*(1+a),bus:BUS&&BUS.duck})},
-  groanS(a=1){sNoise(1.6,{type:'lowpass',f:700,to:250,vol:.16*a,a:.15,hold:.3,bus:BUS&&BUS.duck})},
-  oohS(){sNoise(1.1,{f:500,to:900,q:1.2,vol:.14,a:.2,bus:BUS&&BUS.duck})}};
+  cheerS(){},groanS(){},oohS(){}};
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.btn,.tab,.fdo,.tpk,.tm2,[data-fs],.ucard,.utab,[data-tab]');if(!t||t.classList.contains('sfxb'))return;if(t.matches('.tab,.utab,[data-tab]'))SND.tab();else if(t.matches('.ucard'))SND.pick();else if(/^(close|back|cancel|later|no)$/i.test((t.textContent||'').trim())||t.classList.contains('alt'))SND.back();else SND.click()},{capture:true});
 
 // ================= COMMENTARY: Al (play-by-play) and Rob (color) =================
@@ -6749,10 +6739,10 @@ function openAudio(){audWake();const st=()=>`Commentary voices: ${VO.status}. Na
   $('#avOn').onclick=()=>{boothCycle();openAudio()};$('#avTest').onclick=()=>{SND.cheer(1);SND.whistle();if(VO.buf.has('in_welcome0')){const c=AC,s=c.createBufferSource();s.buffer=VO.buf.get('in_welcome0');s.connect(BUS.voice);s.start()}};
   $('#avSfx').onclick=openSoundTest;
   const iv=setInterval(()=>{const e=$('#avSt');if(!e){clearInterval(iv);return}e.textContent=st()},800)}
-const SFX_GROUPS=[['ui_','Menus'],['auc_','Auction'],['pk_','Packs'],['fan_','Program fanfares'],['gm_','Gameplay'],['qb_','QB cadence']];
+const SFX_GROUPS=[['ui_','Menus'],['auc_','Auction'],['pk_','Packs'],['fan_','Program fanfares'],['gm_','Gameplay'],['br_','Your breathing'],['vx_','Players'],['lp_','Loops']];
 const SFX_NAMES={ui_click:'Button',ui_tab:'Tab',ui_back:'Back',ui_open:'Popup',ui_error:'Error',ui_coin:'Coin',ui_coins:'Big coins',ui_start:'Press start',ui_success:'Objective done',ui_equip:'Equip chip',ui_select:'Pick card',ui_levelup:'Power up',ui_swish:'Screen swish',
   auc_bid:'Bid',auc_outbid:'Outbid',auc_win:'Won auction',pk_shake:'Pack shake',pk_rip:'Pack rip',pk_flip:'Card flip',pk_riser:'Suspense riser',pk_t0:'Bronze reveal',pk_t1:'Silver reveal',pk_t2:'Gold reveal',pk_t3:'Elite reveal',pk_t4:'Legend reveal',pk_walkout:'Walkout',
-  gm_set:'Line set',gm_snap:'Snap',gm_whistle:'Whistle',gm_whistle2:'Double whistle',gm_throw:'Throw',gm_catch:'Catch',gm_ground:'Incomplete',gm_tackle:'Tackle',gm_bighit:'Big hit',gm_cut:'Cleat cut',gm_step:'Footstep',gm_kick:'Kick',gm_horn:'TD horn',gm_buzzer:'Quarter buzzer',gm_ability:'Ability',gm_xfactor:'X-Factor',gm_boom:'Boom',gm_shutter:'Camera',gm_firstdown:'First down',qb_set:'QB set',qb_hut:'QB hut'};
+  gm_pads:'Pad pops',gm_stepw:'Wet footstep',gm_grunt:'Grunts',gm_effort:'Effort',gm_hurt:'Hurt',gm_heart:'Heartbeat',br_in:'Hard, in',br_out:'Hard, out',br_ins:'Calm, in',br_outs:'Calm, out',vx_hype:'Hyped up',vx_go:'Go!',vx_hey:'Hey!',vx_break:'Break!',lp_run:'Man chasing you',lp_cloth:'Jersey while running',lp_rain:'Rain',gm_set:'Line set',gm_snap:'Snap',gm_whistle:'Whistle',gm_whistle2:'Double whistle',gm_throw:'Throw',gm_catch:'Catch',gm_ground:'Incomplete',gm_tackle:'Tackle',gm_bighit:'Big hit',gm_cut:'Cleat cut',gm_step:'Footstep',gm_kick:'Kick',gm_horn:'TD horn',gm_buzzer:'Quarter buzzer',gm_ability:'Ability',gm_xfactor:'X-Factor',gm_boom:'Boom',gm_shutter:'Camera',gm_firstdown:'First down',qb_set:'QB set',qb_hut:'QB hut'};
 function openSoundTest(){audWake();const keys=[...SFXB.buf.keys()];
   const body=!keys.length?'<p class="muted">Sounds are still loading. Close this and try again in a few seconds.</p>':SFX_GROUPS.map(([p,n])=>{const ks=keys.filter(k=>k.startsWith(p));if(!ks.length)return'';return`<p class="kicker">${n}</p><p class="row" style="flex-wrap:wrap;gap:6px">${ks.map(k=>`<button class="btn sfxb" data-k="${k}">${esc(SFX_NAMES[k]||k.replace(p,'').replace(/_/g,' '))}${SFXB.buf.get(k).length>1?' ×'+SFXB.buf.get(k).length:''}</button>`).join('')}</p>`}).join('');
   utModal(`<h2>Sound test</h2><div style="max-height:62vh;overflow:auto">${body}</div>`,[['Back',openAudio,'alt']]);
@@ -6983,7 +6973,7 @@ try{const R=JSON.parse(localStorage.getItem('gr_resume')||'null');if(R&&Date.now
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // update check: when a newer build is on the server, show a banner; tapping it wipes the cache and loads the new version
-const BUILD='20261107151500';
+const BUILD='20261229120000';
 (()=>{let busy=0,shown=0;
 const doUpdate=async btn=>{if(btn){btn.disabled=true;btn.textContent='Updating...'}
  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(_){}
