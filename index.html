@@ -5031,7 +5031,7 @@ addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
 // ================= 3D MODE: optional first person view. Off by default; the 2D game is untouched =================
-const M3V='20261228a';window.M3V_=M3V;
+const M3V='20261228b';window.M3V_=M3V;
 window.M3D=window.M3D||{};
 function m3On(){return !!(window.M3D&&M3D.on)}
 function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off');const q=$('#b3Q');if(q){q.classList.toggle('hidden',!m3On());q.textContent='3D Graphics: '+['Smooth','High','Ultra'][m3Q()]}}
@@ -5055,8 +5055,8 @@ const m3Iv=setInterval(()=>{if(m3Asked()){clearInterval(m3Iv);return}const shut=
   utModal(`<div class="m3ask"><h2>Try 3D Mode?</h2><img src="3d-preview.jpg" alt="Quarterback's view of the line before the snap" onerror="this.remove()"><p>Play in first person through the quarterback's eyes. Your team and save stay the same.</p><p class="muted">Switch back anytime in Settings.</p></div>`,[['Turn on 3D',()=>pickM(true)],['Stay in 2D',()=>pickM(false),'alt']])},500);
 function keyGuide(){
   const kb=(k,l)=>`<span><kbd>${k}</kbd> ${l}</span>`;
-  if(TOUCH){const t=x=>`<span>${x}</span>`;switch(G.phase){case'pre':return t('Tap a play to call it. Then snap and hold a receiver to throw.');case'set':return G.draw?t(G.draw.stage==='pick'?'Tap the receiver whose route you want to change.':'Drag on the field to draw the route.'):t('Snap when ready. Route lets you redraw a receiver.');case'live':return G.play&&G.play.kind==='pass'&&G.qb.hasBall?t('Tap a receiver to lob it. Press and hold for a bullet.'):t('');case'air':return t('Tap CATCH (or anywhere) right before he catches it.');case'run':return t('Stick steers, push right to burst. Tap a move as a defender closes in.');case'cine':return t('Tap SKIP to skip the replay.');default:return''}}
-  if(m3On()){if(G.phase==='set'&&!G.draw)return kb('Mouse','look around')+kb('Space','snap')+kb('A','audible')+kb('P','playbook')+kb('V','2D view');if(G.phase==='live'&&G.play&&G.play.kind==='pass'&&G.qb.hasBall)return kb('1-5','tap bullet, hold touch')+kb('Shift+1-5','lob')+kb('Drag','aim anywhere')+kb('W S A D','move in the pocket')+kb('Space','scramble')+kb('X','throw away')}
+  if(TOUCH){const t=x=>`<span>${x}</span>`;switch(G.phase){case'pre':return t('Tap a play to call it. Then snap and hold a receiver to throw.');case'set':return G.draw?t(G.draw.stage==='pick'?'Tap the receiver whose route you want to change.':'Drag on the field to draw the route.'):t('Snap when ready. Route lets you redraw a receiver.');case'live':return G.play&&G.play.kind==='pass'&&G.qb.hasBall?t('Tap a receiver to lob it. Press and hold for a bullet.'):t('');case'air':return t('Tap CATCH (or anywhere) right before he catches it.');case'run':return m3On()?t('Stick steers. Swipe up to hurdle, down to spin, sideways to juke. Tap for the right move.'):t('Stick steers, push right to burst. Tap a move as a defender closes in.');case'cine':return t('Tap SKIP to skip the replay.');default:return''}}
+  if(m3On()){if(G.phase==='set'&&!G.draw)return kb('Mouse','look around')+kb('Space','snap')+kb('A','audible')+kb('P','playbook')+kb('V','2D view');if(G.phase==='live'&&G.play&&G.play.kind==='pass'&&G.qb.hasBall)return kb('1-5','tap bullet, hold touch')+kb('Shift+1-5','lob')+kb('Drag','aim anywhere')+kb('W S A D','move in the pocket')+kb('Space','scramble')+kb('X','throw away');if(G.phase==='run')return kb('W A S D','steer')+kb('Hold Q','look back')+kb('Space','right move')+kb('J K L H','juke, spin, hurdle, stiff arm')}
   switch(G.phase){
     case'pre':return kb('Type','search')+kb('Tab','category')+kb('Arrows','choose')+kb('Enter','call play');
     case'set':if(G.draw)return G.draw.stage==='pick'?kb('1-5','pick receiver')+kb('Esc','cancel'):'<span>Drag on the field with the mouse</span>'+kb('Esc','cancel');
@@ -5083,11 +5083,12 @@ function setTouch(on){if(TOUCH===on)return;TOUCH=on;document.body.classList.togg
   tb.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-act]');if(!b||!G)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('down');const a=b.dataset.act;
     if(a.startsWith('rcv:')){const r=G.R[a.slice(4)];if(chgStart(r,e.pointerId,b)){gest={id:e.pointerId,b,role:a.slice(4),chg:true};b.classList.add('hold');b.querySelector('.tt').textContent='LOB'}return}
     if(a.startsWith('mv:')){const mt=a.slice(3);PRESS={pf:G.phase==='run'?perfWin(G.threat):null,rt:G.runT};tryMove(mt);PRESS=null;G.mvHoldT=performance.now();G.mvHoldId=e.pointerId;G.burstDone=false;if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}return}
+    if(a==='lookb'){if(M3D.look)M3D.look(e.pointerId);return}
     if(a==='move'){gest={id:e.pointerId,b,move:true,x:e.clientX,y:e.clientY,done:false,pf:G.phase==='run'?perfWin(G.threat):null,rt:G.runT};return}
     if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}touchAct(a)});
   tb.addEventListener('pointermove',e=>{if(gest&&gest.move&&gest.id===e.pointerId&&!gest.done){const dx=e.clientX-gest.x,dy=e.clientY-gest.y;if(Math.hypot(dx,dy)>16){gest.done=true;PRESS={pf:gest.pf,rt:gest.rt};if(Math.abs(dx)>Math.abs(dy))tryMove(dx>0?'hurdle':'spin');else tryMove('juke',dy<0?-1:1);PRESS=null;if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}}return}
     });
-  const tend=e=>{document.querySelectorAll('#tbtns .down').forEach(x=>x.classList.remove('down'));if(G&&G.mvHoldId===e.pointerId){G.mvHoldT=0;G.mvHoldId=null}if(!gest||gest.id!==e.pointerId)return;const g=gest;gest=null;g.b.classList.remove('hold');
+  const tend=e=>{if(M3D.look)M3D.look(null,e.pointerId);document.querySelectorAll('#tbtns .down').forEach(x=>x.classList.remove('down'));if(G&&G.mvHoldId===e.pointerId){G.mvHoldT=0;G.mvHoldId=null}if(!gest||gest.id!==e.pointerId)return;const g=gest;gest=null;g.b.classList.remove('hold');
     if(g.move){if(!g.done&&e.type!=='pointercancel'){PRESS={pf:g.pf,rt:g.rt};tryMove('smart');PRESS=null}return}if(g.chg){chgRelease(e.type==='pointercancel')}};
   tb.addEventListener('pointerup',tend);tb.addEventListener('pointercancel',tend);
   $('#tmini').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&G)touchAct(b.dataset.act)});
@@ -5114,6 +5115,7 @@ function syncTouch(){
   else if(passing){btns=[{a:G.play.rpo&&G.t<G.play.rpoT?'give':'scr',l:G.play.rpo&&G.t<G.play.rpoT?'GIVE':'RUN',i:G.play.rpo&&G.t<G.play.rpoT?'\u21E2':'\u27A4',pri:1,pc:'#2a3a66',s:72}];
   }
   else if(ph==='air')btns=[{a:'catch',l:'CATCH',i:'\u270B',pri:1,pc:'#2fae4e',s:100}];
+  else if(ph==='run'&&c&&m3On()&&!G.demo)btns=[{a:'lookb',l:'Look back',i:'\u21A9',pri:1,pc:'#2a3a66',s:76}];// 3D: swipe for moves, hold to look over your shoulder
   else if(ph==='run'&&c){
     if(!G.traffic){const CX=-72,CY=-92,SP=40,SZ=52;btns=[
       {a:'mv:hurdle',l:'Hurdle',i:mvSVG('hurdle'),mvb:1,x:CX,y:CY-SP,s:SZ},
