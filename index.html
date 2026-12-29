@@ -1022,6 +1022,7 @@ body.touch #booth{top:calc(env(safe-area-inset-top,0px) + 50px)}
 /* ===== 3D Mode: only applies while the setting is on ===== */
 #m3d,#m3h{position:absolute;inset:0;width:100%;height:100%;display:none}#m3h{touch-action:none;cursor:crosshair}
 body.m3live #crt{display:none}
+body.m3live #tc,body.m3live #tmini,body.m3live #bug{transition:opacity .16s}body.m3cine #tc,body.m3cine #tmini,body.m3cine #bug{opacity:0!important}
 body.m3live:has(#dfx.on) #tmini{display:none}
 body.m3live #game{--m3f:"Saira Condensed","Arial Narrow",sans-serif}
 body.m3live #bug{font-family:var(--m3f);font-weight:700;font-size:15px;background:rgba(9,12,20,.86);border:0;border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.4)}
@@ -5031,7 +5032,7 @@ addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
 // ================= 3D MODE: optional first person view. Off by default; the 2D game is untouched =================
-const M3V='20261229c';window.M3V_=M3V;
+const M3V='20261229d';window.M3V_=M3V;
 window.M3D=window.M3D||{};
 function m3On(){return !!(window.M3D&&M3D.on)}
 function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off');const q=$('#b3Q');if(q){q.classList.toggle('hidden',!m3On());q.textContent='3D Graphics: '+['Smooth','High','Ultra'][m3Q()]}}
@@ -6973,7 +6974,7 @@ try{const R=JSON.parse(localStorage.getItem('gr_resume')||'null');if(R&&Date.now
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // update check: when a newer build is on the server, show a banner; tapping it wipes the cache and loads the new version
-const BUILD='20261229140000';
+const BUILD='20261229150000';
 (()=>{let busy=0,shown=0;
 const doUpdate=async btn=>{if(btn){btn.disabled=true;btn.textContent='Updating...'}
  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(_){}
