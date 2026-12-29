@@ -5031,7 +5031,7 @@ addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
 // ================= 3D MODE: optional first person view. Off by default; the 2D game is untouched =================
-const M3V='20261229a';window.M3V_=M3V;
+const M3V='20261229b';window.M3V_=M3V;
 window.M3D=window.M3D||{};
 function m3On(){return !!(window.M3D&&M3D.on)}
 function m3Btn(){const b=$('#b3D');if(b)b.textContent='3D Mode: '+(m3On()?'On':'Off');const q=$('#b3Q');if(q){q.classList.toggle('hidden',!m3On());q.textContent='3D Graphics: '+['Smooth','High','Ultra'][m3Q()]}}
@@ -6477,10 +6477,10 @@ function ac(){if(AC)return AC;try{const C=window.AudioContext||window.webkitAudi
   
   if(G&&!G.demo&&!$('#game').classList.contains('hidden'))SND.crowdOn()}catch(e){AC=null}return AC}
 const CRB={buf:new Map(),loading:false};
-async function crowdLoad(){if(CRB.loading)return;CRB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/crowd.json?v=20261229a').then(r=>r.json()),fetch('vo/crowd.mp3?v=20261229a').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
+async function crowdLoad(){if(CRB.loading)return;CRB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/crowd.json?v=20261229b').then(r=>r.json()),fetch('vo/crowd.mp3?v=20261229b').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
   for(const k in j){const [o,l,a,p]=j[k];try{const b=await c.decodeAudioData(bin.slice(o,o+l));if(p){b.ls=a;b.le=a+p}CRB.buf.set(k,b)}catch(e){}}SND.crowdSmp()}catch(e){}}
 const SFXB={buf:new Map(),loading:false,ready:false};
-async function sfxLoad(){if(SFXB.loading)return;SFXB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/real.json?v=20261229a').then(r=>r.json()),fetch('vo/real.bin?v=20261229a').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
+async function sfxLoad(){if(SFXB.loading)return;SFXB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/real.json?v=20261229b').then(r=>r.json()),fetch('vo/real.bin?v=20261229b').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
   for(const k in j){const [o,l,a,p]=j[k];try{const b=await c.decodeAudioData(bin.slice(o,o+l));if(p){b.ls=a;b.le=a+p}const base=k.replace(/_\d+$/,'');if(!SFXB.buf.has(base))SFXB.buf.set(base,[]);SFXB.buf.get(base).push(b)}catch(e){}}SFXB.ready=true}catch(e){}}
 // play a recorded sound: random take, slight pitch jitter so repeats don't sound copy-pasted
 function sP(k,v=1,o={}){const c=AC,L=SFXB.buf.get(k);if(!c||!BUS||!L||!L.length||AUD.sfx<=0)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=L[Math.floor(Math.random()*L.length)];const j=o.jit??.035;s.playbackRate.value=(o.rate||1)*(1-j+Math.random()*j*2);g.gain.value=v;s.connect(g);g.connect(o.bus||BUS.sfx);const t=c.currentTime+(o.at||0);s.start(t);if(o.max){g.gain.setValueAtTime(v,t+Math.max(0,o.max-.15));g.gain.linearRampToValueAtTime(0,t+o.max);s.stop(t+o.max+.02)}return s}
@@ -6739,10 +6739,10 @@ function openAudio(){audWake();const st=()=>`Commentary voices: ${VO.status}. Na
   $('#avOn').onclick=()=>{boothCycle();openAudio()};$('#avTest').onclick=()=>{SND.cheer(1);SND.whistle();if(VO.buf.has('in_welcome0')){const c=AC,s=c.createBufferSource();s.buffer=VO.buf.get('in_welcome0');s.connect(BUS.voice);s.start()}};
   $('#avSfx').onclick=openSoundTest;
   const iv=setInterval(()=>{const e=$('#avSt');if(!e){clearInterval(iv);return}e.textContent=st()},800)}
-const SFX_GROUPS=[['ui_','Menus'],['auc_','Auction'],['pk_','Packs'],['fan_','Program fanfares'],['gm_','Gameplay'],['br_','Your breathing'],['vx_','Players'],['lp_','Loops']];
+const SFX_GROUPS=[['ui_','Menus'],['auc_','Auction'],['pk_','Packs'],['fan_','Program fanfares'],['gm_','Gameplay'],['vx_','Players'],['lp_','Loops']];
 const SFX_NAMES={ui_click:'Button',ui_tab:'Tab',ui_back:'Back',ui_open:'Popup',ui_error:'Error',ui_coin:'Coin',ui_coins:'Big coins',ui_start:'Press start',ui_success:'Objective done',ui_equip:'Equip chip',ui_select:'Pick card',ui_levelup:'Power up',ui_swish:'Screen swish',
   auc_bid:'Bid',auc_outbid:'Outbid',auc_win:'Won auction',pk_shake:'Pack shake',pk_rip:'Pack rip',pk_flip:'Card flip',pk_riser:'Suspense riser',pk_t0:'Bronze reveal',pk_t1:'Silver reveal',pk_t2:'Gold reveal',pk_t3:'Elite reveal',pk_t4:'Legend reveal',pk_walkout:'Walkout',
-  gm_pads:'Pad pops',gm_stepw:'Wet footstep',gm_grunt:'Grunts',gm_effort:'Effort',gm_hurt:'Hurt',gm_heart:'Heartbeat',br_in:'Hard, in',br_out:'Hard, out',br_ins:'Calm, in',br_outs:'Calm, out',vx_hype:'Hyped up',vx_go:'Go!',vx_hey:'Hey!',vx_break:'Break!',lp_run:'Man chasing you',lp_cloth:'Jersey while running',lp_rain:'Rain',gm_set:'Line set',gm_snap:'Snap',gm_whistle:'Whistle',gm_whistle2:'Double whistle',gm_throw:'Throw',gm_catch:'Catch',gm_ground:'Incomplete',gm_tackle:'Tackle',gm_bighit:'Big hit',gm_cut:'Cleat cut',gm_step:'Footstep',gm_kick:'Kick',gm_horn:'TD horn',gm_buzzer:'Quarter buzzer',gm_ability:'Ability',gm_xfactor:'X-Factor',gm_boom:'Boom',gm_shutter:'Camera',gm_firstdown:'First down',qb_set:'QB set',qb_hut:'QB hut'};
+  gm_pads:'Pad pops',gm_stepw:'Wet footstep',gm_grunt:'Grunts',gm_effort:'Effort',gm_hurt:'Hurt',gm_heart:'Heartbeat',vx_hype:'Hyped up',vx_go:'Go!',vx_hey:'Hey!',vx_break:'Break!',lp_cloth:'Jersey while running',lp_rain:'Rain',gm_set:'Line set',gm_snap:'Snap',gm_whistle:'Whistle',gm_whistle2:'Double whistle',gm_throw:'Throw',gm_catch:'Catch',gm_ground:'Incomplete',gm_tackle:'Tackle',gm_bighit:'Big hit',gm_cut:'Cleat cut',gm_step:'Footstep',gm_kick:'Kick',gm_horn:'TD horn',gm_buzzer:'Quarter buzzer',gm_ability:'Ability',gm_xfactor:'X-Factor',gm_boom:'Boom',gm_shutter:'Camera',gm_firstdown:'First down',qb_set:'QB set',qb_hut:'QB hut'};
 function openSoundTest(){audWake();const keys=[...SFXB.buf.keys()];
   const body=!keys.length?'<p class="muted">Sounds are still loading. Close this and try again in a few seconds.</p>':SFX_GROUPS.map(([p,n])=>{const ks=keys.filter(k=>k.startsWith(p));if(!ks.length)return'';return`<p class="kicker">${n}</p><p class="row" style="flex-wrap:wrap;gap:6px">${ks.map(k=>`<button class="btn sfxb" data-k="${k}">${esc(SFX_NAMES[k]||k.replace(p,'').replace(/_/g,' '))}${SFXB.buf.get(k).length>1?' ×'+SFXB.buf.get(k).length:''}</button>`).join('')}</p>`}).join('');
   utModal(`<h2>Sound test</h2><div style="max-height:62vh;overflow:auto">${body}</div>`,[['Back',openAudio,'alt']]);
@@ -6973,7 +6973,7 @@ try{const R=JSON.parse(localStorage.getItem('gr_resume')||'null');if(R&&Date.now
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // update check: when a newer build is on the server, show a banner; tapping it wipes the cache and loads the new version
-const BUILD='20261229120000';
+const BUILD='20261229130000';
 (()=>{let busy=0,shown=0;
 const doUpdate=async btn=>{if(btn){btn.disabled=true;btn.textContent='Updating...'}
  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}}catch(_){}
