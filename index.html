@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>17&amp;0</title>
-<link rel="stylesheet" href="app.css?v=20261230182011">
+<link rel="stylesheet" href="app.css?v=20261230183925">
 </head>
 <body>
 <section id="title" class="screen">
@@ -24,7 +24,7 @@
       <button class="btn big ghost" id="bSet">Settings</button>
     </nav>
     <div id="tstat" class="tstat"></div>
-    <div class="inst hidden" id="instHint">Add this page to your Home Screen to play full screen.</div>
+    <div class="inst hidden" id="instHint">For full screen, tap Share in Safari, then Add to Home Screen.</div>
   </div>
 </section>
 
@@ -32,10 +32,9 @@
   <header class="phead"><h1>Settings</h1><button class="btn" id="setBack">Done</button></header>
   <div class="sets">
     <label class="set"><span>Difficulty<small>How good the other team is</small></span><select id="diffT"></select></label>
-    <label class="set"><span>Picture quality<small>Lower it if the game stutters or your phone runs hot</small></span><select id="sQ"><option value="0">Smooth</option><option value="1">High</option><option value="2">Ultra</option></select></label>
+    <label class="set"><span>Picture quality<small>Lower it if the game stutters or your phone runs hot</small></span><select id="sQ"><option value="0">Smooth</option><option value="1">High</option><option value="2">Ultra, newest iPhones</option></select></label>
     <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Late sun</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
     <label class="set"><span>League<small>Applies to a new franchise</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
-    <div class="set"><span>Touch controls</span><button class="btn" id="tcToggle">Touch controls</button></div>
     <div class="set"><span>Commentary</span><button class="btn" id="bBooth">Commentary: On</button></div>
     <div class="set"><span>Volume and sound test</span><button class="btn" id="bBoothAI">Open mixer</button></div>
     <div class="set"><span>Move your save<small>Take a franchise to another device</small></span><button class="btn" id="bXfer">Open</button></div>
@@ -86,6 +85,7 @@
     <div id="ov" class="ov hidden"></div>
   </div>
   <div id="tc" class="tc hidden"><div id="jzone"></div><div id="joy"><div id="knob"></div></div><div id="tbtns"></div><div id="tmini"></div></div>
+  <button id="held" class="hidden"><b>Paused</b><span>Tap to finish the play</span></button>
   <div id="load" class="hidden"><div class="lbox"><p id="ltx">Opening the stadium</p><div class="lbar"><i id="lbi"></i></div></div></div>
 </section>
 
@@ -93,14 +93,14 @@
 <div id="rot" role="alert"><p>Turn your phone sideways</p><small>The game is played in landscape.</small></div>
 
 <script>
-const BUILD='20261230182011';
+const BUILD='20261230183925';
 (()=>{let shown=0;addEventListener('error',ev=>{if(shown++>1||!ev.message)return;const d=document.createElement('div');d.id='errbar';d.onclick=()=>d.remove();d.textContent='Error: '+ev.message+' ('+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'?')+'). Tap to hide.';document.body.appendChild(d)});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let busy=0,up=0;const go=async b=>{b.disabled=true;b.textContent='Updating';try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(_){}location.replace(location.pathname+'?u='+Date.now())};
 const chk=()=>{if(busy||up||location.protocol!=='https:')return;busy=1;fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD){up=1;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>An update is ready.</span><button class="btn primary">Update</button><button class="btn">Later</button>';const[a,c]=d.querySelectorAll('button');a.onclick=()=>go(a);c.onclick=()=>{d.remove()};document.body.appendChild(d)}}).catch(()=>{}).finally(()=>{busy=0})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000);setInterval(chk,3e5)})();
 </script>
-<script src="game.js?v=20261230182011"></script>
-<script src="ui.js?v=20261230182011"></script>
+<script src="game.js?v=20261230183925"></script>
+<script src="ui.js?v=20261230183925"></script>
 </body>
 </html>

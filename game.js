@@ -1559,7 +1559,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&!$('#game').classList.contains('hidden'))throwRole(rk.role,rk.lob||e.shiftKey?'lob':performance.now()-rk.t>220?'touch':'bullet')}if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261230182011';
+const M3V='20261230183925';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -1584,7 +1584,7 @@ let TOUCH=false;
 let tcKey='';
 const lobOn=()=>P.shift||P.lob;
 function setTouch(on){if(TOUCH===on)return;TOUCH=on;document.body.classList.toggle('touch',on);tcKey='';keysHTML='';const b=$('#tcToggle');if(b)b.textContent=on?'Touch controls: on':'Touch controls: off';try{localStorage.setItem('gridiron_touch',on?'1':'0')}catch(e){}}
-(function initTouch(){let pref=null;try{pref=localStorage.getItem('gridiron_touch')}catch(e){}setTouch(pref?pref==='1':(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0));
+(function initTouch(){let pref=null;try{pref=localStorage.getItem('gridiron_touch')}catch(e){}setTouch(true);
   const zone=$('#jzone'),joy=$('#joy'),knob=$('#knob');let jid=null,cx=0,cy=0;const R=56;
   const home=()=>{joy.style.left='';joy.style.top='';joy.style.bottom='';joy.classList.remove('live')};
   const upd=e=>{let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}{const a=Math.abs(dx)<.16?0:dx,b=Math.abs(dy)<.16?0:dy;if(m3On()){J.x=-b;J.y=a}else{J.x=a;J.y=b}}knob.style.transform=`translate(${dx*R*.62}px,${dy*R*.62}px)`};
@@ -1650,9 +1650,14 @@ function syncTouch(){
       b.classList.remove('rec','now','fire')})}
   if(passing){const cov=G.ents.filter(d=>d.side==='D'&&!d.rush&&d.down<=0);document.querySelectorAll('#tbtns .tb.rcv').forEach(b=>{const e=G.R[b.dataset.act.slice(4)];if(!e||!e.wps)return;let sp=9;for(const d of cov)sp=Math.min(sp,dist(d,e));b.classList.toggle('open',sp>3.2&&G.t>G.dropT*.8)})}
 }
+// leaving the app mid-play holds the play until you tap
+let HELD=false;
+const holdOff=()=>{HELD=false;$('#held').classList.add('hidden');audWake()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&['live','air','run'].includes(G.phase)){HELD=true;$('#held').classList.remove('hidden')}J.x=J.y=0;try{AC&&AC.suspend()}catch(e){}}else if(!HELD&&AC)audWake()});
+$('#held').addEventListener('click',holdOff);
 function loop(ts){
   const dt=Math.min(.05,(ts-last)/1000);last=ts;
-  if(G&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{step(dt);if(G&&M3D.render)M3D.render(dt);if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
+  if(G&&!HELD&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{step(dt);if(G&&M3D.render)M3D.render(dt);if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -1686,7 +1691,7 @@ const SFXB={buf:new Map(),loading:false,ready:false};
 async function sfxLoad(){if(SFXB.loading)return;SFXB.loading=true;try{const [j,bin]=await Promise.all([fetch('vo/real.json?v=20261229b').then(r=>r.json()),fetch('vo/real.bin?v=20261229b').then(r=>r.arrayBuffer())]);const c=ac();if(!c)return;
   for(const k in j){const [o,l,a,p]=j[k];try{const b=await c.decodeAudioData(bin.slice(o,o+l));if(p){b.ls=a;b.le=a+p}const base=k.replace(/_\d+$/,'');if(!SFXB.buf.has(base))SFXB.buf.set(base,[]);SFXB.buf.get(base).push(b)}catch(e){}}SFXB.ready=true}catch(e){}}
 function sP(k,v=1,o={}){const c=AC,L=SFXB.buf.get(k);if(!c||!BUS||!L||!L.length||AUD.sfx<=0)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=L[Math.floor(Math.random()*L.length)];const j=o.jit??.035;s.playbackRate.value=(o.rate||1)*(1-j+Math.random()*j*2);g.gain.value=v;s.connect(g);g.connect(o.bus||BUS.sfx);const t=c.currentTime+(o.at||0);s.start(t);if(o.max){g.gain.setValueAtTime(v,t+Math.max(0,o.max-.15));g.gain.linearRampToValueAtTime(0,t+o.max);s.stop(t+o.max+.02)}return s}
-const audWake=()=>{const c=ac();if(c&&c.state==='suspended')c.resume();if(c&&!VO.bank&&!VO.loading)voLoad();if(c&&!CRB.loading)crowdLoad();if(c&&!SFXB.loading)sfxLoad()};
+const audWake=()=>{const c=ac();if(c&&c.state!=='running')c.resume().catch(()=>{});if(c&&!VO.bank&&!VO.loading)voLoad();if(c&&!CRB.loading)crowdLoad();if(c&&!SFXB.loading)sfxLoad()};
 addEventListener('pointerdown',audWake,{capture:true,passive:true});
 addEventListener('keydown',audWake,{capture:true});
 function audApply(){if(!BUS)return;const t=AC.currentTime;BUS.sfx.gain.setTargetAtTime(AUD.sfx,t,.05);BUS.crowd.gain.setTargetAtTime(AUD.crowd,t,.05);BUS.voice.gain.setTargetAtTime(AUD.voice,t,.05)}
@@ -1739,12 +1744,16 @@ const BKEY='gridiron_booth_v1';
 let BOOTH=(()=>{try{const o=Object.assign({on:true},JSON.parse(localStorage.getItem(BKEY))||{});if(o.mode==='off')o.on=false;return o}catch(e){return{on:true}}})();
 const boothSave=()=>{try{localStorage.setItem(BKEY,JSON.stringify(BOOTH))}catch(e){}};
 const BUSED=[];
-const VO={bank:null,buf:new Map(),names:new Map(),q:[],cur:null,endT:0,prio:-1,status:'not loaded',ids:[],recent:[],pl:{said:{}},kq:[],kqSet:new Set(),kkStatus:'off'};
+// Commentary stays compressed; a line is unpacked when it is needed and the oldest are dropped. All of it unpacked is over 300 MB.
+const VOB={m:new Map(),has:id=>!!(VO.bank&&VO.bin&&VO.bank.clips[id]),get(id){const b=this.m.get(id);if(b){this.m.delete(id);this.m.set(id,b)}return b},
+  async load(id){if(this.m.has(id)||!this.has(id))return;const [o,l,,,en]=VO.bank.clips[id];try{const ab=await ac().decodeAudioData(VO.bin.slice(o,o+l));ab._end=en||'';this.m.set(id,ab);while(this.m.size>70)this.m.delete(this.m.keys().next().value)}catch(e){delete VO.bank.clips[id]}}};
+const voId=p=>typeof p==='string'?p:p&&p.name==null&&p.n!=null?'nA'+clamp(Math.round(p.n),0,99):null;
+const VO={bank:null,buf:VOB,names:new Map(),q:[],cur:null,endT:0,prio:-1,status:'not loaded',ids:[],recent:[],pl:{said:{}},kq:[],kqSet:new Set(),kkStatus:'off'};
 const bLast=p=>{if(!p||!p.name)return'';const w=p.name.trim().split(/\s+/).filter(x=>!/^(jr|sr|ii|iii|iv|v)\.?$/i.test(x));return(w.slice(-1)[0]||'').replace(/[^A-Za-z'\-]/g,'')};
 async function voLoad(){if(VO.bank||VO.loading)return;VO.loading=1;VO.status='loading';
   VO.nbP=(async()=>{try{const nj=await (await fetch('vo/names.json?v=20261107n')).json(),nb=await (await fetch('vo/names.mp3?v=20261107n')).arrayBuffer();VO.nb={j:nj.n||{},bin:nb}}catch(e){VO.nb=null}})();
   try{const j=await (await fetch('vo/bank.json?v=20261107n')).json(),bin=await (await fetch('vo/bank.mp3?v=20261107n')).arrayBuffer();VO.bank=j;VO.ids=Object.keys(j.clips);VO.status='decoding';
-    const c=ac();let n=0;const pri=id=>/^(in_|inh_|ina_|cad_|mp_snap|dd_1|sp_own2)/.test(id)?0:1;for(const id of VO.ids.slice().sort((a,b)=>pri(a)-pri(b))){const [o,l,,,en]=j.clips[id];try{const ab=await c.decodeAudioData(bin.slice(o,o+l));ab._end=en||'';VO.buf.set(id,ab)}catch(e){}if(++n%40===0)await new Promise(r=>setTimeout(r,0))}
+    VO.bin=bin;
     VO.status='ready'}catch(e){VO.status='unavailable ('+(e&&e.message||e)+')'}
   await VO.nbP;if(!VO.nb)kkStart()}
 async function nbLoad(text,h){const B=VO.nb;if(!B)return false;const id=h&&B.j[text+'!']?text+'!':text,r=B.j[id];if(!r)return false;const k=nKey('A',h,text);if(VO.names.has(k))return true;
@@ -1758,7 +1767,9 @@ function voParts(parts){const out=[];for(let p of parts){if(p==null)continue;let
   if(typeof p==='string')b=VO.buf.get(p);else if(p.name!=null){if(!p.name)return null;b=VO.names.get(nKey(p.sp||'A',p.h,p.name));if(!b){voName(p.name,p.sp||'A',p.h,1);return null}}else if(p.n!=null)b=VO.buf.get('n'+(p.sp||'A')+clamp(Math.round(p.n),0,99));
   if(!b)return null;out.push(b)}return out}
 function voHeat(){if(!G)return 0;const d=Math.abs(G.su-G.so),late=(G.c.q>=4&&G.c.clock<=300)||G.c.q>=5||(G.c.q===2&&G.c.clock<=60);return late&&d<=8?1:0}
-function say(parts,o={}){const c=AC;if(!c||!VO.bank||!BOOTH.on||!G||G.demo||AUD.voice<=0)return false;const bufs=voParts(parts);if(!bufs||!bufs.length)return false;
+function say(parts,o={}){const c=AC;if(!c||!VO.bank||!BOOTH.on||!G||G.demo||AUD.voice<=0)return false;
+  const miss=parts.map(voId).filter(id=>id&&!VOB.m.has(id));if(miss.length){if(o._d||miss.some(id=>!VOB.has(id)))return false;for(const p of parts)if(p&&p.name&&!VO.names.has(nKey('A',p.h,p.name))){voName(p.name,'A',p.h,1);return false}const g0=G;Promise.all(miss.map(id=>VOB.load(id))).then(()=>{if(G===g0)say(parts,Object.assign({},o,{_d:1}))});return true}
+ const bufs=voParts(parts);if(!bufs||!bufs.length)return false;
   const pr=o.prio??1,now=c.currentTime,busy=VO.endT>now+.04;
   let cutGap=0;if(busy){if(pr>VO.prio||(o.cut&&pr>=VO.prio)){voStop(true);cutGap=.09}else if(o.queue){if(VO.q.length<3)VO.q.push({parts,o});return true}else return false}
   const heat=voHeat(),rate=(o.rate||1)*(heat&&pr>=2?1.03:1),g=c.createGain();g.gain.value=(o.gain||1)*(pr>=3?1.15:1);g.connect(BUS.voice);
@@ -1931,7 +1942,7 @@ function boothBtn(){const b=$('#bBooth');if(b)b.textContent='Commentary: '+(BOOT
 function openAudio(){audWake();const st=()=>`Commentary voices: ${VO.status}. Names: ${VO.nb?Object.keys(VO.nb.j).length+' recorded':VO.kkStatus}${!VO.nb&&VO.kkFail?' ('+esc(VO.kkFail)+')':''}.`;
   utModal(`<h2>Audio</h2><div class="audrow"><label>Commentary <input type="range" min="0" max="1" step=".05" id="avV" value="${AUD.voice}"></label><label>Sound effects <input type="range" min="0" max="1" step=".05" id="avS" value="${AUD.sfx}"></label><label>Crowd <input type="range" min="0" max="1" step=".05" id="avC" value="${AUD.crowd}"></label></div><p class="row"><button class="btn${BOOTH.on?' primary':''}" id="avOn">Commentary: ${BOOTH.on?'On':'Off'}</button><button class="btn" id="avTest">Test</button><button class="btn" id="avSfx">Sound test</button></p><p class="muted" id="avSt">${st()}</p>`,[['Close',closeModal,'alt']]);
   const up=()=>{AUD.voice=+$('#avV').value;AUD.sfx=+$('#avS').value;AUD.crowd=+$('#avC').value;audSave();audApply()};['#avV','#avS','#avC'].forEach(k=>$(k).oninput=up);
-  $('#avOn').onclick=()=>{boothCycle();openAudio()};$('#avTest').onclick=()=>{SND.cheer(1);SND.whistle();if(VO.buf.has('in_welcome0')){const c=AC,s=c.createBufferSource();s.buffer=VO.buf.get('in_welcome0');s.connect(BUS.voice);s.start()}};
+  $('#avOn').onclick=()=>{boothCycle();openAudio()};$('#avTest').onclick=()=>{SND.cheer(1);SND.whistle();if(VO.buf.has('in_welcome0'))VOB.load('in_welcome0').then(()=>{const c=AC,s=c.createBufferSource();s.buffer=VO.buf.get('in_welcome0');s.connect(BUS.voice);s.start()})};
   $('#avSfx').onclick=openSoundTest;
   const iv=setInterval(()=>{const e=$('#avSt');if(!e){clearInterval(iv);return}e.textContent=st()},800)}
 const SFX_GROUPS=[['ui_','Menus'],['auc_','Auction'],['pk_','Packs'],['fan_','Program fanfares'],['gm_','Gameplay'],['vx_','Players'],['lp_','Loops']];
@@ -1990,8 +2001,6 @@ $('#dImport').onclick=()=>{$('#dMsg').textContent='';doImport($('#dJson').value)
 $('#dFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#dMsg').textContent='';doImport(rd.result)};rd.readAsText(f)};
 $('#dExample').onclick=()=>{$('#dJson').value=JSON.stringify(DATA_EXAMPLE,null,2)};
 $('#dClear').onclick=()=>{DATA=null;try{localStorage.removeItem(DKEY)}catch(e){}applyData();renderData();$('#dMsg').textContent='Back to the built-in league.'};
-$('#tcToggle').onclick=()=>setTouch(!TOUCH);
-$('#tcToggle').textContent=TOUCH?'Touch controls: on':'Touch controls: off';
 $('#bData').onclick=openData;
 $('#dataBack').onclick=renderTitle;
 loadData();
