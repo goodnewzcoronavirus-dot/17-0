@@ -33,6 +33,8 @@ def jpads(k,g=0.):
     d=np.zeros(3) if k in CL else (J('upperarm01.L',k)[0]-J('upperarm01.L')[0]);c=DB[k][(np.abs(S[:,0])<1.5)&(S[:,1]>6.4)&(S[:,1]<8)&(S[:,2]>.8)].mean(0);b=DB[k][(np.abs(S[:,0])<1.5)&(S[:,1]>6.6)&(S[:,1]<8.4)&(S[:,2]<-.7)].mean(0);o=[]
     for (cc,rr,e,az,ax),m,q in zip(SPADS,(d,d*.6,[0,c[1],c[2]],[0,b[1],b[2]]),([.24,.16,.18],[.12,.14,.16],[.10,.10,.20],[.10,.14,.18])):o.append(([cc[0]+m[0]+(g*.10 if az<-20 else 0),cc[1]+m[1]+g*.04,cc[2]+m[2]],[rr[i]*.96+g*q[i] for i in range(3)],e))
     return o
+import taut as TT_;fj_=gs(.30,.02,armc_j) if 0 else (~((np.abs(JL[:,0])>2.0)&(JL[:,1]>6.2))).astype(float)
+JL=TT_.taut(JL,jFc,None,fj_,adj(len(jid),jFc),lambda V:normals(V,jFc))
 bvJ=np.unique(np.array(bound(jFc)));bvP=np.unique(np.array(bound(pFc)))
 J0=redrape('base',jid,jFc,JL,.05,jpads('base'),bvJ,14);TH0=[(LPADS[0][0],LPADS[0][1],3.)];Pp0=redrape('base',pid,pFc,PL,.035,TH0,bvP,10)
 JT={'base':JL};PT={'base':PL};ISB=[k for k in KS if k not in CL and k!='base']
@@ -43,6 +45,9 @@ PT['padL']=PL+redrape('padL',pid,pFc,PL,.035,[([1.50,.40,1.24],[.66,1.0,.44],5.)
 nn4=np.argsort(((JL[:,None]-PL[None])**2).sum(2),1)[:,:4];lowk=gs(.10,-.20,rel(JL))[:,None]
 for k in KS:   # the tucked part of the shirt goes wherever the waistband goes
     if k in JT and k!='base':JT[k]=JL+(JT[k]-JL)*(1-lowk)+(PT[k]-PL)[nn4].mean(1)*lowk
+Aq_=adj(len(jid),jFc)
+for k in list(JT):
+    if k!='base' and k!='hem':JT[k]=JL+TT_.calm(JT[k]-JL,JL,Aq_,fj_)
 nJ=normals(JL,jFc);nP=normals(PL,pFc)
 fr=np.ones(len(jid));fr[bvJ]=0;Aj=adj(len(jid),jFc)
 for _ in range(4):fr=np.array([fr[a].mean() for a in Aj])*.5+fr*.5
@@ -85,8 +90,10 @@ print('head y',Xs[onh,1].max(),'chin?',[ (round(float(a),2)) for a in np.percent
 hm=np.zeros((len(sid),4));hm[:,0]=gs(-.12,.16,hy-line)*onh*(1-np.clip(ear*1.6,0,1))
 jawl=np.interp(az,[0,.35,.8,1.2,1.5,1.8],[10.12,10.22,10.25,10.38,10.62,10.70]);bd=gs(.10,-.10,hy-jawl)*gs(9.30,9.62,hy)*gs(1.62,1.42,az)*onh*gs(-.25,.0,Xs[:,2]);
 lip=np.exp(-((Xs[:,0]/.25)**2+((Xs[:,1]-9.90)/.10)**2)**2)*(Xs[:,2]>1.2);hm[:,1]=bd*(1-np.clip(ear*1.6,0,1))*(1-lip);hm[:,2]=gs(9.0,9.4,hy)*onh
-pat=np.zeros((len(sid),4));pat[:,0]=armc[sid];pat[:,1]=np.where((S[sid,1]<yk+1.4)&(armc[sid]==0)&(S[sid,1]>-9),np.clip((yk+1-S[sid,1])/7,.004,1),0);pat[:,2]=hw[sid]
+pat=np.zeros((len(sid),4));pat[:,0]=armc[sid];pat[:,1]=np.where((S[sid,1]<yk+2.1)&(armc[sid]==0)&(S[sid,1]>-9),np.clip((yk+1-S[sid,1])/7,.004,1),0);pat[:,2]=hw[sid]
 Xs=Xt-normals(S,BF)[sid]*(.17*gs(.215,.18,armc[sid])*(armc[sid]>0))[:,None]
+Xs=Xs-normals(S,BF)[sid]*(.32*gs(8.95,8.45,S[sid,1])*(S[sid,1]>7)*(armc[sid]==0))[:,None] # chest skin drops away under the collar
+Xs=Xs-normals(S,BF)[sid]*(.10*gs(yk+.2,yk+.8,S[sid,1])*(S[sid,1]<yk+2.2)*(armc[sid]==0))[:,None] # thigh skin sits just under the pant leg
 Q.add(follow(Xs,sid),WB[sid],0,pat,sFc,[[tuple(VT[t]) for t in f] for f in sT],hm)
 def subdiv(Fs,uv,n):
     # one Catmull-Clark step as a sparse recipe, so every control gets the same smoothing

@@ -28,7 +28,7 @@ yy,zz,xx=S[:,1],S[:,2],np.abs(S[:,0])
 hdw=grp('neck01','neck02','neck03','head','jaw','oculi','orbic','levator','temporalis','oris','risorius','special','tongue','eye')[:NB]
 headish=(yy>8.05)&(xx<1.25)&~isarm
 vis|=headish
-vis|=(~isarm)&(yy<yk+.45)&(yy>-7.3)
+vis|=(~isarm)&(yy<yk+2.0)&(yy>-7.3)
 sF,sT=region(vis);sid,sFc=compact(sF)
 print('skin quads',len(sF),'jersey',len(jFc),'pants',len(pFc))
 # push skin a touch inside clothing where covered

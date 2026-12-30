@@ -10,8 +10,8 @@ export function person({name='',num=0,pos='WR',ht,wt,tone}){
   const H=ht||Math.round(b.ht+g(1,2.6)),W=wt||Math.round(b.wt*Math.pow(H/b.ht,2.1)*(1+g(2,line?.075:.055)));
   const t=tone??cl(.62+g(3,.55),0,1);
   // no two bodies carry it the same way
-  const p={ht:H,wt:W,fat:cl(b.fat+g(4,line?.22:.14),.02,1),belly:cl(b.belly+g(5,line?.55:.1),-.05,1.35),frame:b.frame+g(6,.55),arms:b.arms+g(7,.5),legs:b.legs+g(8,.55),glute:b.glute+g(9,.5),neck:b.neck+g(10,.5),legL:g(11,.9),armL:g(12,.8)+(line?.25:0),face:(t-.5)*1.3+g(13,.35),jaw:g(14,.8)+(line?.35:0),asym:g(15,1),
-    padS:cl((big?.75:pos==='LB'||pos==='TE'||pos==='RB'?.35:-.35)+g(16,.35),-.75,1.2),padL:cl((big?.55:.45)+g(17,.6),0,1.1),loose:cl((big?.12:.22)+g(18,.35),0,1),hem:cl((line?.2:.65)+g(19,.5),0,1.05),plate:r(20)<(pos==='RB'||pos==='QB'||pos==='WR'?.45:.12)?1:0};
+  const p={ht:H,wt:W,fat:cl(b.fat+g(4,line?.22:.14),.02,1),belly:cl((b.belly||0)+g(5,line?.55:.1),-.05,1.35),frame:(b.frame||0)+g(6,.55),arms:(b.arms||0)+g(7,.5),legs:(b.legs||0)+g(8,.55),glute:(b.glute||0)+g(9,.5),neck:(b.neck||0)+g(10,.5),legL:g(11,.9),armL:g(12,.8)+(line?.25:0),face:(t-.5)*1.3+g(13,.35),jaw:g(14,.8)+(line?.35:0),asym:g(15,1),
+    padS:cl((big?.12:pos==='LB'||pos==='TE'||pos==='RB'?-.05:-.42)+g(16,.18),-.72,.4),padL:cl((big?.55:.45)+g(17,.6),0,1.1),loose:cl((big?.12:.22)+g(18,.35),0,1),hem:cl((line?.2:.65)+g(19,.5),0,1.05),plate:r(20)<(pos==='RB'||pos==='QB'||pos==='WR'?.45:.12)?1:0};
   let gear=0;const on=(k,q)=>{if(r(k)<q)return 1;return 0};
   if(/^(OT|OG|C)$/.test(pos)){const q=on(21,.9);if(q)gear|=GEAR.braceL|GEAR.braceR;else if(on(22,.4))gear|=r(23)<.5?GEAR.braceL:GEAR.braceR}else if(big||pos==='LB'||pos==='TE'){if(on(22,.16))gear|=r(23)<.5?GEAR.braceL:GEAR.braceR}else if(on(22,.04))gear|=GEAR.braceL;
   if(on(24,line?.45:.22))gear|=GEAR.elbowL;if(on(25,line?.45:.22))gear|=GEAR.elbowR;if(line&&on(26,.12)||pos==='RB'&&on(26,.2))gear|=GEAR.forearm;if(on(27,.28))gear|=GEAR.wrist;
