@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {R} from './rig.js';import {TW_,TH_,paint,plain,slots as kitSlots,numerals,FONTS} from './kits.js';import {LODS,TW,rd,lodInfo,bake,shapeTex} from './shape.js';
-export const MAXA=112;
+export const MAXA=112;const NH=36; // pixels per name
 export const PE={sun:{value:new T.Vector4(.3,.8,.2,1)},stand:{value:new T.Vector4(0,0,0,0)}};
 // ---- sunlight blocked by the stands, worked out per pixel from the sun angle (shared by every lit surface)
 export const SUNSH=`
@@ -105,17 +105,17 @@ const FCOL=`
   }
   else if(part<1.5){ // jersey
     if(rp.y<.283-.24*rp.z)discard; // tucked in: nothing below the belt
-    vec4 c=texture2D(tCloth,vec2(vU.x*.5,vU.y)); ao=clamp((c.b-.35)/.65,0.,1.); ao=.45+.55*ao; float flat_=(1.-smoothstep(.165,.215,abs(rp.x)))*smoothstep(.36,.46,rp.y)*(1.-smoothstep(.84,.89,rp.y))*step(vPt.x,.02); ao=mix(ao,1.,flat_*.8); N0=pert(N0,P,vU,c.rg*2.-1.,mix(1.15,.16,flat_));
+    vec4 c=texture2D(tCloth,vec2(vU.x*.5,vU.y)); ao=clamp((c.b-.35)/.65,0.,1.); ao=.45+.55*ao; float flat_=(1.-smoothstep(.165,.215,abs(rp.x)))*smoothstep(.36,.46,rp.y)*(1.-smoothstep(.875,.915,rp.y))*step(vPt.x,.02); ao=mix(ao,1.,flat_*.8); N0=pert(N0,P,vU,c.rg*2.-1.,mix(1.15,.16,flat_));
     vec2 wu=rp.xy*vec2(1.,1.)*17.+vec2(rp.z*9.,0.); vec4 w=texture2D(tWeave,wu); N0=pert(N0,P,wu,w.rg*2.-1.,.22*nearK); 
     col=TC(0); float sx=vPt.x, v=mix(vPt.y*.76+.19,rp.y,flat_); float back=step(vRN.z,0.);
-    float sa=atan(rp.z-.02,rp.y-.76); vec3 k0=KT(0.,vec2((abs(rp.x)-.05)/.30,sa/3.8+.5)),hc=KS(1.,vec2((rp.z+.11)/.23,(sx-.5)*2.)); if(v>.55&&abs(sa)<1.9)col=k0;
+    float sa=atan(rp.z-.02,rp.y-.76); vec3 k0=KT(0.,vec2((abs(rp.x)-.05)/.30,sa/3.8+.5)),hc=KS(1.,vec2((rp.z+.11)/.23,(sx-.5)*2.)); if(v>.55&&abs(sa)<1.80)col=k0;
     if(sx>.5){col=mix(col,hc,dff(hc,TC(0)));}
     float nr=length(vec2(rp.x*1.02,rp.z-.018)); vec3 kn_=KS(0.,vec2(abs(atan(rp.x,rp.z-.018))/3.1416,(nr-.090)/.042)); if(v>.76&&nr<.132)col=kn_;
     float isTV=step(.35,vRN.y); vec3 nc=TC(2); if(KP().y>.5&&KP().y<1.5||KP().y>2.5){float fv=pow(1.-abs(dot(N0,normalize(vViewPosition))),1.1);nc=mix(nc*1.5,vec3(.02,.16,.42),smoothstep(.15,.85,fv+.25*(vn(rp.xy*5.)-.5)));} nc*=.93+.07*step(.32,length(fract(rp.xy*vec2(170.,170.)+vec2(floor(rp.y*170.)*.5,0.))-.5)); float bg=1.+.10*mod(KP().w,2.);
     vec2 np=vec2((back>.5?-rp.x:rp.x)/ ((back>.5?.27:.25)*bg)+.5,(v-(back>.5?.525:.560))/((back>.5?.245:.205)*bg));
     vec2 ndx=dFdx(np),ndy=dFdy(np); if(abs(ndx.x)+abs(ndy.x)>.4){ndx=vec2(.02);ndy=vec2(.02);} if(abs(vRN.z)>.30&&vA0.x<1.5){vec3 d=dig(vA0.y,np,ndx,ndy); col=mix(col,TC(10),smoothstep(.35,.65,d.b)); col=mix(col,TC(3),smoothstep(.35,.65,d.g)); col=mix(col,nc,smoothstep(.35,.65,d.r)); ro-=.12*d.g;}
     vec2 tv=vec2((rp.z+.075)/.13*(rp.x>0.?1.:-1.)+(rp.x>0.?0.:1.),1.-(abs(rp.x)-.165)/.10); tv.x=1.-tv.x; vec2 tdx=dFdx(tv),tdy=dFdy(tv); if(isTV>.5&&v>.72&&vA0.x<1.5){vec3 d=dig(vA0.y,tv,tdx,tdy);col=mix(col,TC(3),smoothstep(.35,.65,d.g));col=mix(col,nc,smoothstep(.35,.65,d.r));}
-    if(back>.5&&uNear>.5){vec2 nu=vec2(-rp.x/.30+.5,(v-.785)/.05); if(nu.x>0.&&nu.x<1.&&nu.y>0.&&nu.y<1.){float a=texture2D(tName,vec2(nu.x,(vA3.z+nu.y)/${MAXA}.)).r;col=mix(col,TC(2),smoothstep(.3,.7,a));}}
+    if(back>.5&&uNear>.5){vec2 nu=vec2(-rp.x/(.37*bg)+.5,(v-(.525+.245*bg+.004))/.078); if(nu.x>0.&&nu.x<1.&&nu.y>0.&&nu.y<1.){float a=texture2D(tName,vec2(nu.x,(vA3.z+nu.y)/${MAXA}.)).r;col=mix(col,TC(2),smoothstep(.3,.7,a));}}
     ro=.74+ro*0.; col*=.90+.10*w.b;
     float d=vA2.z; if(d>.01){float n=vn(rp.xy*9.+vA3.w*50.)*.6+vn(rp.zy*31.+vA3.w*20.)*.4; float m=smoothstep(1.-d*.62,1.05-d*.45,n); col=mix(col,mix(vec3(.075,.095,.025),vec3(.10,.065,.035),vn(rp.xy*14.)),m*.62);}
     if(vA0.x>1.5&&vA0.x<2.5){N0=NG;N0=pert(N0,P,wu,w.rg*2.-1.,.2*nearK);ao=1.;float st=step(.5,fract((back>.5?-1.:1.)*rp.x*17.+.25));col=mix(vec3(.02),vec3(.80),st);if(sx>.05)col=mix(vec3(.02),vec3(.80),step(.5,fract(sx*4.5)));if(nr<.115&&v>.76)col=vec3(.02);}
@@ -203,7 +203,7 @@ export function depthMat(U,sU){const m=new T.MeshDepthMaterial({depthPacking:T.R
 export class People{
   constructor(scene,H,bin,tx,slots=40,lods=LODS,teams=3){this.G=geoms(H);this.slots=slots;this.bones=new Float32Array(168*MAXA*4);this.act=new Float32Array(8*MAXA*4);
     const bt=this.bt=new T.DataTexture(this.bones,168,MAXA,T.RGBAFormat,T.FloatType);bt.needsUpdate=true;const at=this.at=new T.DataTexture(this.act,8,MAXA,T.RGBAFormat,T.FloatType);at.needsUpdate=true;
-    this.team=Array.from({length:48},()=>new T.Color(1,1,1));this.nameC=document.createElement('canvas');this.nameC.width=512;this.nameC.height=MAXA*24;this.nameT=new T.CanvasTexture(this.nameC);this.nameT.generateMipmaps=true;this.nameT.anisotropy=8;
+    this.team=Array.from({length:48},()=>new T.Color(1,1,1));this.nameC=document.createElement('canvas');this.nameC.width=512;this.nameC.height=MAXA*NH;this.nameT=new T.CanvasTexture(this.nameC);this.nameT.generateMipmaps=true;this.nameT.anisotropy=8;
     this.U={uBones:{value:bt},uAct:{value:at},uTeam:{value:this.team},tDig:{value:numerals(T)},tName:{value:this.nameT},uNear:{value:1},uKit:{value:[0,1,2,3].map(()=>new T.Vector4())},uKR:{value:teams}};
     this.kitC=document.createElement('canvas');this.kitC.width=TW_;this.kitC.height=TH_*teams;const kt=this.kitT=new T.CanvasTexture(this.kitC);kt.colorSpace=T.SRGBColorSpace;kt.generateMipmaps=true;kt.minFilter=T.LinearMipmapLinearFilter;kt.anisotropy=8;this.U.tKit={value:kt};
     this.ms=[];this.S={};
@@ -219,8 +219,8 @@ export class People{
   setKit(i,k){kitSlots(k).forEach((c,j)=>this.team[i*12+j].set(c));this.U.uKit.value[i].set(k.fin||0,(k.irid?1:0)+(k.crown?2:0),k.font||0,(k.big||0)+(k.letters?2:0));paint(this.kitC.getContext('2d'),i*TH_,k);this.kitT.needsUpdate=true}
   setTeam(i,cs,mask){this.setKit(i,plain(cs,mask))}
   dispose(){for(const t of[this.bt,this.at,this.nameT,this.kitT,this.U.tDig.value,...Object.values(this.S)])t.dispose();this.nameC.width=this.kitC.width=1}
-  name(row,s){const g=this.nameC.getContext('2d'),h=24,y=(MAXA-1-row)*h;g.fillStyle='#000';g.fillRect(0,y,512,h);g.fillStyle='#f00';g.font='800 25px "Saira Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(256,y+h/2+1.5);const w=g.measureText(s).width;g.scale(Math.min(1.75,480/w),1);g.fillText(s,0,0);g.restore();this.nameT.needsUpdate=true}
-  logo(i,s){const g=this.nameC.getContext('2d'),h=24,y0=0;g.save();g.beginPath();g.rect(i*256,y0,256,96);g.clip();g.fillStyle='#000';g.fillRect(i*256,y0,256,96);g.globalCompositeOperation='lighter';g.font='900 italic 92px "Saira Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.translate(i*256+128,y0+52);const w=g.measureText(s).width;g.scale(Math.min(2.2,190/w),.92);g.strokeStyle='#0f0';g.lineWidth=12;g.lineJoin='round';g.strokeText(s,0,0);g.fillStyle='#f00';g.fillText(s,0,0);g.restore();this.nameT.needsUpdate=true}
+  name(row,s){const g=this.nameC.getContext('2d'),h=NH,y=(MAXA-1-row)*h;g.fillStyle='#000';g.fillRect(0,y,512,h);g.fillStyle='#f00';g.font='800 46px "Saira Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='alphabetic';g.save();const cap=g.measureText('H').actualBoundingBoxAscent||32;/* three inch letters, spaced like sewn ones; long names squeeze */const n=[...String(s)],sp=5,W=n.map(c=>g.measureText(c).width),w=W.reduce((a,b)=>a+b,0)+sp*Math.max(0,n.length-1);g.beginPath();g.rect(0,y,512,h);g.clip();g.translate(256,y+h-1.5);g.scale(Math.min(3.1,500/w),(h-3)/cap);g.textAlign='left';let x=-w/2;n.forEach((c,i)=>{g.fillText(c,x,0);x+=W[i]+sp});g.restore();this.nameT.needsUpdate=true}
+  logo(i,s){const g=this.nameC.getContext('2d'),y0=0,H=NH*4;g.save();g.beginPath();g.rect(i*256,y0,256,H);g.clip();g.fillStyle='#000';g.fillRect(i*256,y0,256,H);g.globalCompositeOperation='lighter';g.font='900 italic 92px "Saira Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.translate(i*256+128,y0+52*H/96);g.scale(1,H/96);const w=g.measureText(s).width;g.scale(Math.min(2.2,190/w),.92);g.strokeStyle='#0f0';g.lineWidth=12;g.lineJoin='round';g.strokeText(s,0,0);g.fillStyle='#f00';g.fillText(s,0,0);g.restore();this.nameT.needsUpdate=true}
 }
 export function digits(){const c=document.createElement('canvas');c.width=1280;c.height=192;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1280,192);g.globalCompositeOperation='lighter';g.lineJoin='miter';g.miterLimit=2.2;
   // block numerals drawn as strokes
