@@ -1,0 +1,7 @@
+Bodies, rig and skin: MakeHuman community assets (CC0)
+Motion: The motion data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne (cgspeed).
+Skies: Poly Haven (CC0)
+Grass, fabric and leather surfaces: ambientCG (CC0)
+Lettering: Saira Condensed by Omnibus-Type (SIL Open Font License 1.1)
+3D library: three.js (MIT)
+Sound recordings: see vo/CREDITS.txt

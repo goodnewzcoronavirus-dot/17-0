@@ -1,5 +1,12 @@
-# Gridiron Retro
+# 17&0
 
-Retro arcade football with Ultimate Team. Open the GitHub Pages link in Safari on iPhone, then Share > Add to Home Screen.
+First-person football franchise simulation. You see every snap from inside the helmet. Open the GitHub Pages link in Safari on iPhone, then Share > Add to Home Screen.
 
-Your saves, coins and any imported data live on your device only, never in this repo.
+Franchises, settings and imported data live on your device only, never in this repo. The old Ultimate Team version is on the `ultimate-team-archive` branch.
+
+- `game.js` rules, franchise, playbook, commentary
+- `ui.js`, `app.css`, `src3d/page.html` menus. `index.html` is written by `src3d/page.sh`
+- `src3d/` 3D engine source. `engine.js` is the built bundle: `npm i three esbuild` in a folder, link its `node_modules` into `src3d/`, then `sh src3d/build.sh main.js engine.js`
+- `tools/blender/` scripts that build the players, uniforms, crowd and motion
+- `r/` built models, motion, textures and skies. `vo/` recordings
+- `CREDITS.txt` sources

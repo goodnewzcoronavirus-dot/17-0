@@ -1,6 +1,6 @@
 {
- "name": "Gridiron Retro",
- "short_name": "Gridiron",
+ "name": "17&0",
+ "short_name": "17&0",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
@@ -9,9 +9,9 @@
   "standalone"
  ],
  "orientation": "landscape",
- "background_color": "#05070f",
- "theme_color": "#05070f",
- "description": "Retro arcade football with Ultimate Team.",
+ "background_color": "#0b0d10",
+ "theme_color": "#0b0d10",
+ "description": "First-person football franchise simulation.",
  "icons": [
   {
    "src": "icon-192.png",

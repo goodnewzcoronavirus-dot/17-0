@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="17&amp;0">
+<meta name="theme-color" content="#0b0d10"><meta name="format-detection" content="telephone=no">
+<meta name="description" content="First-person football franchise simulation.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>17&amp;0</title>
+<link rel="stylesheet" href="app.css?v=__V__">
+</head>
+<body>
+<section id="title" class="screen">
+  <div class="thero" aria-hidden="true"></div>
+  <div class="tcol">
+    <div class="mark"><b>17&amp;0</b><span>First-person franchise football</span></div>
+    <nav class="tnav">
+      <button class="btn primary big hidden" id="bCont">Continue franchise</button>
+      <button class="btn big" id="bNew">New franchise</button>
+      <button class="btn big ghost" id="bSet">Settings</button>
+    </nav>
+    <div id="tstat" class="tstat"></div>
+    <div class="inst hidden" id="instHint">Add this page to your Home Screen to play full screen.</div>
+  </div>
+</section>
+
+<section id="settings" class="screen hidden"><div class="wrap narrow">
+  <header class="phead"><h1>Settings</h1><button class="btn" id="setBack">Done</button></header>
+  <div class="sets">
+    <label class="set"><span>Difficulty<small>How good the other team is</small></span><select id="diffT"></select></label>
+    <label class="set"><span>Picture quality<small>Lower it if the game stutters or your phone runs hot</small></span><select id="sQ"><option value="0">Smooth</option><option value="1">High</option><option value="2">Ultra</option></select></label>
+    <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Late sun</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
+    <label class="set"><span>League<small>Applies to a new franchise</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
+    <div class="set"><span>Touch controls</span><button class="btn" id="tcToggle">Touch controls</button></div>
+    <div class="set"><span>Commentary</span><button class="btn" id="bBooth">Commentary: On</button></div>
+    <div class="set"><span>Volume and sound test</span><button class="btn" id="bBoothAI">Open mixer</button></div>
+    <div class="set"><span>Move your save<small>Take a franchise to another device</small></span><button class="btn" id="bXfer">Open</button></div>
+    <div class="set"><span>Import teams and players</span><button class="btn" id="bData">Open</button></div>
+    <div class="set"><span>Credits</span><button class="btn" id="bCred">Open</button></div>
+  </div>
+</div></section>
+
+<section id="select" class="screen hidden"><div class="wrap">
+  <header class="phead"><h1>Choose your team</h1><button class="btn" id="selBack">Back</button></header>
+  <div id="teamGrid"></div>
+  <div class="sticky">
+    <span id="selName"></span>
+    <label>Quarters <select id="qlen"><option value="3">3 min</option><option value="5" selected>5 min</option><option value="8">8 min</option><option value="15">15 min</option></select></label>
+    <button class="btn" id="bReroll">Shuffle ratings</button>
+    <button class="btn primary" id="bStart" disabled>Start season</button>
+  </div>
+</div></section>
+
+<section id="data" class="screen hidden"><div class="wrap narrow">
+  <header class="phead"><h1>Import teams and players</h1><button class="btn" id="dataBack">Done</button></header>
+  <p id="dStatus"></p>
+  <p>Load a JSON file with <code>teams</code> and <code>players</code>. Teams need a city, name, abbreviation and colors. Players need a name, position and team, plus an overall, ratings or season stats. A franchise needs exactly 32 teams.</p>
+  <div class="row"><input type="file" id="dFile" accept=".json,application/json"><button class="btn" id="dExample">Show an example</button></div>
+  <textarea id="dJson" rows="9" spellcheck="false" placeholder="Or paste JSON here"></textarea>
+  <div class="row"><button class="btn primary" id="dImport">Import pasted JSON</button><button class="btn" id="dClear">Remove imported data</button></div>
+  <p id="dMsg" aria-live="polite"></p>
+</div></section>
+
+<section id="hub" class="screen hidden"><div class="wrap">
+  <div id="hubHead"></div>
+  <div class="hubcols"><div id="hubAction" class="action"></div>
+  <div class="hubmain"><div class="tabs" id="tabs"></div><div class="tabbody" id="tabBody"></div></div></div>
+  <div class="row"><button class="btn ghost" id="bMenu">Main menu</button></div>
+</div></section>
+
+<section id="game" class="screen hidden">
+  <div id="stage"><canvas id="cv" width="16" height="9"></canvas>
+    <div id="bug">
+      <div class="tm" id="tA"><b id="nA"></b><span class="s" id="sA">0</span><span class="pips" id="toA"></span><span class="pos" id="pA"></span></div>
+      <div class="tm" id="tH"><b id="nH"></b><span class="s" id="sH">0</span><span class="pips" id="toH"></span><span class="pos" id="pH"></span></div>
+      <div class="clk"><span id="qq">1ST</span><span id="cc">5:00</span></div>
+      <div class="dd" id="dd"></div>
+      <button id="bugTO" class="bto off" aria-label="Timeout">TO <b id="bugTOn">3</b></button>
+    </div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <div id="hint"></div><div id="keys"></div>
+    <div id="ov" class="ov hidden"></div>
+  </div>
+  <div id="tc" class="tc hidden"><div id="jzone"></div><div id="joy"><div id="knob"></div></div><div id="tbtns"></div><div id="tmini"></div></div>
+  <div id="load" class="hidden"><div class="lbox"><p id="ltx">Opening the stadium</p><div class="lbar"><i id="lbi"></i></div></div></div>
+</section>
+
+<div id="utm" class="modal hidden"></div><div id="uttoast" class="uttoast"></div>
+<div id="rot" role="alert"><p>Turn your phone sideways</p><small>The game is played in landscape.</small></div>
+
+<script>
+const BUILD='__B__';
+(()=>{let shown=0;addEventListener('error',ev=>{if(shown++>1||!ev.message)return;const d=document.createElement('div');d.id='errbar';d.onclick=()=>d.remove();d.textContent='Error: '+ev.message+' ('+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'?')+'). Tap to hide.';document.body.appendChild(d)});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let busy=0,up=0;const go=async b=>{b.disabled=true;b.textContent='Updating';try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(_){}location.replace(location.pathname+'?u='+Date.now())};
+const chk=()=>{if(busy||up||location.protocol!=='https:')return;busy=1;fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD){up=1;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>An update is ready.</span><button class="btn primary">Update</button><button class="btn">Later</button>';const[a,c]=d.querySelectorAll('button');a.onclick=()=>go(a);c.onclick=()=>{d.remove()};document.body.appendChild(d)}}).catch(()=>{}).finally(()=>{busy=0})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000);setInterval(chk,3e5)})();
+</script>
+<script src="game.js?v=__V__"></script>
+<script src="ui.js?v=__V__"></script>
+</body>
+</html>
