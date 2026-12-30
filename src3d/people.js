@@ -64,8 +64,8 @@ const FCOL=`
     #ifdef HERO
       vec2 hu=(vU-vec2(.3516,0.))/vec2(.42,.209); if(hu.x>0.&&hu.x<1.&&hu.y>0.&&hu.y<1.&&vPt.z>.02){vec2 h2=vec2(hu.x,hu.y*.5);cd=texture2D(tHand,h2+vec2(0.,.5)).rgb;cl=texture2D(tHand,h2).rgb;sn=(texture2D(tHandN,hu).rg*2.-1.)*1.2;}
     #endif
-    col=mix(cd,cl,tone); col=pow(max(col,0.),vec3(2.2))*mix(vec3(1.35,1.22,1.15),vec3(.86,.80,.76),tone)*(.86+.28*vA0.w); ro=.50-.16*vA2.w; 
-    ro+=.12*(vn(vU*420.)-.5); N0=pert(N0,P,vU,sn,.7*nearK+.15); oSSS=vec3(.34,.085,.04)*(.35+.65*tone); oGloss=vA2.w;
+    col=mix(cd,cl,tone); col=pow(max(col,0.),vec3(2.2))*mix(vec3(1.02,.98,.95),vec3(.74,.70,.68),tone)*(.86+.28*vA0.w); ro=.58-.16*vA2.w; 
+    ro+=.12*(vn(vU*420.)-.5); N0=pert(N0,P,vU,sn,.7*nearK+.15); oSSS=vec3(.20,.06,.035)*(.35+.65*tone); oGloss=vA2.w;
     float arm=vPt.x,leg=vPt.y,hand=vPt.z; float left=step(0.,rp.x);
     float sl=arm>.001?mix(vA1.z,vA1.y,left):0.; // 0 bare, 1 full sleeve, 2 elbow band, 3 wrist tape, 4 half sleeve
     float cov=0.; if(sl>.5&&sl<1.5)cov=step(arm,.955); else if(sl>1.5&&sl<2.5)cov=step(.42,arm)*step(arm,.62); else if(sl>2.5&&sl<3.5)cov=step(.90,arm)*step(arm,.985); else if(sl>3.5)cov=step(arm,.70);
@@ -116,7 +116,7 @@ const FCOL=`
   else if(part<6.5){col=vec3(.62);ro=.55; float ins=smoothstep(.118,.10,length(vec3(rp.x,rp.y-1.076,rp.z-.042))); col=mix(col,vec3(.05),ins);ao=mix(1.,.35,ins);}
   else if(part>11.5){col=vec3(.02);ro=.8;if(vRN.y>-.5&&abs(abs(rp.x)-.045)<.0022&&rp.y>1.11)col=vec3(.7);}
   else {col=vec3(.006);ro=.045;me=.0;oGloss=2.;} 
-  diffuseColor.rgb=col; oN=normalize(N0); float roughnessFactor=clamp(ro,.04,1.); float metalnessFactor=me; float cAO=ao;
+  if(part>.5&&part<3.)col*=.80; diffuseColor.rgb=col; oN=normalize(N0); float roughnessFactor=clamp(ro,.04,1.); float metalnessFactor=me; float cAO=ao;
 `;
 export function patchSun(sh){sh.uniforms.uSunD=PE.sun;sh.uniforms.uStand=PE.stand;sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',()=>T.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap/,m=>'directLight.color *= stadSun(vWP); '+m))}
 export function peopleMat(tx,U,hero){

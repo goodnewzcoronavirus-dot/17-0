@@ -1559,7 +1559,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&!$('#game').classList.contains('hidden'))throwRole(rk.role,rk.lob||e.shiftKey?'lob':performance.now()-rk.t>220?'touch':'bullet')}if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261230183925';
+const M3V='20261230184224';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -1637,7 +1637,6 @@ function syncTouch(){
   else if(G.logT)btns=[{a:'skip',l:'SKIP',i:'\u23ED',pri:1,pc:'#2a3a66',s:70}];
   if(G.demo&&ph!=='cine')mini.push(['back','Back']);
   
-  if(!G.demo)mini.push(['booth',`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${BOOTH.on?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`]);
   if(document.documentElement.requestFullscreen&&!STANDALONE)mini.push(['fs','\u26F6']);
   const key=ph+'|'+stick+'|'+JSON.stringify(btns)+JSON.stringify(mini);
   if(key!==tcKey){tcKey=key;tc.style.setProperty('--tc',G.userT.c1);
@@ -1741,7 +1740,8 @@ const SND={
   cheerS(){},groanS(){},oohS(){}};
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.btn,.tab,.fdo,.tpk,.tm2,[data-fs],.ucard,.utab,[data-tab]');if(!t||t.classList.contains('sfxb'))return;if(t.matches('.tab,.utab,[data-tab]'))SND.tab();else if(t.matches('.ucard'))SND.pick();else if(/^(close|back|cancel|later|no)$/i.test((t.textContent||'').trim())||t.classList.contains('alt'))SND.back();else SND.click()},{capture:true});
 const BKEY='gridiron_booth_v1';
-let BOOTH=(()=>{try{const o=Object.assign({on:true},JSON.parse(localStorage.getItem(BKEY))||{});if(o.mode==='off')o.on=false;return o}catch(e){return{on:true}}})();
+// Commentary is switched off. The code and recordings stay so it can come back later.
+let BOOTH={on:false};
 const boothSave=()=>{try{localStorage.setItem(BKEY,JSON.stringify(BOOTH))}catch(e){}};
 const BUSED=[];
 // Commentary stays compressed; a line is unpacked when it is needed and the oldest are dropped. All of it unpacked is over 300 MB.
@@ -1750,7 +1750,7 @@ const VOB={m:new Map(),has:id=>!!(VO.bank&&VO.bin&&VO.bank.clips[id]),get(id){co
 const voId=p=>typeof p==='string'?p:p&&p.name==null&&p.n!=null?'nA'+clamp(Math.round(p.n),0,99):null;
 const VO={bank:null,buf:VOB,names:new Map(),q:[],cur:null,endT:0,prio:-1,status:'not loaded',ids:[],recent:[],pl:{said:{}},kq:[],kqSet:new Set(),kkStatus:'off'};
 const bLast=p=>{if(!p||!p.name)return'';const w=p.name.trim().split(/\s+/).filter(x=>!/^(jr|sr|ii|iii|iv|v)\.?$/i.test(x));return(w.slice(-1)[0]||'').replace(/[^A-Za-z'\-]/g,'')};
-async function voLoad(){if(VO.bank||VO.loading)return;VO.loading=1;VO.status='loading';
+async function voLoad(){if(!BOOTH.on||VO.bank||VO.loading)return;VO.loading=1;VO.status='loading';
   VO.nbP=(async()=>{try{const nj=await (await fetch('vo/names.json?v=20261107n')).json(),nb=await (await fetch('vo/names.mp3?v=20261107n')).arrayBuffer();VO.nb={j:nj.n||{},bin:nb}}catch(e){VO.nb=null}})();
   try{const j=await (await fetch('vo/bank.json?v=20261107n')).json(),bin=await (await fetch('vo/bank.mp3?v=20261107n')).arrayBuffer();VO.bank=j;VO.ids=Object.keys(j.clips);VO.status='decoding';
     VO.bin=bin;
@@ -1795,14 +1795,14 @@ function kkStart(){if(VO.kk||VO.kkFail)return;try{const base=new URL('kk/',locat
   w.onerror=e=>{VO.kkFail='worker failed to start';VO.kkStatus='unavailable';try{e.preventDefault()}catch(_){}};
   w.postMessage({type:'init',kokoroUrl:base+'kokoro.web.js',wasmBase:base,files:{'config.json':base+'config.json','tokenizer.json':base+'tokenizer.json','tokenizer_config.json':base+'tokenizer_config.json','voices/am_michael.bin':base+'am_michael.wasm','voices/am_fenrir.bin':base+'am_fenrir.wasm'},chunks:{model:KK_MODEL.map(f=>base+f),wasm:KK_WASM.map(f=>base+f)}})}
   catch(e){VO.kkFail=String(e);VO.kkStatus='unavailable'}}
-function voName(text,sp,h,prio){if(!text)return;sp='A';const k=nKey(sp,h,text);if(VO.names.has(k)||VO.kqSet.has(k))return;VO.kqSet.add(k);
+function voName(text,sp,h,prio){if(!text||!BOOTH.on)return;sp='A';const k=nKey(sp,h,text);if(VO.names.has(k)||VO.kqSet.has(k))return;VO.kqSet.add(k);
   (VO.nbP||Promise.resolve()).then(()=>VO.nb?nbLoad(text,h):false).then(ok=>{VO.kqSet.delete(k);if(!ok&&!VO.nb)voKK(text,sp,h,prio,k)})}
 function voKK(text,sp,h,prio,k){VO.kqSet.add(k);
   idbGet('v1|'+k).then(v=>{if(v&&v.pcm){const b=pcmBuf(new Float32Array(v.pcm),v.sr);if(b){VO.names.set(k,b);VO.kqSet.delete(k);return}}
     VO.kq.push({k,text,sp,h,prio:prio||0});VO.kq.sort((a,b)=>b.prio-a.prio);kkPump()})}
 function kkPump(){if(!VO.kkReady||VO.kkBusy||!VO.kq.length)return;const j=VO.kq.shift();VO.kkBusy=j;VO.kk.postMessage({type:'say',id:j.k,text:j.h?j.text+'!':j.text+'.',voice:KK_VOICE[j.sp]||'am_michael',speed:j.h?1.14:j.sp==='R'?1:1.05})}
 function kkGot(m){const j=VO.kkBusy;VO.kkBusy=null;const b=pcmBuf(m.pcm,m.sr);if(b){VO.names.set(m.id,b);idbPut('v1|'+m.id,{sr:m.sr,pcm:m.pcm.buffer?m.pcm.buffer:m.pcm})}VO.kqSet.delete(m.id);kkPump()}
-function voQueueNames(){if(!G)return;const U=G.userT,O=G.oppT,sk=['QB','RB','WR1','WR2','WR3','TE'],df=['CB1','CB2','S1','S2','LB1','LB2','LB3','DE1','DE2','DT1','DT2'];
+function voQueueNames(){if(!G||!BOOTH.on)return;const U=G.userT,O=G.oppT,sk=['QB','RB','WR1','WR2','WR3','TE'],df=['CB1','CB2','S1','S2','LB1','LB2','LB3','DE1','DE2','DT1','DT2'];
   sk.forEach((k,i)=>{const p=U.roster[k];if(!p)return;voName(bLast(p),'A',0,8-i*.5);voName(String(p.name||'').trim(),'A',1,7-i*.5)})}
 const VO_STAR=()=>{const R=G.userT.roster;return ['QB','RB','WR1','WR2','TE'].map(k=>R[k]).filter(Boolean).sort((a,b)=>(b.ovr||0)-(a.ovr||0))[0]};
 function boothAI(){if(!G||G.demo)return;audWake();voLoad();voQueueNames();VO.pl={said:{}};VO.kicked=false;VO.abN={};VO.abT={};VO.hot=new Set();VO.big=new Map();VO.sit={};VO.halfBack=0;
@@ -1846,7 +1846,7 @@ function boothPre(){if(!G||G.demo)return;VO.pl={said:{}};
   else if(G.down===3)rob=[d>=7?vv('rs_3long'):d<=3?vv('rs_3short'):null];else if(G.yard>=80&&chance(.5))rob=[vv('rs_rz')];
   else if(last2.length===2&&last2.every(x=>x.g>=8))rob=[vv('rs_mom_good')];else if(last2.length===2&&last2.every(x=>x.g<=1))rob=[vv('rs_mom_bad')];
   if(rob)sayLater(rob,{prio:1})}
-function voEv(type,x={}){if(!G||G.demo||!VO.bank)return;const P=VO.pl||(VO.pl={said:{}}),S=P.said,U=G.userT;
+function voEv(type,x={}){if(type==='snap'&&G&&!G.demo&&!BOOTH.on)SND.qb('qb_hut');if(!G||G.demo||!VO.bank)return;const P=VO.pl||(VO.pl={said:{}}),S=P.said,U=G.userT;
   switch(type){
     case'snap':{VO.pl={said:{},marks:new Set(),t0:performance.now()};voStop();const h=SND.qb('qb_hut'),wait=h&&h.buffer?h.buffer.duration*1000+120:60;
       setTimeout(()=>{if(!G||G.phase==='dead'||VO.endT>(AC?AC.currentTime:0))return;const id=voHeat()?vv('mp_snap2','mp_snap3'):vv('mp_snap0','mp_snap1','mp_snap3');if(chance(.5))say([id],{prio:2})},wait);return}
@@ -1939,12 +1939,11 @@ function boothOpp(r){if(!G||G.demo)return;const res=String(r.result||'');let id,
   say([id],{prio:2,cut:true});if(c&&chance(.5))sayLater([c],{prio:1})}
 function boothCycle(){BOOTH.on=!BOOTH.on;boothSave();if(!BOOTH.on)voStop();if(typeof tcKey!=='undefined')tcKey='';boothBtn()}
 function boothBtn(){const b=$('#bBooth');if(b)b.textContent='Commentary: '+(BOOTH.on?'On':'Off')}
-function openAudio(){audWake();const st=()=>`Commentary voices: ${VO.status}. Names: ${VO.nb?Object.keys(VO.nb.j).length+' recorded':VO.kkStatus}${!VO.nb&&VO.kkFail?' ('+esc(VO.kkFail)+')':''}.`;
-  utModal(`<h2>Audio</h2><div class="audrow"><label>Commentary <input type="range" min="0" max="1" step=".05" id="avV" value="${AUD.voice}"></label><label>Sound effects <input type="range" min="0" max="1" step=".05" id="avS" value="${AUD.sfx}"></label><label>Crowd <input type="range" min="0" max="1" step=".05" id="avC" value="${AUD.crowd}"></label></div><p class="row"><button class="btn${BOOTH.on?' primary':''}" id="avOn">Commentary: ${BOOTH.on?'On':'Off'}</button><button class="btn" id="avTest">Test</button><button class="btn" id="avSfx">Sound test</button></p><p class="muted" id="avSt">${st()}</p>`,[['Close',closeModal,'alt']]);
-  const up=()=>{AUD.voice=+$('#avV').value;AUD.sfx=+$('#avS').value;AUD.crowd=+$('#avC').value;audSave();audApply()};['#avV','#avS','#avC'].forEach(k=>$(k).oninput=up);
-  $('#avOn').onclick=()=>{boothCycle();openAudio()};$('#avTest').onclick=()=>{SND.cheer(1);SND.whistle();if(VO.buf.has('in_welcome0'))VOB.load('in_welcome0').then(()=>{const c=AC,s=c.createBufferSource();s.buffer=VO.buf.get('in_welcome0');s.connect(BUS.voice);s.start()})};
+function openAudio(){audWake();
+  utModal(`<h2>Sound</h2><div class="audrow"><label>Field and players <input type="range" min="0" max="1" step=".05" id="avS" value="${AUD.sfx}"></label><label>Crowd <input type="range" min="0" max="1" step=".05" id="avC" value="${AUD.crowd}"></label></div><p class="row"><button class="btn" id="avSfx">Sound test</button></p>`,[['Close',closeModal,'alt']]);
+  const up=()=>{AUD.sfx=+$('#avS').value;AUD.crowd=+$('#avC').value;audSave();audApply()};['#avS','#avC'].forEach(k=>$(k).oninput=up);
   $('#avSfx').onclick=openSoundTest;
-  const iv=setInterval(()=>{const e=$('#avSt');if(!e){clearInterval(iv);return}e.textContent=st()},800)}
+}
 const SFX_GROUPS=[['ui_','Menus'],['auc_','Auction'],['pk_','Packs'],['fan_','Program fanfares'],['gm_','Gameplay'],['vx_','Players'],['lp_','Loops']];
 const SFX_NAMES={ui_click:'Button',ui_tab:'Tab',ui_back:'Back',ui_open:'Popup',ui_error:'Error',ui_coin:'Coin',ui_coins:'Big coins',ui_start:'Press start',ui_success:'Objective done',ui_equip:'Equip chip',ui_select:'Pick card',ui_levelup:'Power up',ui_swish:'Screen swish',
   auc_bid:'Bid',auc_outbid:'Outbid',auc_win:'Won auction',pk_shake:'Pack shake',pk_rip:'Pack rip',pk_flip:'Card flip',pk_riser:'Suspense riser',pk_t0:'Bronze reveal',pk_t1:'Silver reveal',pk_t2:'Gold reveal',pk_t3:'Elite reveal',pk_t4:'Legend reveal',pk_walkout:'Walkout',
@@ -1983,7 +1982,6 @@ function openTransfer(){
   $('#xPasteGo').onclick=()=>done(importSaveText($('#xPaste').value.trim()));
 }
 $('#bXfer').onclick=openTransfer;
-$('#bBooth').onclick=boothCycle;
 $('#bBoothAI').onclick=openAudio;
 boothBtn();
 {const h=$('#instHint');if(h&&!STANDALONE&&/iPhone|iPad|Android/.test(navigator.userAgent))h.classList.remove('hidden')}

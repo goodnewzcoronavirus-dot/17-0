@@ -1,7 +1,7 @@
 import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PE,SUNSH,patchSun,digits} from './people.js';import {seedR,sr,cl,mix,sm,YD,PI} from './m.js';
 export const W={fu:{uCD:{value:1},uT:{value:0},uCheer:{value:.2},uWet:{value:0},uPaint:{value:null},uC1:{value:new T.Color()},uC2:{value:new T.Color()},uC3:{value:new T.Color()},uC4:{value:new T.Color()},uCam:{value:new T.Vector3()},uR:{value:7},uWear:{value:null},uFog:{value:new T.Color()},uAmb:{value:1},tTurf:{value:null},tTurfN:{value:null},tDig:{value:null}}};
-export const SKY={day:{az:214.2,el:47.9,sun:7.4,col:0xfff0dc,env:1.25,exp:1.22,fog:0xaebfd4,fd:.00105,wet:0,stand:1},gold:{az:216.1,el:19.1,sun:7.2,col:0xffc48a,env:1.0,exp:1.22,fog:0xc9b9a2,fd:.0013,wet:0,stand:1},rain:{az:168,el:52,sun:1.1,col:0xdfe6ee,env:1.75,exp:1.15,fog:0x8b9196,fd:.0042,wet:1,stand:0},night:{az:200,el:62,sun:4.6,col:0xf4f7ff,env:.42,exp:1.25,fog:0x222a37,fd:.0021,wet:0,stand:0,night:1}};
+export const SKY={day:{az:214.2,el:47.9,sun:9.6,col:0xffe4c0,env:.80,exp:1.20,fog:0xb9c6d3,fd:.0024,wet:0,stand:1},gold:{az:216.1,el:19.1,sun:7.2,col:0xffc48a,env:1.0,exp:1.22,fog:0xc9b9a2,fd:.0013,wet:0,stand:1},rain:{az:168,el:52,sun:1.1,col:0xdfe6ee,env:1.75,exp:1.15,fog:0x8b9196,fd:.0042,wet:1,stand:0},night:{az:200,el:62,sun:4.6,col:0xf4f7ff,env:.42,exp:1.25,fog:0x222a37,fd:.0021,wet:0,stand:0,night:1}};
 // ---------- field colour, shared by the ground and the grass blades
 const FIELD=`
 uniform sampler2D uPaint,tTurf,tTurfN,tDig,uWear; uniform vec3 uC1,uC2,uC3; uniform float uWet;
@@ -20,17 +20,17 @@ vec4 fieldPaint(vec2 q,float fw){
   // sideline border, two yards of solid white
   float ox=max(-x,x-120.),oy=max(-y,y-53.333),o=max(ox,oy); L=max(L,smoothstep(-a,a,o)*(1.-smoothstep(2.-a,2.+a,o)));
   L=max(L,max(ln(o-3.6,.07,a),0.)*step(2.,o)*step(.5,fract(max(ox,oy)>ox+.001?x*.5:y*.5)));
-  c=mix(c,vec4(.82,.82,.80,1.),L*.96);
+  c=mix(c,vec4(.66,.67,.64,1.),L*.88);
   // numbers
   if(inB>.5&&x>15.&&x<105.){float t=floor((x-10.+5.)/10.),cx=10.+t*10.,num=t<=5.?t:10.-t; vec2 s=vec2(1.55,2.); 
     for(int k=0;k<2;k++){ float yc=k==0?8.:45.33; float up=k==0?-1.:1.; vec2 e=vec2((x-cx)*up,(y-yc)*up); // digits read from the near sideline
       vec2 r=vec2(e.x,-e.y); vec2 q1=vec2((r.x+1.95)/s.x,(r.y+1.)/s.y),q2=vec2((r.x-.40)/s.x,q1.y); vec2 dx=vec2(fw/s.x,0.),dy=vec2(0.,fw/s.y);
-      float n=max(digA(num,q1,dx,dy),digA(0.,q2,dx,dy)); c=mix(c,vec4(.82,.82,.80,1.),smoothstep(.3,.7,n)*.95); }
+      float n=max(digA(num,q1,dx,dy),digA(0.,q2,dx,dy)); c=mix(c,vec4(.66,.67,.64,1.),smoothstep(.3,.7,n)*.88); }
     float g=abs(x-cx); // small arrows toward the nearer goal
   }
   return c;}
 vec3 turfBase(vec2 m,out float hgt){vec3 a=texture2D(tTurf,m*.52).rgb,b=texture2D(tTurf,mat2(.8,-.6,.6,.8)*m*.147).rgb;vec3 c=pow(a,vec3(2.2))*(.55+1.9*b.g);hgt=a.g;
-  c*=vec3(1.02,.94,.98); return c;}
+  c*=vec3(.80,.72,.80); return c;}
 `;
 export function fieldMat(){const m=new T.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.8});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,W.fu);
     sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');sh.fragmentShader=SUNSH+'varying vec3 vWP; vec3 fN; float fRo,fAO;\n'+FIELD+sh.fragmentShader;patchSun(sh);
@@ -104,7 +104,7 @@ export function stadium(sc,H,A,tx,Q){const g=new T.Group();sc.add(g);
   // surround: track of turf-green apron
   crowd(g,seats,per,tx,Q);return g}
 function crowd(g,seats,per,tx,Q){const o=[],c=[];seedR(31);const step=Q>1?.52:Q?.60:.82;const jump=Q?1:2;
-  seats.forEach(([of,y,a,b],ri)=>{if(ri%jump&&!Q)return;const n=Math.floor(per*(b-a)/step*(1+of/60));for(let i=0;i<n;i++){const s=a+(b-a)*(i+.5+(sr()-.5)*.25)/n;const al=((s*per)/11)%1;if(al<.09||sr()<.045)continue;const[x,z,nx,nz]=ring(s,of);const v=sr(),away=s>.36&&s<.42?.92:.03;const home=sr()>away;const k=sr();const col=home?(k<.80?1:k<.89?2:k<.94?3:0):(k<.8?4:0);o.push(CX+x,y,CZ+z,Math.floor(sr()*16)+sr()*.99);c.push(col,sr(),.93+sr()*.14,Math.atan2(nx,nz))}});
+  seats.forEach(([of,y,a,b],ri)=>{if(ri%jump&&!Q)return;const n=Math.floor(per*(b-a)/step*(1+of/60));for(let i=0;i<n;i++){const s=a+(b-a)*(i+.5+(sr()-.5)*.25)/n;const al=((s*per)/11)%1;if(al<.09||sr()<.045)continue;const[x,z,nx,nz]=ring(s,of);const v=sr(),away=s>.36&&s<.42?.92:.03;const home=sr()>away;const k=sr();const col=home?(k<.93?1:k<.95?2:k<.97?3:0):(k<.8?4:0);o.push(CX+x,y,CZ+z,Math.floor(sr()*16)+sr()*.99);c.push(col,sr(),.93+sr()*.14,Math.atan2(nx,nz))}});
   const G=new T.InstancedBufferGeometry();const w=.60,h=1.225;G.setAttribute('position',new T.Float32BufferAttribute([-w,0,0,w,0,0,w,h*2,0,-w,h*2,0],3));G.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));G.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3));G.setIndex([0,1,2,0,2,3]);G.setAttribute('ip',new T.InstancedBufferAttribute(new Float32Array(o),4));G.setAttribute('ic',new T.InstancedBufferAttribute(new Float32Array(c),4));G.instanceCount=o.length/4;
   const m=crowdMat(tx.crowd,false);const M=new T.Mesh(G,m);M.frustumCulled=false;g.add(M);W.fans=G.instanceCount}
 export function crowdMat(tex,staff){const m=new T.MeshStandardMaterial({roughness:.9,side:T.DoubleSide,alphaToCoverage:true});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,W.fu,{tC:{value:tex}});
@@ -112,6 +112,6 @@ export function crowdMat(tex,staff){const m=new T.MeshStandardMaterial({roughnes
       .replace('#include <begin_vertex>',staff?`vec3 rt=normalize(cross(vec3(0.,1.,0.),fc)); float id=floor(ip.w); vec3 transformed=ip.xyz+rt*position.x+vec3(0.,position.y,0.); transformed.y+=sin(uT*1.4+ic.y*20.)*.004; vWP=transformed; float ps=step(.55,ic.y); vQ=vec2((id+uv.x)/8.,.5-(ps+1.)*.25+uv.y*.25); vDy=ic.x<1.5?uC1:vec3(.55); if(ic.x>2.5)vDy=uC4; vSh=1.; if(uv.y<.5)vSh=1.;`
        :`vec3 rt=normalize(cross(vec3(0.,1.,0.),fc)); float id=floor(ip.w),r=ic.y; float up=smoothstep(r*.92,r*.92+.10,uCheer*1.1+.10*sin(uT*.21+ip.x*.05)); float hop=up*step(.35,fract(r*7.3))*abs(sin(uT*(5.5+r*2.)+r*30.))*.13*uCheer; float sit=(1.-up)*.44; 
         float ph=floor(uT*(1.2+r)+r*9.); float ps=up<.5?(r>.72?1.:0.):(fract(sin(ph*12.9+r*78.)*437.)<.62?2.:fract(r*17.)<.5?3.:1.); vec3 transformed=ip.xyz+rt*position.x*ic.z+vec3(0.,position.y*ic.z-.08-sit+hop,0.); transformed.x+=sin(uT*1.1+r*40.)*.02; vWP=transformed; vQ=vec2((id+mix(.02,.98,uv.x))/16.,1.-(ps+1.)*.125+uv.y*.125);
-        vec3 wh=vec3(.66),bk=vec3(.05); vDy=ic.x<.5?mix(bk,wh,step(.5,fract(r*5.))):ic.x<1.5?uC1:ic.x<2.5?uC2:ic.x<3.5?wh:uC4; vDy*=.8+.4*fract(r*91.); vSh=.42+.58*smoothstep(.10,.75,uv.y);`);
+        vec3 wh=vec3(.66),bk=vec3(.05); vDy=ic.x<.5?mix(bk,wh,step(.5,fract(r*5.))):ic.x<1.5?uC1:ic.x<2.5?uC2:ic.x<3.5?wh:uC4; vDy*=.55+.55*fract(r*91.); vSh=.42+.58*smoothstep(.10,.75,uv.y);`);
     sh.fragmentShader=SUNSH+'varying vec2 vQ; varying vec3 vWP; varying vec3 vDy; varying float vSh; uniform sampler2D tC; uniform float uCD;\n'+sh.fragmentShader;patchSun(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`vec4 t=texture2D(tC,vQ); float al=smoothstep(.22,.5,t.a); if(al<.4)discard; vec3 c=pow(t.rgb,vec3(2.2))*1.25; float sm_=smoothstep(.84,.95,t.a); float l=dot(c,vec3(.3333)); c=mix(c,vDy*(.30+l*2.1),sm_); diffuseColor=vec4(c*vSh*uCD,al);`)};
   m.customProgramCacheKey=()=>'crowd'+(staff?1:0);return m}
