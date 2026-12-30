@@ -98,7 +98,7 @@ const FCOL=`
       vec3 gc=gl<1.5?vec3(.86):gl<2.5?vec3(.025):TC(9); float palm=smoothstep(.2,-.2,dot(normalize(vRN),vec3(0.,.5,.6)*vec3(left*2.-1.,1.,1.))); vec2 w=texture2D(tWeave,vU*vec2(46.)).rg*2.-1.; float seam=smoothstep(.06,.0,abs(fract(vU.x*38.)-.5))*.0;
       col=mix(gc,gl<1.5?vec3(.55):vec3(.10),palm*.55); ro=mix(.62,.38,palm); if(arm<.965&&hand<.5)col=gl<1.5?TC(1)*.8+.03:vec3(.7); N0=pert(NG,P,vU,w,.28*nearK); oSSS=vec3(0.);oGloss=0.;}
     if(leg>.001){float ss=vA2.x; float topS=(ss<.5?.46:ss<1.5?.17:.64)+vA6.w*(left*2.-1.); if(leg>topS){ // socks
-        float band=leg-topS; vec3 kc=band<.34?KS(2.,vec2(.5,1.-band/.35)):TC(6); float rib=abs(sin(vU.x*900.)); col=kc*(.86+.14*rib); ro=.86; ao=1.-.25*smoothstep(.02,.0,band); N0=NG;oSSS=vec3(0.);oGloss=0.;if((int(vA4.x+.5)&1024)!=0&&leg>.865){float wr=smoothstep(.35,.5,abs(fract(leg*70.+rp.x*22.)-.5));col=vec3(.74)*(1.-.28*wr);ro=.7;}}
+        float band=leg-topS; vec3 kc=band<.34?textureLod(tKit,vec2(.875,1.-(floor(vA0.x+.5)+1.-(1.+clamp(1.-band/.35,.04,.96))*.25)/uKR),2.).rgb:TC(6); float rib=abs(sin(vU.x*900.)); col=kc*(.86+.14*rib); ro=.86; ao=1.-.25*smoothstep(.02,.0,band); N0=NG;oSSS=vec3(0.);oGloss=0.;if((int(vA4.x+.5)&1024)!=0&&leg>.865){float wr=smoothstep(.35,.5,abs(fract(leg*70.+rp.x*22.)-.5));col=vec3(.74)*(1.-.28*wr);ro=.7;}}
       else if(false&&leg>.10&&leg<.24){col=mix(vec3(.02),TC(1),.0);ro=.6;oSSS=vec3(0.);oGloss=0.;} }
     if(part==10.){vec2 e=vU*2.-1.;float r=length(e);col=mix(vec3(.62,.58,.55),vec3(.055,.025,.012),smoothstep(.46,.42,r));col*=1.-.95*smoothstep(.19,.16,r);ro=.06;oSSS=vec3(0.);N0=NG;oGloss=0.;}
     ao*=1.-.75*smoothstep(1.42,1.60,rp.y+.0)*step(arm,.001)*step(leg,.001);
@@ -108,10 +108,10 @@ const FCOL=`
     vec4 c=texture2D(tCloth,vec2(vU.x*.5,vU.y)); ao=clamp((c.b-.35)/.65,0.,1.); ao=.45+.55*ao; float flat_=(1.-smoothstep(.165,.215,abs(rp.x)))*smoothstep(.36,.46,rp.y)*(1.-smoothstep(.84,.89,rp.y))*step(vPt.x,.02); ao=mix(ao,1.,flat_*.8); N0=pert(N0,P,vU,c.rg*2.-1.,mix(1.15,.16,flat_));
     vec2 wu=rp.xy*vec2(1.,1.)*17.+vec2(rp.z*9.,0.); vec4 w=texture2D(tWeave,wu); N0=pert(N0,P,wu,w.rg*2.-1.,.22*nearK); 
     col=TC(0); float sx=vPt.x, v=mix(vPt.y*.76+.19,rp.y,flat_); float back=step(vRN.z,0.);
-    float sa=atan(rp.z-.02,rp.y-.76); if(v>.55&&abs(sa)<1.9)col=KT(0.,vec2((abs(rp.x)-.05)/.30,sa/3.8+.5));
-    if(sx>.5){vec3 hc=KS(1.,vec2((rp.z+.11)/.23,(sx-.5)*2.));col=mix(col,hc,dff(hc,TC(0)));}
-    float nr=length(vec2(rp.x*1.02,rp.z-.018)); if(v>.76&&nr<.132)col=KS(0.,vec2(abs(atan(rp.x,rp.z-.018))/3.1416,(nr-.090)/.042));
-    float isTV=step(.35,vRN.y); vec3 nc=TC(2); if(KP().y>.5&&KP().y<1.5||KP().y>2.5){float fv=pow(1.-abs(dot(N0,normalize(vViewPosition))),1.1);nc=mix(nc*1.5,vec3(.02,.16,.42),smoothstep(.15,.85,fv+.25*(vn(rp.xy*5.)-.5)));} nc*=.93+.07*step(.32,length(fract(rp.xy*vec2(170.,170.)+vec2(floor(rp.y*170.)*.5,0.))-.5)); float bg=1.+.10*KP().w;
+    float sa=atan(rp.z-.02,rp.y-.76); vec3 k0=KT(0.,vec2((abs(rp.x)-.05)/.30,sa/3.8+.5)),hc=KS(1.,vec2((rp.z+.11)/.23,(sx-.5)*2.)); if(v>.55&&abs(sa)<1.9)col=k0;
+    if(sx>.5){col=mix(col,hc,dff(hc,TC(0)));}
+    float nr=length(vec2(rp.x*1.02,rp.z-.018)); vec3 kn_=KS(0.,vec2(abs(atan(rp.x,rp.z-.018))/3.1416,(nr-.090)/.042)); if(v>.76&&nr<.132)col=kn_;
+    float isTV=step(.35,vRN.y); vec3 nc=TC(2); if(KP().y>.5&&KP().y<1.5||KP().y>2.5){float fv=pow(1.-abs(dot(N0,normalize(vViewPosition))),1.1);nc=mix(nc*1.5,vec3(.02,.16,.42),smoothstep(.15,.85,fv+.25*(vn(rp.xy*5.)-.5)));} nc*=.93+.07*step(.32,length(fract(rp.xy*vec2(170.,170.)+vec2(floor(rp.y*170.)*.5,0.))-.5)); float bg=1.+.10*mod(KP().w,2.);
     vec2 np=vec2((back>.5?-rp.x:rp.x)/ ((back>.5?.27:.25)*bg)+.5,(v-(back>.5?.525:.560))/((back>.5?.245:.205)*bg));
     vec2 ndx=dFdx(np),ndy=dFdy(np); if(abs(ndx.x)+abs(ndy.x)>.4){ndx=vec2(.02);ndy=vec2(.02);} if(abs(vRN.z)>.30&&vA0.x<1.5){vec3 d=dig(vA0.y,np,ndx,ndy); col=mix(col,TC(10),smoothstep(.35,.65,d.b)); col=mix(col,TC(3),smoothstep(.35,.65,d.g)); col=mix(col,nc,smoothstep(.35,.65,d.r)); ro-=.12*d.g;}
     vec2 tv=vec2((rp.z+.075)/.13*(rp.x>0.?1.:-1.)+(rp.x>0.?0.:1.),1.-(abs(rp.x)-.165)/.10); tv.x=1.-tv.x; vec2 tdx=dFdx(tv),tdy=dFdy(tv); if(isTV>.5&&v>.72&&vA0.x<1.5){vec3 d=dig(vA0.y,tv,tdx,tdy);col=mix(col,TC(3),smoothstep(.35,.65,d.g));col=mix(col,nc,smoothstep(.35,.65,d.r));}
@@ -123,7 +123,7 @@ const FCOL=`
   else if(part<2.5||part==11.){ // pants and belt
     if(part==11.){col=TC(8)*.55+.004;ro=.40;ao=.85;}
     else{vec4 c=texture2D(tCloth,vec2(.5+vU.x*.5,vU.y)); ao=.5+.5*clamp((c.b-.35)/.65,0.,1.); N0=pert(N0,P,vU,c.rg*2.-1.,1.35); vec2 wu=vec2(rp.x+rp.z,rp.y)*26.; vec4 w=texture2D(tWeave,wu); N0=pert(N0,P,wu,w.rg*2.-1.,.10*nearK);
-    col=TC(4); if(vRN.x*sign(rp.x)>.25&&abs(rp.z-.010)<.119)col=KT(1.,vec2(.5+(rp.z-.010)/.24,(rp.y+.212)*1.5625)); ro=.50;
+    col=TC(4); vec3 k1=KT(1.,vec2(.5+(rp.z-.010)/.24,(rp.y+.212)*1.5625)); if(vRN.x*sign(rp.x)>.25&&abs(rp.z-.010)<.119)col=k1; ro=.50;
     float d=vA2.z; if(d>.01){float n=vn(vec2(rp.x*13.+rp.z*8.,rp.y*8.)+vA3.w*30.)*.65+vn(rp.xy*37.)*.35; float kn=smoothstep(.35,.0,vPt.y)*.35; float m=smoothstep(1.02-d*.62-kn*d,1.08-d*.42,n); col=mix(col,mix(vec3(.07,.10,.02),vec3(.11,.07,.035),vn(rp.zy*12.)),m*.72);}
     if(vA0.x>1.5&&vA0.x<2.5){col=vec3(.022);N0=NG;ao=1.;} }
   }
@@ -144,7 +144,7 @@ const FCOL=`
     float d=vA2.z;col=mix(col,vec3(.06,.07,.02),smoothstep(.75-d*.5,.95,vn(rp.xz*40.+vA3.w*9.))*(.25+d*.5));
   }
   else if(part<4.5){ // helmet shell: paint over polycarbonate, clear coat, scuffs from other helmets
-    vec4 h=texture2D(tHelm,vU); N0=pert(N0,P,vU,h.rg*2.-1.,1.); float dk=h.b; float ax=abs(rp.x); vec3 bs=TC(5); col=KT(2.,vec2(abs(vU.x-.5)*2.,((vU.y-.5)*3.1416+.75)/2.3208)); float fin=KP().x; if(KP().y>1.5&&ax<.08){vec3 cw=KS(3.,vec2(ax/.08,.5+atan(rp.z-.055,rp.y-1.086)/4.4));col=mix(col,cw,dff(cw,bs));} float dec=dff(col,bs);
+    vec4 h=texture2D(tHelm,vU); N0=pert(N0,P,vU,h.rg*2.-1.,1.); float dk=h.b; float ax=abs(rp.x); vec3 bs=TC(5); col=KT(2.,vec2(abs(vU.x-.5)*2.,((vU.y-.5)*3.1416+.75)/2.3208)); float fin=KP().x; vec3 cw=KS(3.,vec2(ax/.08,.5+atan(rp.z-.055,rp.y-1.086)/4.4)); if(KP().y>1.5&&ax<.08){col=mix(col,cw,dff(cw,bs));} if(KP().w>1.5){vec2 lg=vec2((rp.x>0.?-1.:1.)*(rp.z-.012)/.125+.5,(rp.y-1.118)/.108+.5);if(ax>.06&&lg.x>0.&&lg.x<1.&&lg.y>0.&&lg.y<1.){vec4 q=texture2D(tName,vec2((floor(vA0.x+.5)+lg.x)*.5,(${MAXA-4}.+lg.y*3.9)/${MAXA}.));col=mix(col,TC(1),smoothstep(.3,.7,q.g));col=mix(col,TC(5)*.0+TC(2),smoothstep(.3,.7,q.r));}} float dec=dff(col,bs);
     float sp=h21(floor(vU*vec2(2600.,1500.))); col*=.95+.10*sp*nearK; ro=.16; oGloss=2.*dk; if(fin>.5){float fk=h21(floor(vU*vec2(5200.,3000.))+3.);float on=1.-dec; if(fin<1.5){me=.55*on;ro=mix(ro,.27,on);col*=1.+(.5*fk-.22)*on*nearK;} else if(fin<2.5){me=.42*on;ro=mix(ro,.30,on);col*=1.+(1.5*pow(fk,6.)-.12)*on*nearK;} else {float fv=pow(1.-abs(dot(N0,normalize(vViewPosition))),1.2);col=mix(col,mix(col*1.9,vec3(.03,.22,.40),smoothstep(.2,.9,fv)),on);me=.92*on;ro=mix(ro,.15,on);}}
     vec2 su=vec2(vU.x*95.+vU.y*60.,vU.y*120.-vU.x*85.)+vA3.w*40.; float wr=.25+.75*vA2.z; float sc=smoothstep(.86,.90,vn(su))*smoothstep(.45,.6,vn(vU*11.+vA3.w*7.)); float rub=smoothstep(.55,.9,vn(vec2(vU.x*130.+vU.y*60.,vU.y*260.)+vA3.w*13.))*smoothstep(.70,.80,vn(vU*vec2(13.,10.)+vA3.w*19.));
     col=mix(col,vec3(.42),sc*.22*wr*nearK); col=mix(col,mix(TC(1),vec3(.35),.5),rub*.16*wr); ro+=sc*.30*wr+rub*.22*wr+.05*vn(vU*30.);
@@ -189,7 +189,7 @@ export function peopleMat(tx,U,hero,sU){
   const m=new T.MeshStandardMaterial({roughness:.7,metalness:0,envMapIntensity:1});m.defines={...(m.defines||{}),...(hero?{HERO:1}:{})};if(hero){m.side=T.DoubleSide;m.shadowSide=T.FrontSide}
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,sU,{tHair:{value:tx.hair},tSkin:{value:tx.skin},tSkinN:{value:tx.skin_n},tCloth:{value:tx.cloth_n},tHelm:{value:tx.helm_n},tWeave:{value:tx.weave_n}});if(hero){sh.uniforms.tHand={value:tx.hand};sh.uniforms.tHandN={value:tx.hand_n}}
     sh.vertexShader=VDEF+sh.vertexShader.replace('#include <beginnormal_vertex>','shp(); mat4 sM=skinM(); vec3 objectNormal=mat3(sM)*sN; vRN=normal.xyz;')
-      .replace('#include <begin_vertex>','vRest=position*1.6; vPt=pt; vU=uv; vHm=hm; {int r=int(iRow+.5);vA0=texelFetch(uAct,ivec2(0,r),0);vA1=texelFetch(uAct,ivec2(1,r),0);vA2=texelFetch(uAct,ivec2(2,r),0);vA3=texelFetch(uAct,ivec2(3,r),0);vA4=texelFetch(uAct,ivec2(4,r),0);vA5=texelFetch(uAct,ivec2(5,r),0);vA6=texelFetch(uAct,ivec2(6,r),0);vA7=texelFetch(uAct,ivec2(7,r),0);} float bdL=hm.y*vA5.w; if(floor(pt.w*255.+.5)==11.)sP+=sN*.0035; if(bdL>.45)sP+=sN*(bdL-.45)*(.016+.014*hs(floor(vRest*140.))); vec3 transformed=(sM*vec4(sP+vec3(0.,.82,0.),1.)).xyz; if(gone())transformed=vec3(0.,-60.,0.); vWP=transformed;');
+      .replace('#include <begin_vertex>','vRest=position*1.6; vPt=pt; vU=uv; vHm=hm; {int r=int(iRow+.5);vA0=texelFetch(uAct,ivec2(0,r),0);vA1=texelFetch(uAct,ivec2(1,r),0);vA2=texelFetch(uAct,ivec2(2,r),0);vA3=texelFetch(uAct,ivec2(3,r),0);vA4=texelFetch(uAct,ivec2(4,r),0);vA5=texelFetch(uAct,ivec2(5,r),0);vA6=texelFetch(uAct,ivec2(6,r),0);vA7=texelFetch(uAct,ivec2(7,r),0);} float bdL=hm.y*vA5.w; if(floor(pt.w*255.+.5)==11.)sP+=sN*.0035; if(floor(pt.w*255.+.5)==12.)sP+=sN*.013+vec3(0.,.010,.004); if(bdL>.45)sP+=sN*(bdL-.45)*(.016+.014*hs(floor(vRest*140.))); vec3 transformed=(sM*vec4(sP+vec3(0.,.82,0.),1.)).xyz; if(gone())transformed=vec3(0.,-60.,0.); vWP=transformed;');
     sh.fragmentShader=SUNSH+FDEF+sh.fragmentShader;patchSun(sh);
     sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',FCOL).replace('#include <roughnessmap_fragment>','').replace('#include <metalnessmap_fragment>','').replace('#include <normal_fragment_begin>','vec3 normal=oN; vec3 nonPerturbedNormal=normalize(vNormal); float faceDirection=1.;').replace('#include <normal_fragment_maps>','')
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -216,8 +216,9 @@ export class People{
   setBones(row,m){this.bones.set(m,row*168*4)}
   setAct(row,a){this.act.fill(0,row*32,row*32+32);this.act.set(a,row*32)}
   // a look from kits.js, or eight plain colors for a team that has none yet
-  setKit(i,k){kitSlots(k).forEach((c,j)=>this.team[i*12+j].set(c));this.U.uKit.value[i].set(k.fin||0,(k.irid?1:0)+(k.crown?2:0),k.font||0,k.big||0);paint(this.kitC.getContext('2d'),i*TH_,k);this.kitT.needsUpdate=true}
+  setKit(i,k){kitSlots(k).forEach((c,j)=>this.team[i*12+j].set(c));this.U.uKit.value[i].set(k.fin||0,(k.irid?1:0)+(k.crown?2:0),k.font||0,(k.big||0)+(k.letters?2:0));paint(this.kitC.getContext('2d'),i*TH_,k);this.kitT.needsUpdate=true}
   setTeam(i,cs,mask){this.setKit(i,plain(cs,mask))}
+  dispose(){for(const t of[this.bt,this.at,this.nameT,this.kitT,this.U.tDig.value,...Object.values(this.S)])t.dispose();this.nameC.width=this.kitC.width=1}
   name(row,s){const g=this.nameC.getContext('2d'),h=24,y=(MAXA-1-row)*h;g.fillStyle='#000';g.fillRect(0,y,512,h);g.fillStyle='#f00';g.font='800 25px "Saira Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(256,y+h/2+1.5);const w=g.measureText(s).width;g.scale(Math.min(1.75,480/w),1);g.fillText(s,0,0);g.restore();this.nameT.needsUpdate=true}
   logo(i,s){const g=this.nameC.getContext('2d'),h=24,y0=0;g.save();g.beginPath();g.rect(i*256,y0,256,96);g.clip();g.fillStyle='#000';g.fillRect(i*256,y0,256,96);g.globalCompositeOperation='lighter';g.font='900 italic 92px "Saira Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.translate(i*256+128,y0+52);const w=g.measureText(s).width;g.scale(Math.min(2.2,190/w),.92);g.strokeStyle='#0f0';g.lineWidth=12;g.lineJoin='round';g.strokeText(s,0,0);g.fillStyle='#f00';g.fillText(s,0,0);g.restore();this.nameT.needsUpdate=true}
 }

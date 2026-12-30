@@ -1,6 +1,7 @@
 // Menus and settings around the franchise game. game.js holds the rules, engine.js draws the stadium.
 {const S=(k,d='')=>{try{return localStorage.getItem(k)??d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const q=$('#sQ'),t=$('#sTod'),l=$('#sLg');
+const cm=$('#sCam'),co=$('#sCamO'),csh=()=>co.textContent=+cm.value?'+'+cm.value+' in':'Eyes';cm.value=S('gridiron_qbcam','22');csh();cm.oninput=()=>{W('gridiron_qbcam',cm.value);if(window.M3D&&M3D.qbCam)M3D.qbCam(cm.value);csh()};
 q.value=S('gridiron_3dq','1')||'1';q.onchange=()=>{W('gridiron_3dq',q.value);if(M3D.quality)M3D.quality(+q.value)};
 t.value=S('gridiron_tod');const tod=()=>{M3D.tod=t.value||undefined};tod();t.onchange=()=>{W('gridiron_tod',t.value);tod()};
 l.value=S('gridiron_league','current');l.onchange=()=>W('gridiron_league',l.value);
