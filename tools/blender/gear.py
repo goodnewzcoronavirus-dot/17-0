@@ -26,7 +26,10 @@ def tube(pts,r,seg=8,closed=False,sub=6):
         P=np.array(Q)
     n=len(P);T=np.roll(P,-1,0)-np.roll(P,1,0)
     if not closed:T[0]=P[1]-P[0];T[-1]=P[-1]-P[-2]
-    T/=np.linalg.norm(T,axis=1,keepdims=True);u=np.cross(T[0],[0,1,.01]);
+    ln_=np.linalg.norm(T,axis=1,keepdims=True)
+    for q_ in range(1,n):
+        if ln_[q_]<1e-9:T[q_]=T[q_-1];ln_[q_]=ln_[q_-1]
+    T/=np.maximum(ln_,1e-9);u=np.cross(T[0],[0,1,.01]);
     if np.linalg.norm(u)<.1:u=np.cross(T[0],[1,0,0])
     u/=np.linalg.norm(u);V=[];UV=[]
     rr=np.full(n,r) if np.isscalar(r) else np.interp(np.linspace(0,1,n),np.linspace(0,1,len(r)),r)

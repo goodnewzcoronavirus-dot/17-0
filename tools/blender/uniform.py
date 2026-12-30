@@ -9,7 +9,7 @@ def body_sdf(bvh,X):
     return d,n
 def ell(X,c,r):
     q=(X-c)/r;k0=np.linalg.norm(q,axis=1)+1e-9;k1=np.linalg.norm(q/r,axis=1)+1e-9;d=k0*(k0-1)/k1;g=q/r;g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9;return d,g
-PADS=[([2.25,8.1,.1],[1.05,.72,1.06]),([1.25,8.62,.15],[1.05,.5,1.2]),([1.05,7.5,1.0],[1.25,1.15,.72]),([1.05,7.8,-1.05],[1.3,1.3,.62]),([.0,7.45,1.02],[1.1,1.05,.72]),([.0,7.8,-1.1],[1.2,1.25,.62])]
+PADS=[([2.30,8.28,.05],[1.12,.66,1.12]),([1.45,8.72,.10],[1.12,.46,1.22]),([1.05,7.5,1.0],[1.25,1.15,.72]),([1.05,7.8,-1.05],[1.3,1.3,.62]),([.0,7.45,1.02],[1.1,1.05,.72]),([.0,7.8,-1.1],[1.2,1.25,.62])]
 def region(sel,Fs=BF,FTs=BFT):
     f=[i for i,q in enumerate(Fs) if all(sel[v] for v in q)];return [Fs[i] for i in f],[FTs[i] for i in f]
 def compact(Fs):
@@ -44,7 +44,7 @@ def drape(P,bvh,ids,Fs,off,pads,fixed,it=40,k=.6,pre=None):
     return X
 bvh=body_bvh(P)
 # ---- jersey
-T={s:armt(P[:NB],s) for s in 'LR'};SLV=.47
+T={s:armt(P[:NB],s) for s in 'LR'};SLV=.43
 isarm=(arm['L'][:NB]+arm['R'][:NB])
 hd=grp('neck02','neck03','head','jaw')[:NB]
 y=P[:NB,1];x=np.abs(P[:NB,0]);z=P[:NB,2]
@@ -54,7 +54,7 @@ for s,sg in(('L',1),('R',-1)):
 nk=grp('neck01','neck02','neck03','head')[:NB]
 collar=np.linalg.norm(np.c_[x/1.02,(z-.25)/1.05],axis=1)
 neckcut=(y>8.75+.0*z)&(collar<1.25)|(collar<.95)&(y>8.2)&(z>.3)
-up=(y>3.55)&okarm&~neckcut&(hd<.3)
+up=(y>2.70)&okarm&~neckcut&(hd<.3)
 jF,jT=region(up)
 def biggest(Fs,Ts):
     n=NB;p=list(range(n))
@@ -68,7 +68,7 @@ def biggest(Fs,Ts):
 jF,jT=biggest(jF,jT);jid,jFc=compact(jF)
 # ---- pants
 yk=-1.95
-low=(y<4.35)&(y>yk-.1)&(isarm<.3)
+low=(y<3.62)&(y>yk-.1)&(isarm<.3)
 pF,pT=biggest(*region(low));pid,pFc=compact(pF)
 def snap_loops(X,Fs,rules):
     be=bound(Fs);bv=np.unique(np.array(be))

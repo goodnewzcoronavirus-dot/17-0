@@ -3,8 +3,8 @@ import {PI,cl,mix,sub,add,mul,mad,dot,cross,len,nrm,lerp3,qmul,qinv,qax,qrot,qsl
 export const R={};
 const F=['thumb','index','middle','ring','pinky'];
 export function rigInit(H,MJ,MB){
-  R.H=H;R.NB=H.bones.length;R.name=H.bones;R.par=H.parent;R.ix={};H.bones.forEach((b,i)=>R.ix[b]=i);R.builds=H.builds;
-  R.J=H.builds.map(k=>H.j[k].map(p=>[p[0],p[1]+.82,p[2]]));R.tips=H.builds.map(k=>H.tips[k].map(p=>[p[0],p[1]+.82,p[2]]));
+  R.H=H;R.NB=H.bones.length;R.name=H.bones;R.par=H.parent;R.ix={};H.bones.forEach((b,i)=>R.ix[b]=i);
+  const j0=H.j.map(p=>[p[0],p[1]+.82,p[2]]),t0=H.tips.map(p=>[p[0],p[1]+.82,p[2]]);R.J=[j0,j0,j0,j0];R.tips=[t0,t0,t0,t0];
   R.M=MJ;R.CB=MJ._bones;R.cb=R.CB.map(b=>R.ix[b]);R.q16=new Int16Array(MB);R.NC=R.CB.length;R.ci={};R.CB.forEach((b,i)=>R.ci[b]=i);R.cp=MJ._parent.map(p=>p?R.ci[p]:-1);
   const j=(b,k=1)=>R.J[k][R.ix[b]];
   // curl axes for every finger joint, in rest space
@@ -41,9 +41,9 @@ export function blend(a,b,w,mask,root=true){if(w<=0)return;const A=a.q,B=b.q;for
 export const maskOf=f=>Float32Array.from(R.CB,(b,i)=>f(b)?1:0);
 // ---------- world pose of one body
 export class Body{
-  constructor(build=1,size=1){this.k=build;this.size=size;this.W=new Array(R.NB);this.P=new Array(R.NB);this.J=R.J[build];this.fing=new Float32Array(30);this.fT=new Float32Array(30);this.spread=[0,0];this.m=new Float32Array(R.NB*12);for(let i=0;i<R.NB;i++){this.W[i]=[0,0,0,1];this.P[i]=[0,0,0]}}
+  constructor(build=1,size=1,sk=null){this.k=build;this.size=size;this.W=new Array(R.NB);this.P=new Array(R.NB);this.J=sk?sk.J:R.J[build];this.lg=sk?sk.leg:R.leg[1];this.fing=new Float32Array(30);this.fT=new Float32Array(30);this.spread=[0,0];this.m=new Float32Array(R.NB*12);for(let i=0;i<R.NB;i++){this.W[i]=[0,0,0,1];this.P[i]=[0,0,0]}}
   // yaw only root + clip pose
-  fk(P,x,y,z,yaw){const{W,J}=this,s=this.size,Y=qax([0,1,0],yaw),rt=R.leg[this.k]/R.leg[1];
+  fk(P,x,y,z,yaw){const{W,J}=this,s=this.size,Y=qax([0,1,0],yaw),rt=this.lg/R.leg[1];
     const r=qrot(Y,[P.r[0]*rt*s,0,P.r[2]*rt*s]);this.P[0]=[x+r[0],y+P.r[1]*rt*s,z+r[2]];W[0]=qmul(Y,getQ(P,0));this.kids(P)}
   kids(P,from=1){const{W,J,size:s}=this;for(let c=from;c<R.NC;c++){const b=R.cb[c],p=R.cb[R.cp[c]];W[b]=qmul(W[p],getQ(P,c));const o=qrot(W[p],sub(J[b],J[p]));this.P[b]=mad(this.P[p],o,s)}}
   // re-solve positions below a joint after its rotation changed; children keep world rotation unless turned
