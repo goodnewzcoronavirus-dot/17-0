@@ -10,7 +10,7 @@ def lowfrom(n,X0,bv,Fs,it):
         S=np.zeros_like(H);c=np.zeros(len(H));np.add.at(S,e[:,0],H[e[:,1]]);np.add.at(S,e[:,1],H[e[:,0]]);np.add.at(c,e[:,0],1);np.add.at(c,e[:,1],1);H=H*.4+.6*S/c[:,None]
     X=H[:len(X0)].copy();X[bv]=X0[bv];return X
 JL=lowfrom('J',d['JX'],d['bv'],jFc,14);PL=lowfrom('P',d['PX'],d['bp'],pFc,10)
-jN=normals(JL,jFc);pN=normals(PL,pFc);JL=JL+jN*(.02-.17*gs(3.62,3.28,JL[:,1]))[:,None];PL=PL+pN*(.015+.045*gs(2.9,3.3,PL[:,1]))[:,None]
+jN=normals(JL,jFc);pN=normals(PL,pFc);JL=JL+jN*(.02-.19*gs(.12,-.22,rel(JL)))[:,None];PL=PL+pN*(.015+.045*gs(-.5,-.1,rel(PL)))[:,None]
 # ---------- parts with body correspondence: list of (V, F, bodyidx, part, uvloops or None)
 S=P[:NB];leg_t={s:legt(S,s) for s in 'LR'}
 a1={s:armt(S,s) for s in 'LR'}

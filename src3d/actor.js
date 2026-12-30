@@ -55,7 +55,7 @@ export class Actor{
   // fold forward at the waist
   bend(a){const b=this.b,ix=R.ix,rx=qrot(qax([0,1,0],this.yaw),[1,0,0]);const go=(n,k)=>{const q=qax(rx,a*k),o=b.P[ix[n]].slice();const on=n==='spine1'?1:n==='spine2'?2:3;for(let i=1;i<R.NC;i++){const m=R.CB[i];if(/^(thigh|shin|foot|toe)/.test(m))continue;const lvl=m==='spine1'?1:m==='spine2'?2:3;if(lvl<on)continue;const j=R.cb[i];b.W[j]=qmul(q,b.W[j]);b.P[j]=add(o,qrot(q,sub(b.P[j],o)))}};go('spine1',.45);go('spine2',.55)}
   feet(dt,s,sp){const b=this.b,ix=R.ix,hx=qrot(b.W[0],[1,0,0]);const low=(this.low||0);if(low>.002){const o=b.P[0];for(const n of R.cb)if(n)b.P[n][1]-=low;o[1]-=low}
-    for(const S of'LR'){const f=ix['foot'+S],p=b.P[f],an=.088*b.size,toe=b.P[ix['toe'+S]];let T=p.slice();
+    for(const S of'LR'){const f=ix['foot'+S],p=b.P[f],an=.080*b.size,toe=b.P[ix['toe'+S]];let T=p.slice();
       const lowest=Math.min(p[1]-an,toe[1]-.028*b.size);let dy=lowest<0?-lowest:0;
       if(low>.002)T[1]+=low;
       // plant: when the recording has the foot down, it stays where it landed
@@ -78,22 +78,24 @@ export class Actor{
   // set positions before the snap
   // nobody copies the drawing: each man widens, leans and turns his feet his own way, the same way every down
   mine(o){const M=this.own_||(this.own_=new Map());let c=M.get(o);if(c)return c;const w=(this.shape&&this.shape.w)||{},q=(i,s)=>Math.sin((this.seed*97+i*13.7)*7.1)*s;c={...o,feet:{},hands:o.hands&&{}};c.h=o.h+q(1,.025);c.p=o.p+q(2,.07);c.hz=(o.hz||0)+q(3,.02);c.hp=(o.hp??-.05)+q(9,.08);const wd=1+cl(w.belly||0,0,1.2)*.12+q(4,.06);
-    for(const s of'LR'){const f=o.feet[s];c.feet[s]=[f[0]*wd,f[1]+q(s==='L'?5:6,.05),f[2]||0,(f[3]??.32)+q(s==='L'?7:8,.12)];const h=o.hands&&o.hands[s];if(h)c.hands[s]=h[3]==='k'?[h[0]*wd,...h.slice(1)]:h}M.set(o,c);return c}
+    for(const s of'LR'){const f=o.feet[s];c.feet[s]=[f[0]*wd,f[1]+q(s==='L'?5:6,.05),f[2]||0,(f[3]??.32)+q(s==='L'?7:8,.12)];const h=o.hands&&o.hands[s];if(h)c.hands[s]=h[3]==='k'?[h[0]*wd,...h.slice(1)]:h[3]==='n'?[h[0],h[1]+q(s==='L'?10:11,.02),...h.slice(2)]:h}M.set(o,c);return c}
   stance(o,dt,k=1){o=this.mine(o);const b=this.b,ix=R.ix;const was={};for(const S of'LR'){was['f'+S]=b.P[ix['foot'+S]].slice();was['fq'+S]=b.W[ix['foot'+S]];was['h'+S]=b.P[ix['hand'+S]].slice()}const z=b.size;const br=Math.sin(this.t*1.7+this.seed*9)*.006;const hips=this.local([0,(o.h+br)*z,o.hz||0]);if(!o.hands||!['L','R'].some(S=>o.hands[S]&&o.hands[S][3]==='g'))this.stP=0;const q0=qmul(qax([0,1,0],this.yaw),qax([1,0,0],(o.p+(this.stP||0)*.8)*.72));b.P[0]=lerp3(b.P[0],hips,k);b.W[0]=qslerp(b.W[0],q0,k);
     const px=o.p+(this.stP||0),chain=['spine1','spine2','chest','neck','head'],pit=[px*.9,px,px*1.04,o.p*.35,o.hp??-.05];chain.forEach((n,i)=>{const j=ix[n],p=R.par[j];b.W[j]=qslerp(b.W[j],qmul(qax([0,1,0],this.yaw+(i>2?noise(this.t*.35,this.seed)*.12:0)),qax([1,0,0],pit[i])),k);b.P[j]=mad(b.P[p],qrot(b.W[p],sub(b.J[j],b.J[p])),z)});
     for(const S of'LR'){const sg=S==='L'?1:-1;for(const n of['clav','ua','fa','hand']){const j=ix[n+S],p=R.par[j];if(n==='clav')b.W[j]=qslerp(b.W[j],b.W[ix.chest],k);b.P[j]=mad(b.P[p],qrot(b.W[p],sub(b.J[j],b.J[p])),z)}for(const n of['thigh']){const j=ix[n+S];b.P[j]=mad(b.P[0],qrot(b.W[0],sub(b.J[j],b.J[0])),z)}
-      const f=o.feet[S],T=this.local([f[0],0,f[1]]);T[1]=(.088+(f[2]||0))*z;if(k<1)for(let i=0;i<3;i++)T[i]=mix(was['f'+S][i],T[i],k);const kn=this.dir([Math.cos(.35)*1,0,-sg*.0-(sg*(o.kn??.28))]);b.ik('leg',S,T,1,kn);const foot=qmul(qax([0,1,0],this.yaw+sg*(f[3]??.18)),qax([1,0,0],(f[2]||0)*4.6));b.W[ix['foot'+S]]=qslerp(was['fq'+S],foot,k);b.W[ix['toe'+S]]=qmul(qax([0,1,0],this.yaw+sg*.18),[0,0,0,1]);b.leg(S);
-      const h=o.hands&&o.hands[S];if(h){const T2=k<1?lerp3(was['h'+S],this.local([h[0]*z,h[1]*z,h[2]*z]),k):this.local([h[0]*z,h[1]*z,h[2]*z]);let hq=null;if(h[3]==='g'){hq=b.handQ(S,this.dir([0,-.9,.45]),this.dir([0,-.4,-.9]))}else if(h[3]==='k')hq=b.handQ(S,this.dir([-.35*sg,-.75,.45]),this.dir([-.1*sg,-.5,-.75]));b.ik('arm',S,T2,1,this.elbow(S,T2,this.dir(h[4]||[.9*sg,-.2,-.2])),hq);if(h[3]==='g'&&k>=1){const er=b.P[ix['hand'+S]][1]-T2[1];this.stP=cl((this.stP||0)+er*1.6,-.1,.55)}}}
+      const f=o.feet[S],T=this.local([f[0],0,f[1]]);T[1]=(.080+(f[2]||0))*z;if(k<1)for(let i=0;i<3;i++)T[i]=mix(was['f'+S][i],T[i],k);const kn=this.dir([Math.cos(.35)*1,0,-sg*.0-(sg*(o.kn??.28))]);b.ik('leg',S,T,1,kn);const foot=qmul(qax([0,1,0],this.yaw+sg*(f[3]??.18)),qax([1,0,0],(f[2]||0)*4.6));b.W[ix['foot'+S]]=qslerp(was['fq'+S],foot,k);b.W[ix['toe'+S]]=qmul(qax([0,1,0],this.yaw+sg*.18),[0,0,0,1]);b.leg(S);
+      const h=o.hands&&o.hands[S];if(h){let tg;if(h[3]==='n'){ // hand cups this man's own kneecap (or sits up his thigh by h[1]), so it fits any leg
+        const kn_=b.P[ix['shin'+S]],hp_=b.P[ix['thigh'+S]],th=sub(hp_,kn_),l=Math.hypot(...th),u=th.map(v=>v/l),fw=this.dir([h[0]*sg,1.0,.55]),dt_=fw[0]*u[0]+fw[1]*u[1]+fw[2]*u[2],up=fw.map((v,i)=>v-u[i]*dt_),ul=Math.hypot(...up),fat=((this.shape&&this.shape.size&&this.shape.size.thigh)||25)/25;tg=kn_.map((v,i)=>v+u[i]*(h[1])*z+up[i]/ul*(h[2])*z*(.55+.45*fat))}else tg=this.local([h[0]*z,h[1]*z,h[2]*z]);
+      const T2=k<1?lerp3(was['h'+S],tg,k):tg;let hq=null;if(h[3]==='n'){const sh=sub(b.P[ix['foot'+S]],b.P[ix['shin'+S]]),sl=Math.hypot(...sh),d0=this.dir([-.12*sg,0,h[5]??.55]);hq=b.handQ(S,sh.map((v,i)=>v/sl*.8+d0[i]),this.dir([-.05*sg,-.75,-.65]))}else if(h[3]==='g'){hq=b.handQ(S,this.dir([0,-.9,.45]),this.dir([0,-.4,-.9]))}else if(h[3]==='k')hq=b.handQ(S,this.dir([-.35*sg,-.75,.45]),this.dir([-.1*sg,-.5,-.75]));b.ik('arm',S,T2,1,this.elbow(S,T2,this.dir(h[4]||[.9*sg,-.2,-.2])),hq);if(h[3]==='g'&&k>=1){const er=b.P[ix['hand'+S]][1]-T2[1];this.stP=cl((this.stP||0)+er*1.6,-.1,.55)}}}
     this.plant.L=this.plant.R=null}
 }
 // every pre-snap set position, in metres: hip height, torso pitch, feet [x,z,heel lift,toe out], hands
-export const ST={
-  ol2:{h:.68,hz:-.18,p:.80,hp:-.05,feet:{L:[.40,.12],R:[-.42,-.06,.02]},hands:{L:[.31,.60,.20,'k'],R:[-.31,.58,.17,'k']}},
-  ol3:{h:.68,hz:-.22,p:1.18,hp:-.22,feet:{L:[.30,.06],R:[-.33,-.20,.06]},hands:{L:[.28,.55,.12,'k'],R:[-.10,.09,.62,'g']}},
-  dl3:{h:.69,hz:-.20,p:1.32,hp:-.35,feet:{L:[.25,.04],R:[-.27,-.38,.09]},hands:{L:[.32,.52,.10,'k'],R:[-.10,.085,.70,'g']}},
-  c:{h:.68,hz:-.20,p:1.20,hp:-.15,feet:{L:[.33,-.02],R:[-.33,-.02]},hands:{L:[.28,.56,.14,'k'],R:[-.02,.16,.60,'g']}},
-  wr:{h:.86,hz:.02,p:.42,hp:.02,feet:{L:[.10,.30],R:[-.10,-.38,.10]},kn:.05},
-  rb:{h:.76,hz:-.10,p:.66,hp:-.02,feet:{L:[.24,.05],R:[-.24,.05]},hands:{L:[.24,.60,.18,'k'],R:[-.24,.60,.18,'k']}},
-  db:{h:.80,hz:-.06,p:.55,hp:.0,feet:{L:[.20,.12],R:[-.20,-.14,.05]}},
-  te:{h:.68,hz:-.22,p:1.18,hp:-.22,feet:{L:[.24,.10],R:[-.26,-.26,.08]},hands:{L:[.30,.52,.12,'k'],R:[-.08,.09,.62,'g']}}};
+export const ST={ // measured off game photographs: hip height, back angle (0 is upright), feet, hands
+  ol2:{h:.715,hz:-.26,p:.88,hp:-.06,feet:{L:[.37,.12],R:[-.39,-.10,.02]},hands:{L:[.25,.17,.115,'n'],R:[.25,.15,.115,'n']}},
+  ol3:{h:.735,hz:-.28,p:1.24,hp:-.30,feet:{L:[.30,.08],R:[-.33,-.22,.07]},hands:{L:[.0,.20,.12,'n'],R:[-.12,.125,.50,'g']}},
+  dl3:{h:.76,hz:-.18,p:1.36,hp:-.45,feet:{L:[.22,.02],R:[-.25,-.46,.11]},hands:{L:[.0,.18,.12,'n'],R:[-.10,.10,.72,'g']}},
+  c:{h:.70,hz:-.26,p:1.22,hp:-.25,feet:{L:[.33,-.02],R:[-.33,-.04]},hands:{L:[.0,.22,.12,'n'],R:[-.02,.16,.62,'g']}},
+  wr:{h:.905,hz:.05,p:.40,hp:.02,feet:{L:[.10,.27],R:[-.11,-.30,.09]},kn:.05},
+  rb:{h:.79,hz:-.27,p:.98,hp:-.10,feet:{L:[.27,.05],R:[-.27,-.03]},hands:{L:[.30,.045,.10,'n'],R:[.30,.045,.10,'n']}},
+  db:{h:.81,hz:-.16,p:.78,hp:.0,feet:{L:[.22,.10],R:[-.22,-.12,.04]}},
+  te:{h:.70,hz:-.26,p:1.20,hp:-.30,feet:{L:[.24,.10],R:[-.26,-.28,.08]},hands:{L:[.0,.20,.12,'n'],R:[-.10,.10,.58,'g']}}};
 export {RI,Rag};

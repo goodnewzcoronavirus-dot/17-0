@@ -121,31 +121,45 @@ def visor(m):
             t=-1.02+2.04*i/(n-1);rx,zz=1.09,1.50+.03*j;s,c=np.sin(t),np.cos(t);q=(abs(s/rx)**2.6+abs(c/zz)**2.6)**(-1/2.6);V.append([HC[0]+s*q,HC[1]+y,HC[2]+c*q]);UV.append([i/(n-1),j/4])
     m.add(V,[f[::-1] for f in grid(n,5)],UV,7)
 def shoe(m,s,det=1):
-    # profile along z: z, halfwidth, top y, x offset
-    K=np.array([[-.62,.20,.55,0],[-.56,.31,1.08,0],[-.35,.40,1.22,0],[0,.43,1.24,0],[.35,.43,1.16,.0],[.7,.44,.96,.01],[1.1,.46,.70,.02],[1.5,.51,.58,.02],[1.9,.50,.50,-.01],[2.2,.42,.42,-.05],[2.42,.28,.33,-.09],[2.52,.10,.24,-.11]])
-    nz=int(20*det);nr=int(20*det);nr-=nr%2;zz=np.interp(np.linspace(0,1,nz),np.linspace(0,1,len(K)),K[:,0]);hw=np.interp(zz,K[:,0],K[:,1])*1.1;tp=np.interp(zz,K[:,0],K[:,2]);xo=np.interp(zz,[-.62,0,.8,1.6,2.2,2.52],[0,0,.02,.12,.10,.04])
-    def sm(a):
-        for _ in range(1):a[1:-1]=(a[:-2]+2*a[1:-1]+a[2:])/4
-        return a
-    hw,tp=sm(hw),sm(tp);y0=-8.2;x0=2.28*s;V=[];UV=[]
+    # low cut lineman's cleat: thin plate the same outline as the upper, toe spring, padded collar, tongue
+    # z, half width at the ball of the foot, top height, sideways bend
+    K=np.array([[-.63,.13,.62],[-.60,.24,.98],[-.52,.32,1.20],[-.35,.385,1.24],[-.10,.405,1.20],[.15,.41,1.17],[.40,.415,1.05],[.70,.43,.88],[1.00,.455,.73],[1.30,.485,.63],[1.60,.505,.565],[1.88,.495,.52],[2.12,.455,.475],[2.30,.385,.42],[2.42,.29,.35],[2.49,.17,.27],[2.515,.06,.20]])
+    q=np.linspace(0,1,len(K));nz=int(30*det);nr=int(24*det);nr-=nr%2;tt=np.linspace(0,1,nz);zz,hw,tp=[np.interp(tt,q,K[:,i]) for i in range(3)]
+    def sm(a):a=a.copy();a[1:-1]=(a[:-2]+2*a[1:-1]+a[2:])/4;return a
+    zz,hw,tp=sm(zz),sm(hw)*1.08,sm(tp);bend=lambda z:np.interp(z,[-.62,0,.8,1.6,2.2,2.52],[0,0,.02,.11,.08,.0]);y0=-8.2;x0=2.28*s;spr=lambda z:.13*ss(1.45,2.55,z)+.03*ss(-.35,-.65,z);V=[];UV=[]
     for i in range(nz):
-        spring=.10*ss(1.7,2.5,zz[i])
+        z=zz[i];b=y0+.115+spr(z);h=max(.06,tp[i]-.115-spr(z)*.4)
         for k in range(nr):
-            a=k/nr*2*np.pi;c,sn=np.cos(a),np.sin(a);px=np.sign(c)*abs(c)**.72*hw[i];up=(sn+1)/2;py=y0+.16+spring+(tp[i]-.16)*up**.9
-            px*=1-.34*ss(.45,1,up)*(1 if zz[i]<.9 else .6)
-            V.append([x0+px+xo[i]*s,py,zz[i]]);UV.append([k/nr,i/nz])
-    F=grid(nr,nz,True);F=[f[::-1] for f in F];F.append([i for i in range(nr)][::-1] if False else list(range(nr)));F.append([(nz-1)*nr+i for i in range(nr)][::-1]);m.add(V,F,UV,3)
-    # sole plate
-    V=[];UV=[];n2=nz
-    for j,(yy,g) in enumerate(((.19,.035),(.10,.05),(.055,.02),(.05,-.12))):
+            t=k/nr*2*np.pi;c,sn=np.cos(t),np.sin(t);up=(sn+1)/2;ex=.62 if sn<0 else .86;px=np.sign(c)*abs(c)**ex*hw[i];px*=1-(.40*ss(.42,1,up) if z<.55 else .16*ss(.5,1,up));px*=1-.05*ss(.35,.0,up);inn=.03*ss(.4,.9,up)*(1 if c*s<0 else -1);V.append([x0+px+inn+bend(z)*s,b+h*up**.92,z]);UV.append([k/nr,i/nz])
+    F=grid(nr,nz,True);F.append(list(range(nr))[::-1]);F.append([(nz-1)*nr+i for i in range(nr)]);m.add(V,F,UV,3)
+    # collar: padded ring round the ankle
+    r=[[x0+.335*np.cos(t)*(1-.10*np.sin(t)),y0+1.20-.045*np.sin(t)-.07*max(0,-np.sin(t))**2+.06*max(0,-np.sin(t))**6,.02+.50*np.sin(t)] for t in np.linspace(0,2*np.pi,14,endpoint=False)];m.add(*tube(r,.062,8,closed=True,sub=2),3)
+    # plate: hugs the upper, tucked under it
+    V=[];UV=[]
+    for yy,g in((.150,-.012),(.135,.018),(.060,.012),(.045,-.03)):
         for side in(1,-1):
-            for i in(range(n2) if side==1 else range(n2-1,-1,-1)):
-                spring=.10*ss(1.7,2.5,zz[i]);ext=.03*(i==0)*-1+.03*(i==n2-1);w=max(.02,hw[i]+g);V.append([x0+w*side+xo[i]*s,y0+yy+spring,zz[i]+ext]);UV.append([0,0])
-    F=grid(2*n2,4,True);b=3*2*n2;
-    for i in range(n2-1):F.append([b+i,b+i+1,b+2*n2-2-i,b+2*n2-1-i])
+            for i in(range(nz) if side==1 else range(nz-1,-1,-1)):V.append([x0+max(.02,hw[i]+g)*side+bend(zz[i])*s,y0+yy+spr(zz[i]),zz[i]+.02*(i==nz-1)-.015*(i==0)]);UV.append([0,0])
+    F=grid(2*nz,4,True);b=3*2*nz
+    for i in range(nz-1):F.append([b+i,b+i+1,b+2*nz-2-i,b+2*nz-1-i])
     m.add(V,F,UV,8)
-    if det>=1:
-        for zc,xc in((-.35,.2),(-.35,-.2),(.05,.24),(.05,-.24),(1.1,.33),(1.1,-.3),(1.55,.36),(1.55,-.34),(1.95,.28),(1.95,-.3),(2.2,.0)):
-            sp=.10*ss(1.7,2.5,zc);m.add(*tube([[x0+xc+.1*s*(zc>1),y0+.08+sp,zc],[x0+xc+.1*s*(zc>1),y0-.05+sp,zc]],[.085,.05],6,sub=1),8)
-        for i in range(6):
-            z=.42+i*.16;h=np.interp(z,zz,tp);w=.17+.012*i;xq=x0;x0=xq+s*float(np.interp(z,zz,xo));m.add(*tube([[x0-w,y0+h-.055,z],[x0,y0+h+.035,z+.02],[x0+w,y0+h-.055,z]],.020,5,sub=3),9);x0=xq
+    for zc,xc in((-.38,.22),(-.38,-.22),(.02,.24),(.02,-.24),(1.05,.34),(1.05,-.32),(1.45,.38),(1.45,-.36),(1.85,.34),(1.85,-.34),(2.15,.0)):
+        X=x0+xc+bend(zc)*s;m.add(*tube([[X,y0+.09+spr(zc),zc],[X,y0-.055+spr(zc)*.5,zc]],[.085,.05],7,sub=1),8)
+    for i in range(6):
+        z=.44+i*.155;h=np.interp(z,zz,tp);w=.17+.012*i;X=x0+s*float(bend(z));m.add(*tube([[X-w,y0+h-.05,z],[X,y0+h+.038,z+.02],[X+w,y0+h-.05,z]],.021,6,sub=3),9)
+    m.add(*tube([[x0-.13,y0+1.13,.50],[x0,y0+1.17,.47],[x0+.13,y0+1.13,.50]],.05,6,sub=3),3)
+def outward(V,Fs):
+    # every closed shell faces outward
+    V=np.asarray(V,float);par=list(range(len(V)))
+    def fd(a):
+        while par[a]!=a:par[a]=par[par[a]];a=par[a]
+        return a
+    for f in Fs:
+        r=fd(f[0])
+        for v in f[1:]:par[fd(v)]=r
+    vol={}
+    c={}
+    for f in Fs:c.setdefault(fd(f[0]),V[f[0]])
+    for f in Fs:
+        r=fd(f[0]);o=c[r]
+        for i in range(1,len(f)-1):vol[r]=vol.get(r,0)+(V[f[0]]-o)@np.cross(V[f[i]]-o,V[f[i+1]]-o)
+    return [f[::-1] if vol[fd(f[0])]<0 else f for f in Fs]

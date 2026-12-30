@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from scipy import ndimage as nd
-O='/home/claude/game/r/';S='/home/claude/src/'
+O='/tmp/w2/r/';S='/home/claude/src/'
 def load(p,s=None):
     i=Image.open(p).convert('RGB');
     if s:i=i.resize((s,s),Image.LANCZOS)

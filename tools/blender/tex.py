@@ -36,19 +36,39 @@ for k in('jersey','pants'):
     if k=='pants':a=np.maximum(a,.0)
     a[a<.02]=1;a=nd.gaussian_filter(a,1.2);n=nd.gaussian_filter(n,(.7,.7,0));n[...,2]=.35+.65*a;out.append(n)
 save(np.concatenate(out,1),'cloth_n.jpg',90)
-# ---- helmet height map: u azimuth, v elevation
-s=1024;yy,xx=np.mgrid[0:s,0:s];az=(xx/s-.5)*2*np.pi;el=((1-yy/s)-.5)*np.pi;h=np.zeros((s,s),'f4');dark=np.ones((s,s),'f4')
-def blob(a0,e0,ra,re,rot=0,d=1,soft=.12):
+# ---- helmet height map: u azimuth, v elevation. Vents, ear holes, seams and small screws, laid out on the shell in centimetres
+import helmet as HM
+s=2048;yy,xx=np.mgrid[0:s,0:s];az=(xx/s-.5)*2*np.pi;el=((1-yy/s)-.5)*np.pi;h=np.zeros((s,s),'f4');dark=np.ones((s,s),'f4')
+W=HM.at(az,el).astype('f4');AX=np.abs(W[...,0])
+def slot(c,d,ln,wd,depth=1.,soft=.018,taper=0.,through=True): # c centre on the shell, d direction, half length and half width in dm
     global h,dark
-    for sg in(1,-1):
-        u=az-a0*sg;v=el-e0;c,q=np.cos(rot*sg),np.sin(rot*sg);p=(u*c+v*q)/ra;w=(-u*q+v*c)/re;r=(np.abs(p)**2.6+np.abs(w)**2.6)**(1/2.6);m=np.clip((1.0+soft-r)/soft/1.,0,1);h-=m*.05*d;dark*=1-m*.93*(d>.5)
-blob(1.66,-.38,.10,.13);                                      # ear
-for a0,e0,ra,re,ro in((.55,.92,.13,.045,.2),(1.45,.62,.17,.04,.1),(2.3,.55,.16,.045,-.1),(2.75,.05,.11,.035,.0),(1.05,1.12,.2,.035,.1)):blob(a0,e0,ra,re,ro)
-for a0,e0 in((1.18,.17),(1.18,-.42),(1.32,-.52),(1.75,-.72)):       # snaps and screws
-    for sg in(1,-1):
-        r=np.hypot((az-a0*sg)*1.,el-e0)/.035;m=np.clip((1.15-r)/.15,0,1);h+=m*.02;dark*=1-m*.55
-r=np.abs(np.abs(az)*np.cos(el)-.30);h-=.012*np.exp(-(r/.018)**2)*(el>.45)
-gn=h2n(nd.gaussian_filter(h,1.3),42);gn[...,2]=0;g=gn*.5+.5;g[...,2]=dark;save(g,'helm_n.jpg',88)
+    c=np.array(c,float);d=np.array(d,float);d/=np.linalg.norm(d);n=c-HM.C;n/=np.linalg.norm(n);d-=n*(d@n);d/=np.linalg.norm(d);q=np.cross(n,d);v=np.stack([AX,W[...,1],W[...,2]],-1)-c;u=v@d;w=v@q;hw=wd*(1-taper*u/ln);r=np.hypot(np.maximum(np.abs(u)-(ln-wd),0),w)-hw;far=(v**2).sum(-1)>(ln*2.2)**2
+    lip=np.clip(1-np.abs(r-.022)/.03,0,1)*.010;m=np.clip(-r/soft+.5,0,1);m[far]=0;lip[far]=0;h=h+lip-m*.055*depth
+    if through:dark=dark*(1-m*.96)
+side=lambda z,y:HM.at(*[np.array(q) for q in HM.dirz(z,y)])
+def top(x,z):
+    lo,hi=0.,2.
+    for _ in range(36):
+        y=(lo+hi)/2;v=np.array([x,y,z-HM.C[2]]);d=np.linalg.norm(v)
+        if d<HM.shell_r(np.arctan2(v[0],v[2]),np.arcsin(v[1]/d)):lo=y
+        else:hi=y
+    return np.array([x,y+HM.C[1],z])
+# ear hole: rounded triangle, wide end forward
+slot(side(.60,10.47),[0,.35,1],.23,.135,1.2,.02,-.35)
+# paired slots along the crown panel, front and back, and two at the rear
+slot(top(.60,1.18),[-.12,-.1,1],.21,.048);slot(top(.66,.10),[.0,.1,1],.23,.050);slot(top(.60,-.42),[.10,.5,1],.17,.045)
+slot(side(-.45,10.95),[.3,.18,1],.17,.045);slot(side(1.02,11.34),[0,.35,-1],.13,.036)
+slot(top(.16,.55),[0,0,1],.10,.030)
+# raised lip line over the ear and round the flap, moulded seam behind it
+V3=np.stack([AX,W[...,1],W[...,2]],-1)
+def line(pts,wid,amp):
+    global h
+    Q=np.array([HM.at(*[np.array(q) for q in HM.dirz(z,y)]) for z,y in HM.cat(np.c_[np.array(pts),np.zeros(len(pts))],0)[::3,:2]]);d=np.full((s,s),9.,'f4')
+    for p in Q:d=np.minimum(d,((V3-p)**2).sum(-1))
+    h=h+amp*np.exp(-d/wid**2)
+line([(1.02,10.95),(.86,10.72),(.80,10.42),(.88,10.12),(1.0,9.9)],.020,-.014)
+line([(.30,10.16),(.24,10.40),(.36,10.66),(.62,10.74),(.80,10.66)],.024,.010)
+gn=h2n(nd.gaussian_filter(h,1.6),95);gn[...,2]=0;g=gn*.5+.5;g[...,2]=dark;save(g,'helm_n.jpg',88)
 # ---- fabric weaves
 j=load(S+'tex/Fabric030/Fabric030_1K-JPG_NormalGL.jpg',512)
 yy,xx=np.mgrid[0:512,0:512];mesh=-(np.clip(np.cos(xx/512*2*np.pi*32)*np.cos(yy/512*2*np.pi*32)*1.6-.5,0,1));mesh+= .10*np.sin(yy/512*2*np.pi*128);mn=h2n(mesh.astype('f4'),1.6,True)*.5+.5;mn[...,2]=1+mesh*.5;save(mn,'weave_n.jpg',88)

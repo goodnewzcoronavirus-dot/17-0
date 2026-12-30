@@ -52,7 +52,7 @@ def write(name,b,w,part,pat,T,UVt,head,blob):
     # runs of triangles by part
     head[name]=H;print(name,n,len(T),len(blob))
 blob=bytearray();r5=lambda a:np.round(a*.1,5).tolist()
-j0,t0=JP['base'];head={'bones':NM,'parent':[NM.index(p) if p else -1 for _,p in BL],'scale':1.6,'keys':KS[1:],'j':r5(j0),'tips':r5(t0),'dj':{k:r5(JP[k][0]-j0) for k in KS[1:]},'dt':{k:r5(JP[k][1]-t0) for k in KS[1:]},'cal':json.load(open('/tmp/cal.json'))}
+j0,t0=JP['base'];CAL=json.load(open('/tmp/cal.json'));json.dump(CAL,open(OUT+'tape.json','w'),separators=(',',':'));head={'bones':NM,'parent':[NM.index(p) if p else -1 for _,p in BL],'scale':1.6,'keys':KS[1:],'j':r5(j0),'tips':r5(t0),'dj':{k:r5(JP[k][0]-j0) for k in KS[1:]},'dt':{k:r5(JP[k][1]-t0) for k in KS[1:]}}
 ALL=[p for p in range(40) if (PA==p).any()];print(ALL)
 g=lambda d:[([p],d[p]) for p in ALL if d.get(p,0)>0]
 write('hero',*decim(g({p:1 for p in ALL})),head,blob)

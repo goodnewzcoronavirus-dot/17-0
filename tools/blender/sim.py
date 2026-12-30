@@ -1,16 +1,22 @@
 import sys;sys.path.insert(0,'.');from uniform import *
 import rnd,pickle
 d=np.load('/tmp/cl.npz');jFc,pFc,jT,pT=pickle.load(open('/tmp/clf.pkl','rb'))
+def supermesh(c,r,e,az,ax,sg,name,nu=56,nv=28):
+    V=[];sp=lambda v:np.sign(v)*np.abs(v)**(2/e)
+    for j in range(nv+1):
+        p=-np.pi/2+np.pi*j/nv
+        for i in range(nu):t=2*np.pi*i/nu;V.append([r[0]*sp(np.cos(p))*sp(np.cos(t)),r[1]*sp(np.sin(p)),r[2]*sp(np.cos(p))*sp(np.sin(t))])
+    V=np.array(V);a,b=np.radians(az),np.radians(ax);x,y,z=V.T;x,y=x*np.cos(a)-y*np.sin(a),x*np.sin(a)+y*np.cos(a);y,z=y*np.cos(b)-z*np.sin(b),y*np.sin(b)+z*np.cos(b);V=np.c_[(x+c[0])*sg,y+c[1],z+c[2]]
+    return rnd.mesh(name,V,[[j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i] for j in range(nv) for i in range(nu)])
 def solid(P,pads,name):
     o=rnd.mesh(name,P[:NB],BF)
     objs=[o]
-    for c,r in pads:
-        for s in ((1,-1) if c[0] else (1,)):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,location=(c[0]*s*.1,-c[2]*.1,c[1]*.1),scale=(r[0]*.1,r[2]*.1,r[1]*.1));objs.append(bpy.context.object)
+    for k,(c,r,e,az,ax) in enumerate(pads):
+        for s in(1,-1):objs.append(supermesh(c,r,e,az,ax,s,name+str(k)+str(s)))
     bpy.ops.object.select_all(action='DESELECT')
     for q in objs:q.select_set(True)
     bpy.context.view_layer.objects.active=o;bpy.ops.object.join();bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
-    m=o.modifiers.new('r','REMESH');m.mode='VOXEL';m.voxel_size=.008;m2=o.modifiers.new('s','SMOOTH');m2.iterations=10;m2.factor=.5
+    m=o.modifiers.new('r','REMESH');m.mode='VOXEL';m.voxel_size=.008;m2=o.modifiers.new('s','SMOOTH');m2.iterations=5;m2.factor=.5
     bpy.ops.object.modifier_apply(modifier='r');bpy.ops.object.modifier_apply(modifier='s');return o
 def simulate(name,X,Fs,sol,pinb,lv,frames,shrink,stiff,bend,grav=1.0,ext=.0):
     o=rnd.mesh(name,X,Fs);bpy.context.view_layer.objects.active=o
@@ -25,13 +31,12 @@ def simulate(name,X,Fs,sol,pinb,lv,frames,shrink,stiff,bend,grav=1.0,ext=.0):
     dg=bpy.context.evaluated_depsgraph_get();e=o.evaluated_get(dg);me=bpy.data.meshes.new_from_object(e);o.modifiers.clear();o.data=me;sc.frame_set(1);return o
 if __name__=='__main__':
     t0=time.time();rnd.reset()
-    Ps=P.copy();A=adj(NB,BF);ch=(np.abs(P[:NB,2]-1.4)<1)&(y>5.8)&(y<8);
-    for _ in range(12):
+    Ps=P.copy();A=adj(NB,BF);ch=(P[:NB,2]>.8)&(y>5.2)&(y<8.2)&(np.abs(P[:NB,0])<1.9);
+    for _ in range(70):
         Y=lap(Ps[:NB],A);Ps[:NB][ch]=Y[ch]
-    sj=solid(Ps,PADS,'sj');j=simulate('J',d['JX'],jFc,sj,d['bv'],2,50,-.065,9,.12);j.data.shade_smooth();print('jersey',time.time()-t0,len(j.data.vertices))
+    sj=solid(Ps,SPADS,'sj');j=simulate('J',d['JX'],jFc,sj,d['bv'],2,50,-.065,9,.12);j.data.shade_smooth();print('jersey',time.time()-t0,len(j.data.vertices))
     sj.hide_render=True;bpy.data.objects.remove(sj)
-    TH=[([1.75,.2,1.05],[.62,1.35,.42]),([1.62,-1.55,1.0],[.52,.60,.36]),([2.05,2.55,-.1],[.35,.75,.75])]
-    sp=solid(P,TH,'sp');p=simulate('P',d['PX'],pFc,sp,d['bp'],2,45,-.05,11,.10,.7);p.data.shade_smooth();print('pants',time.time()-t0)
+    sp=solid(P,LPADS,'sp');p=simulate('P',d['PX'],pFc,sp,d['bp'],2,45,-.05,11,.10,.7);p.data.shade_smooth();print('pants',time.time()-t0)
     bpy.data.objects.remove(sp)
     for o in(j,p):
         me=o.data;a=np.empty(len(me.vertices)*3,'f4');me.vertices.foreach_get('co',a);np.save('/tmp/hi_%s.npy'%o.name,a.reshape(-1,3))

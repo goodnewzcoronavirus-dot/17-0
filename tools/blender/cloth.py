@@ -23,6 +23,8 @@ def normals(V,Fs):
     for f in Fs:
         p=V[f];n=np.cross(p[2]-p[0],p[-1]-p[1]);N[f]+=n
     l=np.linalg.norm(N,axis=1,keepdims=True);l[l==0]=1;return N/l
+import os as _os
+if _os.path.exists('/tmp/w2/P.npy') and not _os.environ.get('RAW'):W['skill']=np.load('/tmp/w2/P.npy')
 P=W['skill'];Nb=normals(P,BF)
 def armt(P,s,k='skill'):
     a,_=J('upperarm01.'+s,k);b,_=J('lowerarm01.'+s,k);c,_=J('wrist.'+s,k)
