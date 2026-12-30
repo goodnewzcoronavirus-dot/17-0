@@ -97,3 +97,10 @@ body.touch #pbq{display:none}body.touch .card.sel:not(:active){border-color:tran
 #held{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;border:0;background:rgba(6,8,10,.72);color:var(--pap)}#held b{font-size:34px;font-weight:800}#held span{font-size:19px}
 button,select,.tab,.card,.team{touch-action:manipulation}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}.tb[data-act=lookb] b{width:min-content}
 @media(max-width:960px){.hubcols{grid-template-columns:240px minmax(0,1fr);gap:14px}.tabs .tab{padding-left:9px;padding-right:9px}}
+
+/* view panel on the field */
+#vBtn{position:absolute;z-index:4;left:calc(10px + var(--sl));top:calc(8px + var(--st));min-width:56px;height:40px;padding:0 12px;border:0;border-radius:4px;background:rgba(9,11,14,.72);color:#fff;font-weight:700;font-size:17px;cursor:pointer}#vBtn[aria-expanded=true]{background:var(--pap);color:#12161a}
+#vPan{position:absolute;z-index:6;left:calc(10px + var(--sl));top:calc(54px + var(--st));width:min(340px,calc(100vw - 20px - var(--sl) - var(--sr)));padding:10px 14px 12px;border-radius:4px;background:rgba(9,11,14,.86);color:#fff}
+#vPan label{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;align-items:center;gap:10px;min-height:44px;font-size:17px}#vPan input{width:100%;min-height:36px;margin:0;touch-action:none}#vPan output{text-align:right;font-variant-numeric:tabular-nums}#vPan>div{display:flex;gap:8px;margin-top:4px}#vPan .btn{flex:1}
+#stage:has(.ov:not(.hidden)) #vBtn,#stage:has(.ov:not(.hidden)) #vPan{display:none}
+#vBtn:focus-visible{outline:2px solid var(--mark);outline-offset:2px}

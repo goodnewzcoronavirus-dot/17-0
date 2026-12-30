@@ -1,7 +1,13 @@
 // Menus and settings around the franchise game. game.js holds the rules, engine.js draws the stadium.
 {const S=(k,d='')=>{try{return localStorage.getItem(k)??d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const q=$('#sQ'),t=$('#sTod'),l=$('#sLg');
-const cm=$('#sCam'),co=$('#sCamO'),csh=()=>co.textContent=+cm.value?'+'+cm.value+' in':'Eyes';cm.value=S('gridiron_qbcam','22');csh();cm.oninput=()=>{W('gridiron_qbcam',cm.value);if(window.M3D&&M3D.qbCam)M3D.qbCam(cm.value);csh()};
+// view controls: the same two sliders live in Settings and behind the View button on the field
+const VW={fov:{k:'gridiron_fov',d:58,f:'fov',t:v=>v+'\u00b0'},cam:{k:'gridiron_qbcam',d:22,f:'qbCam',t:v=>+v?'+'+v+' in':'Eyes'}},all=s=>[...document.querySelectorAll(s)];
+const setV=(n,v,save=1)=>{const o=VW[n];if(save){W(o.k,v);if(window.M3D&&M3D[o.f])M3D[o.f](v)}all(`[data-v="${n}"]`).forEach(e=>{if(e.value!==String(v))e.value=v});all(`[data-o="${n}"]`).forEach(e=>e.textContent=o.t(v))};
+for(const n in VW){setV(n,S(VW[n].k,String(VW[n].d))||VW[n].d,0);all(`[data-v="${n}"]`).forEach(e=>e.oninput=()=>setV(n,e.value))}
+{const b=$('#vBtn'),p=$('#vPan'),stop=e=>e.stopPropagation(),open=on=>{p.classList.toggle('hidden',!on);b.setAttribute('aria-expanded',on);VIEWP=on;if(!on&&document.activeElement&&p.contains(document.activeElement))document.activeElement.blur()};
+for(const e of['pointerdown','touchstart','touchmove','touchend','mousedown','click','keydown'])for(const x of[b,p])x.addEventListener(e,stop);
+b.onclick=()=>open(p.classList.contains('hidden'));$('#vOk').onclick=()=>open(false);$('#vRst').onclick=()=>{for(const n in VW)setV(n,VW[n].d)};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VIEWP){e.stopImmediatePropagation();open(false)}},true)}
 q.value=S('gridiron_3dq','1')||'1';q.onchange=()=>{W('gridiron_3dq',q.value);if(M3D.quality)M3D.quality(+q.value)};
 t.value=S('gridiron_tod');const tod=()=>{M3D.tod=t.value||undefined};tod();t.onchange=()=>{W('gridiron_tod',t.value);tod()};
 l.value=S('gridiron_league','current');l.onchange=()=>W('gridiron_league',l.value);
