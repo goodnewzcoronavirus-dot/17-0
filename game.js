@@ -607,6 +607,7 @@ const DFXKEY='gridiron_dfx_auto';
 let DFX=null;
 const dfxAuto=()=>{try{return localStorage.getItem(DFXKEY)==='1'}catch(e){return false}};
 function dfxStart(o){
+  hideOv();
   let el=$('#dfx');if(!el){el=document.createElement('div');el.id='dfx';$('#stage').appendChild(el)}
   DFX=Object.assign(o,{i:-1,busy:false,ball:o.c0.yard,auto:dfxAuto(),stops:0});
   const O=G.oppT,U=G.userT;
@@ -1558,7 +1559,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const rk=RK[e.code];if(rk){delete RK[e.code];if(G&&!$('#game').classList.contains('hidden'))throwRole(rk.role,rk.lob||e.shiftKey?'lob':performance.now()-rk.t>220?'touch':'bullet')}if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261230075236';
+const M3V='20261230182011';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -1566,7 +1567,7 @@ function set3D(){}
 function keyGuide(){
   const kb=(k,l)=>`<span><kbd>${k}</kbd> ${l}</span>`;
   if(TOUCH){const t=x=>`<span>${x}</span>`;switch(G.phase){case'pre':return '';case'set':return G.draw?t(G.draw.stage==='pick'?'Tap the receiver whose route you want to change.':'Drag on the field to draw the route.'):t('');case'live':return G.play&&G.play.kind==='pass'&&G.qb.hasBall?t('Tap a receiver to lob it. Press and hold for a bullet.'):t('');case'air':return t('Tap CATCH (or anywhere) right before he catches it.');case'run':return m3On()?t('Stick steers. Swipe up to hurdle, down to spin, sideways to juke.'):t('Stick steers, push right to burst. Tap a move as a defender closes in.');case'cine':return t('Tap SKIP to skip the replay.');default:return''}}
-  if(m3On()){if(G.phase==='set'&&!G.draw)return kb('Mouse','look around')+kb('Space','snap')+kb('A','audible')+kb('P','playbook');if(G.phase==='live'&&G.play&&G.play.kind==='pass'&&G.qb.hasBall)return kb('1-5','tap bullet, hold touch')+kb('Shift+1-5','lob')+kb('Drag','aim anywhere')+kb('W S A D','move in the pocket')+kb('Space','scramble')+kb('X','throw away');if(G.phase==='run')return kb('W A S D','steer')+kb('Hold Q','look back')+kb('Space','right move')+kb('J K L H','juke, spin, hurdle, stiff arm')}
+  if(m3On()){if(G.phase==='set'&&!G.draw)return kb('Drag','look around')+kb('Click or Space','snap')+kb('A','audible')+kb('P','playbook');if(G.phase==='live'&&G.play&&G.play.kind==='pass'&&G.qb.hasBall)return kb('Click','a number to throw, hold for a bullet')+kb('1-5','throw')+kb('Shift+1-5','lob')+kb('W S A D','move in the pocket')+kb('Space','scramble')+kb('X','throw away');if(G.phase==='run')return kb('W A S D','steer')+kb('Hold Q','look back')+kb('Space','right move')+kb('J K L H','juke, spin, hurdle, stiff arm')}
   switch(G.phase){
     case'pre':return kb('Type','search')+kb('Tab','category')+kb('Arrows','choose')+kb('Enter','call play');
     case'set':if(G.draw)return G.draw.stage==='pick'?kb('1-5','pick receiver')+kb('Esc','cancel'):'<span>Drag on the field with the mouse</span>'+kb('Esc','cancel');
@@ -1909,7 +1910,7 @@ function boothPlay(kind,gain,label){if(!G||G.demo)return;const P=VO.pl||{},pl=G.
   if(kind==='int'){SND.groan(1.2)}else if(kind==='sack'){SND.crunch(true);SND.groan(.5)}else if(kind==='inc'){SND.ground();if(/BROKEN|TIPPED/.test(L))SND.ooh()}else if(kind==='fumlost')SND.groan(1.3);
   const firstDown=!td&&G.yard+gain>=G.fd&&kind!=='inc'&&kind!=='sack'&&kind!=='int';if(firstDown){SND.firstdown();if(gain>=6)SND.cheer(.6)}if(!P.open)SND.crowdLevel(.6+voHeat()*.3);
   let al=null,o={prio:2,delay:.25};
-  if(td){const mx=voHeat()&&vv('tdx'),sc=G.carrier&&G.carrier.side==='O'?nmP(G.carrier.p,1):null;al=[mx||vv('td'),sc];o={prio:3,cut:true,gain:mx?1.35:1.25};{const tid=vv('tdt_'+G.userT.abbr);if(tid)setTimeout(()=>sayLater([tid],{prio:2,gain:1.2}),30)}const was=G.su<=G.so,now=G.su+6;setTimeout(()=>{if(was&&now>G.so)sayLater(['td_lead'],{prio:2});else if(now===G.so)sayLater(['td_tie'],{prio:2})},50)}
+  if(td){const mx=voHeat()&&vv('tdx'),sc=G.carrier&&G.carrier.side==='O'?nmP(G.carrier.p,1):null;al=[mx||vv('td'),sc];o={prio:3,cut:true,gain:mx?1.35:1.25};{const tid=vv('tdt_'+G.userT.abbr);if(tid)setTimeout(()=>sayLater([tid],{prio:2,gain:1.2}),30)}const was=G.su<=G.so,now=G.su+6;setTimeout(()=>{if(G&&was&&now>G.so)sayLater(['td_lead'],{prio:2});else if(now===G.so)sayLater(['td_tie'],{prio:2})},50)}
   else if(kind==='int'){al=[vv('r_int')];o={prio:3,cut:true}}
   else if(kind==='sack'){const sd=G.ents.find(e=>e.side==='D'&&e.flexT>0);al=[vv('r_sack')];o={prio:2,cut:true}}
   else if(kind==='safety')al=['r_saf'];else if(kind==='fumlost'){al=['r_fum'];o={prio:3,cut:true}}else if(kind==='dpi')al=['r_dpi'];
