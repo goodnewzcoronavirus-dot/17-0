@@ -60,7 +60,7 @@ export class Body{
   // hand orientation from finger direction and palm normal, in world space
   handQ(s,dir,palm){return qmul(frame(dir,palm),qinv(R['handF'+s]))}
   grip(s,c,th=c,sp=0){const o=s==='L'?0:15;for(let i=0;i<5;i++)for(let k=0;k<3;k++)this.fT[o+i*3+k]=(i?(Array.isArray(c)?c[i-1]:c)*[1.05,1.15,.8][k]:th*[.45,.5,.6][k]);this.spread[o?1:0]=sp}
-  finish(dt=1){const{W,P,J,size:z,m}=this,i=R.ix,k=1-Math.exp(-14*dt);
+  finish(dt=1){this.ok=true;const{W,P,J,size:z,m}=this,i=R.ix,k=1-Math.exp(-14*dt);
     for(let n=0;n<30;n++)this.fing[n]+=(this.fT[n]-this.fing[n])*k;
     for(const s of'LR'){const ua=i['ua'+s],uT=i['uaT'+s],fa=i['fa'+s],fT=i['faT'+s],h=i['hand'+s];
       // twist joints share the roll so the shoulder and wrist never candy-wrap

@@ -42,7 +42,7 @@ export class Actor{
     const lx=cl((this.ax||0)*.055,-.42,.42),lz=cl((this.az||0)*.055,-.42,.42);const lk=damp(7,dt);this.lean[0]=mix(this.lean[0],(s.noLean?0:lx)+(s.leanX||0),lk);this.lean[1]=mix(this.lean[1],(s.noLean?0:lz)+(s.leanZ||0),lk);this.tilt(this.lean[0],this.lean[1],s.x,s.z);
     if(s.pitch||this.pt){this.pt=mix(this.pt||0,s.pitch||0,damp(8,dt));if(Math.abs(this.pt)>.004)this.bend(this.pt)}
     this.feet(dt,s,sp);
-    if(s.stance){this.stO=s.stance;this.stW=1;this.stance(s.stance,dt)}else if(this.stW>.01&&this.stO){this.stW-=dt*4.2;this.ease(()=>this.stance(this.stO,dt,1,1),sm(0,1,Math.max(0,this.stW)))}
+    if(s.stance){this.stO=s.stance;this.stW=1;if(this.snap)for(let i=0;i<8;i++)this.stance(s.stance,dt);this.stance(s.stance,dt)}else if(this.stW>.01&&this.stO){this.stW-=dt*4.2;this.ease(()=>this.stance(this.stO,dt,1,1),sm(0,1,Math.max(0,this.stW)))}
     if(s.line){if(!(this.lnW>.02))this.ln=null;this.lnO=s.line;this.lnW=Math.min(1,(this.lnW||0)+dt*(s.line.in||8));this.ease(()=>this.line(s.line,dt),sm(0,1,this.lnW))}else if(this.lnW>.01&&this.lnO){this.lnW-=dt*5.5;if(this.lnW>0)this.ease(()=>this.line(this.lnO,dt),sm(0,1,this.lnW))}
     if(s.head)this.headTo(s.head,s.headW??.8,dt);
     this.arms(s,dt);this.fingers(s,dt);b.finish(this.snap?9:dt);this.snap=false}
