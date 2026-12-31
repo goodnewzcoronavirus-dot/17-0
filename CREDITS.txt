@@ -5,3 +5,6 @@ Grass, fabric and leather surfaces: ambientCG (CC0)
 Lettering: Saira Condensed by Omnibus-Type (SIL Open Font License 1.1)
 3D library: three.js (MIT)
 Sound recordings: see vo/CREDITS.txt
+
+Hands: based on "Hand" by kevinruiz (https://sketchfab.com/3d-models/hand-a43c9c9059b24e2aa4af08d1a76f0916), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: rigged, forearm extended, resculpted, retextured, hair added.
+Ball leather: Leather029 by ambientCG (https://ambientcg.com), CC0.

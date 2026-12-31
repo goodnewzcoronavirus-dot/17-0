@@ -945,8 +945,11 @@ function pocket(dt){
   if(G.t<G.dropT&&!((J.x||J.y)&&G.t>.35)){moveTo(q,G.dropX,q.y,G.dropV||q.spd*.8,dt);return}
   if(G.qbDrag&&G.qbDrag.tx!=null){const D=G.qbDrag;moveTo(q,clamp(D.tx,L-12,L-1.2),clamp(D.ty,2,51.3),q.spd*.75,dt);q.face=1;return}
   const mx=(K.right?1:0)-(K.left?1:0)||J.x,my=(K.down?1:0)-(K.up?1:0)||J.y;
-  if(mx||my){const m=Math.hypot(mx,my),jy=!(K.right||K.left||K.up||K.down);q.vx=mx/m*q.spd*.72;q.vy=my/m*q.spd*.72;q.x=Math.max(L-14,q.x+q.vx*dt);q.y=clamp(q.y+q.vy*dt,2,51.3);q.face=1;
-    if(q.x>L-.2){G.play.kind='scramble';startRun(q,'QB')}return}
+  // ease the stick to slide in the pocket; push it all the way and he takes off, still able to throw until he crosses the line
+  const jm=Math.min(1,Math.hypot(mx,my)),keys=K.right||K.left||K.up||K.down;q.pushT=!keys&&jm>.92?(q.pushT||0)+dt:jm<.62?0:q.sprint?q.pushT:0;
+  if(q.pushT>.09&&G.t>.45){if(!q.sprint){q.sprint=1;q.sprT=0;if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}}}else if(jm<.62)q.sprint=0;
+  if(mx||my){const m=Math.hypot(mx,my),jy=!keys;q.sprT=(q.sprT||0)+dt;const top=q.spd*(q.sprint?1.04:keys?.72:.30+.45*jm),k=1-Math.exp(-(q.sprint?7:12)*dt);q.vx+=(mx/m*top-q.vx)*k;q.vy+=(my/m*top-q.vy)*k;q.x=Math.max(L-16,q.x+q.vx*dt);q.y=clamp(q.y+q.vy*dt,1.2,52.1);q.face=1;
+    if(q.x>L-.2){q.sprint=0;G.play.kind='scramble';startRun(q,'QB')}return}
   let ax=0,ay=0;
   for(const d of G.ents){if(d.side!=='D'||!d.rush||d.down>0)continue;const px=d.eng?d.eng.cx:d.x,py=d.eng?d.eng.cy:d.y;const dd=Math.hypot(q.x-px,q.y-py)||.01;if(dd<4){const w=(4-dd)/4*(d.eng?.5:1.2);ax+=(q.x-px)/dd*w;ay+=(q.y-py)/dd*w}}
   const m=Math.hypot(ax,ay);if(m>.25)moveTo(q,clamp(q.x+ax/m,L-10,L-2.5),clamp(q.y+ay/m,MID-7,MID+7),q.spd*.25,dt);else{q.vx*=.7;q.vy*=.7}
@@ -1310,13 +1313,15 @@ function passStep(dt){
   if(G.tr){R_busy();TRENCH.step(G.tr,dt);G.engs=G.engs.filter(e=>!e.tr).concat(G.tr.engs)}
   for(const d of G.ents){
     if(d.side!=='D'||d.eng)continue;
-    if(d.rush&&G.tr){if(d.down<=0&&q.hasBall&&q.down<=0&&dist(d,q)<.95)return sack(d);continue}
+    if(d.rush&&G.tr){if(d.down<=0&&q.hasBall&&q.down<=0&&dist(d,q)<.95&&!(d.stun>0)&&!slips(d))return sack(d);continue}
     if(d.rush){if(d.down>0||d.stun>0)continue;const sp=d.spd*(d.moveT>0?.7:.95)*(!d.eng&&!DL.includes(d.role)?clamp(.55+G.t*.2,.55,.9):1);
-      if(q.hasBall){pursue(d,q,dt,sp);if(dist(d,q)<.9&&q.down<=0)return sack(d)}else moveTo(d,q.x,q.y,sp*.5,dt);continue}
+      if(q.hasBall){pursue(d,q,dt,sp);if(dist(d,q)<.9&&q.down<=0&&!slips(d))return sack(d)}else moveTo(d,q.x,q.y,sp*.5,dt);continue}
     coverStep(d,dt);
   }
   if(G.phase==='live'&&q.hasBall&&G.t>10)return sack(nearest(G.ents.filter(d=>d.side==='D'),q));
 }
+// a quarterback on the move can slip a hand: each rusher gets one clean shot at him, and may miss it
+function slips(d){const q=G.qb;if(!q.sprint||d.slipd||G.demo)return false;d.slipd=1;const p=clamp(.34+(Rt(q.p,'spd')-Rt(d.p,'prs'))*.009+(d.eng||d.role[0]==='D'&&G.tr?.24:0),.18,.80);if(Math.random()>p)return false;d.stun=Math.max(d.stun||0,.55);d.down=0;d.stumT=.5;d.vx*=.3;d.vy*=.3;q.slipT=G.t;if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}return true}
 function sack(d){
   const q=G.qb;if(!G.demo&&(q.houT||0)>G.t)return;if(!G.demo&&q.p&&hasAb(q.p,'houdini')&&G.houH!==(G.c.q<=2?1:G.c.q<=4?2:3)){G.houH=(G.c.q<=2?1:G.c.q<=4?2:3);G.houN=(G.houN||0)+1;d.down=1.6;d.tryCD=1.6;d.vx=d.vy=0;for(const o of G.ents)if(o.side==='D'&&o!==d&&o.down<=0&&dist(o,q)<3.4){o.down=1.1;o.tryCD=1.3;o.vx=o.vy=0}q.x-=2.2;q.y+=q.y<d.y?-1.2:1.2;q.escT=.4;q.houT=G.t+1.4;abCine('houdini',q,d);return}
   if(q.ab.has('escape')&&!G.escUsed){G.escUsed=true;d.down=1;d.tryCD=1.5;d.vx=d.vy=0;q.faceLock=true;q.escT=.4;q.y+=q.y<d.y?-1.2:1.2;q.x-=.6;0;slowmo(.4,.4);fxDust(q.x,q.y,10);return}q.down=1.6;d.down=1.2;d.vx=d.vy=0;stat(q.p,'psk');stat(d.p,'sck');stat(d.p,'tkl');shake(4);fxDust(q.x,q.y,12);fxStars(q.x,q.y);G.cheer=.6;
@@ -1611,7 +1616,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231013413';
+const M3V='20261231041840';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
