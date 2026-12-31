@@ -186,7 +186,7 @@ function makeTeam(b){
   const ob=ri(68,90),db=ri(68,90),used=new Set(),nums=new Set(),pool=(lgKind()==='current'?dataPlayers(b[2]):[]).slice().sort((x,y)=>y.ovr-x.ovr),taken=new Set();
   for(const [k,g,[a,z],sb] of POS){
     const dp=pool.find(p=>p.pos===g&&!taken.has(p));
-    if(dp){taken.add(dp);t.roster[k]={name:dp.name,num:dp.num||ri(a,z),pos:g,ovr:dp.ovr,r:Object.assign({},dp.r),spd:dp.r.spd??clamp(sb+Math.round((dp.ovr-80)*.2),40,99),skin:ri(0,4),st:dp.st};continue}
+    if(dp){taken.add(dp);t.roster[k]={name:dp.name,num:dp.num||ri(a,z),pos:g,ovr:dp.ovr,r:Object.assign({},dp.r),spd:dp.r.spd??clamp(sb+Math.round((dp.ovr-80)*.2),40,99),skin:hashS(dp.name)%5,st:dp.st};continue}
     let n;do{n=pick(FIRST)+' '+pick(LAST)}while(used.has(n));used.add(n);
     let num,tries=0;do{num=ri(a,z)}while(nums.has(num)&&tries++<40);nums.add(num);
     const base=OFFK.includes(k)?ob:DEFK.includes(k)?db:80;
@@ -1616,7 +1616,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231041840';
+const M3V='20261231050358';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
