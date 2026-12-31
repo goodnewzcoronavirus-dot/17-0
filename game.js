@@ -1611,7 +1611,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231011144';
+const M3V='20261231012324';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -1705,9 +1705,9 @@ const holdOff=()=>{HELD=false;$('#held').classList.add('hidden');audWake()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&['live','air','run'].includes(G.phase)){HELD=true;$('#held').classList.remove('hidden')}J.x=J.y=0;try{AC&&AC.suspend()}catch(e){}}else if(!HELD&&AC)audWake()});
 $('#held').addEventListener('click',holdOff);
 // time eases for a moment as the ball gets to a man, so you can see the hands that decide it
-function beat(dt){if(!G)return 1;const w=G.phase==='air'&&G.ball&&G.ball.rv||G.phase==='dead'&&G.loose&&G.deadT>1.0&&G.result&&G.result.kind==='inc'&&G.tipBy?.6:1;G.bt=(G.bt??1)+(w-(G.bt??1))*(1-Math.exp(-dt*(w<1?14:6)));return G.bt}
+function easeTime(dt){if(!G)return 1;const w=G.phase==='air'&&G.ball&&G.ball.rv||G.phase==='dead'&&G.loose&&G.deadT>1.0&&G.result&&G.result.kind==='inc'&&G.tipBy?.6:1;G.bt=(G.bt??1)+(w-(G.bt??1))*(1-Math.exp(-dt*(w<1?14:6)));return G.bt}
 function loop(ts){
-  let dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;dt*=beat(dt);
+  let dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;dt*=easeTime(dt);
   if(G&&!HELD&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{if(!VIEWP)step(dt);if(G&&M3D.render)M3D.render(dt);if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
