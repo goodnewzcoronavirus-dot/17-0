@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>17&amp;0</title>
-<link rel="stylesheet" href="app.css?v=20261230234656">
+<link rel="stylesheet" href="app.css?v=20261231000720">
 </head>
 <body>
 <section id="title" class="screen">
@@ -100,15 +100,15 @@
 <div id="rot" role="alert"><p>Turn your phone sideways</p><small>The game is played in landscape.</small></div>
 
 <script>
-const BUILD='20261230234656';
+const BUILD='20261231000720';
 (()=>{let shown=0;addEventListener('error',ev=>{if(shown++>1||!ev.message)return;const d=document.createElement('div');d.id='errbar';d.onclick=()=>d.remove();d.textContent='Error: '+ev.message+' ('+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'?')+'). Tap to hide.';document.body.appendChild(d)});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let busy=0,up=0;const go=async b=>{b.disabled=true;b.textContent='Updating';try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(_){}location.replace(location.pathname+'?u='+Date.now())};
 const chk=()=>{if(busy||up||location.protocol!=='https:')return;busy=1;fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD){up=1;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>An update is ready.</span><button class="btn primary">Update</button><button class="btn">Later</button>';const[a,c]=d.querySelectorAll('button');a.onclick=()=>go(a);c.onclick=()=>{d.remove()};document.body.appendChild(d)}}).catch(()=>{}).finally(()=>{busy=0})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000);setInterval(chk,3e5)})();
 </script>
-<script src="trench.js?v=20261230234656"></script>
-<script src="game.js?v=20261230234656"></script>
-<script src="ui.js?v=20261230234656"></script>
+<script src="trench.js?v=20261231000720"></script>
+<script src="game.js?v=20261231000720"></script>
+<script src="ui.js?v=20261231000720"></script>
 </body>
 </html>
