@@ -553,6 +553,7 @@ function startMatch(o){try{dfxClose()}catch(e){}
   show('game');updateBoard();hint('');
   const away=o.userHome?o.oppT:o.userT,home=o.userHome?o.userT:o.oppT;
   playIntro(()=>{
+  if(season&&season.car&&!G.prac&&!o.onEnd&&o.m)return overlay(`<h2>${esc(away.city)} at ${esc(home.city)}</h2>`,[['Kick off',nextDrive]],'low');
   overlay(`<p class="kicker">${esc(o.label)}${G.playoff?', playoffs':''}</p><h2>${esc((away.city+' '+away.name).trim())} at ${esc((home.city+' '+home.name).trim())}</h2><p>${o.oppT.off?`Their overall: offense ${o.oppT.off}, defense ${o.oppT.def}. Yours: ${o.userT.off} and ${o.userT.def}.`:''}</p><p>${win?'You won the toss and will receive.':'They won the toss and will receive.'}</p>`,[['Kick off',nextDrive]],'low');
   });
 }
@@ -1482,6 +1483,7 @@ function endGame(){
   G.phase='over';G.ents=[];G.down=0;G.poss=null;hint('');updateBoard();
   const hs=G.userHome?G.su:G.so,as=G.userHome?G.so:G.su,res=G.su>G.so?'Win':G.su<G.so?'Loss':'Tie',q=G.userT.roster.QB,rb=G.userT.roster.RB;
   if(G.su>G.so){confetti(120,[G.userT.c1,G.userT.c2,'#fff'])}
+  if(season&&season.car&&!G.onEnd&&G.m){const m=G.m;G=null;hideOv();CAR.after({hs,as},m);show('hub');renderHub();if(res==='Win')confetti(120,[season.teams[season.user].c1,season.teams[season.user].c2,'#fff']);return}
   if(G.box)objTick(null,true);const objN=G.objs?G.objs.filter(o=>o.done).length:0,objCoins=G.objs?G.objs.filter(o=>o.done).reduce((a,o)=>a+o.c,0):0;
   overlay(`<p class="kicker">Final${G.ot?', overtime':''}</p><h2>${res}</h2><p class="big">${G.userT.abbr} ${G.su} - ${G.so} ${G.oppT.abbr}</p>${G.box?boxHTML():''}<p class="muted" style="display:none">Season to date: ${esc(nm(q))} ${gs(q,'pc')}/${gs(q,'pa')}, ${gs(q,'py')} yds, ${gs(q,'ptd')} TD. ${esc(nm(rb))} ${gs(rb,'ry')} rush yds.</p>`,
     [[G.onEnd?'Continue':'Back to season',()=>{const m=G.m,f=G.onEnd,r={su:G.su,so:G.so,objN,objCoins};G=null;hideOv();if(f)return f(r);if(season.car){CAR.after({hs,as},m);show('hub');return renderHub()}if(m.playoff)playRound({hs,as});else finishWeek({hs,as});renderHub();show('hub')}]],'center gstats');
@@ -1618,7 +1620,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231060932';
+const M3V='20261231063341';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}

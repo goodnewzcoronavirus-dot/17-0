@@ -6,6 +6,7 @@ Franchises, settings and imported data live on your device only, never in this r
 
 - `game.js` rules, franchise, playbook, commentary
 - `career.js` the coach career: stars, cap, contracts, staff, events, draft, offseason. `careerui.js`, `career.css` its screens
+- `icons.js` menu icons. `r/cutouts.webp`, `r/front.webp`, `r/paper.webp` are the newspaper art, made by `tools/news/art.py`
 - `ui.js`, `app.css`, `src3d/page.html` menus. `index.html` is written by `src3d/page.sh`
 - `src3d/` 3D engine source. `engine.js` is the built bundle: `npm i three esbuild` in a folder, link its `node_modules` into `src3d/`, then `sh src3d/build.sh main.js engine.js`
 - `tools/blender/` scripts that build the players, uniforms, crowd and motion
