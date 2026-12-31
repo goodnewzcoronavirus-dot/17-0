@@ -235,7 +235,7 @@ function cpuPlay(O,D,st){
   if(Math.random()<passP){
     const qb=R.QB;
     if(Math.random()<clamp(.068-diff*.0012,.025,.12)){const y=-ri(4,10),sk=wpick([[DR.DE1,.3],[DR.DE2,.3],[DR.DT1,.12],[DR.DT2,.12],[DR.LB2,.16]]);stat(qb,'psk');stat(sk,'sck');stat(sk,'tkl');return{kind:'sack',dp:sk,op:qb,yds:y,text:`${nm(qb)} sacked by ${nm(sk)} for a loss of ${-y}.`,time:6,stop:false}}
-    const tgt=wpick([[R.WR1,.3],[R.WR2,.25],[R.TE,.19],[R.RB,.14],[R.WR3,.12]]);
+    const fd=(p,w)=>[p,p.prom&&p.prom.k==='ball'?w*2:w],tgt=wpick([fd(R.WR1,.3),fd(R.WR2,.25),fd(R.TE,.19),fd(R.RB,.14),fd(R.WR3,.12)]);
     stat(qb,'pa');stat(tgt,'tg');
     const deep=Math.random()<(st.dist>8?.32:.18),dir=(deep?'deep ':'short ')+pick(['left','middle','right']);
     if(Math.random()<clamp(.024-diff*.0005,.008,.05)){const d=pick([DR.CB1,DR.CB2,DR.S1,DR.S2,DR.LB1]);stat(qb,'pint');stat(d,'dint');return{kind:'int',dp:d,op:tgt,air:deep?ri(15,30):ri(3,12),ret:Math.max(0,Math.round(gauss(10,12))),text:`${nm(qb)} pass ${dir} intended for ${nm(tgt)} is INTERCEPTED by ${nm(d)}.`,time:7,stop:true}}
@@ -1645,7 +1645,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231180814';
+const M3V='20261231181751';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
