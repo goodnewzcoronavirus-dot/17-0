@@ -1,6 +1,6 @@
 // Gridiron: the 3D view. The play engine in the page decides what happens; this file is how it looks, moves and sounds.
 import * as T from 'three';import {rigInit,R} from './rig.js';import {People,PE,MAXA,digits} from './people.js';import {actorInit,Actor,ST,Rag,RI,BUILD} from './actor.js';
-import {W,SKY,fieldMat,grass,stadium,solid,crowdMat} from './world.js';import {Post} from './post.js';import * as AUDI from './audio.js';import {FP} from './fp.js';import {shapeInit,solve,skeleton} from './shape.js';import {person,acts,ROLE} from './dress.js';import {TEAMS,look,plain} from './kits.js';
+import {W,SKY,fieldMat,grass,stadium,solid,crowdMat} from './world.js';import {Post} from './post.js';import * as AUDI from './audio.js';import {FP} from './fp.js';import {shapeInit,solve,skeleton} from './shape.js';import {person,face,acts,ROLE} from './dress.js';import {TEAMS,look,plain} from './kits.js';
 import {PI,YD,cl,mix,sm,damp,angD,sub,add,mul,mad,dot,cross,len,nrm,lerp3,qmul,qinv,qax,qrot,qslerp,qft,frame as qframe,seedR,sr} from './m.js';
 const M=window.M3D=window.M3D||{};const FCX=54.864,FCZ=24.384;let RD=null,CV=null,HC=null,hx=null,SC=null,VMS=null,CAM=null,PO=null,PP=null,built=null,failed=false,A3=null,ready=false;
 const Q={lvl:1,scale:1,acc:0,n:0,hold:0,floor:0};try{const q=localStorage.getItem('gridiron_3dq');if(q!=null&&q!=='')Q.lvl=cl(+q||0,0,2)}catch(e){}
@@ -30,7 +30,7 @@ function wear(t,home,h){const T_=TEAMS[t.abbr];if(T_&&T_.city===t.city){const id
 const TONE=[.92,.62,.3,.1,0];
 // a man from his roster line: body, skeleton and gear. Slots 0-5 are the men you can be.
 const FIRST=['QB','RB','WR1','WR2','WR3','TE'];
-function man(role,p,team,row,slot){const m=person({name:p.name||role,num:p.num||0,pos:ROLE[role]||'LB',ht:p.name?phys(p,p.pos).ht:0,tone:p.skin!=null?1-(TONE[p.skin]??.2):undefined}),s=solve({...m.shape,locS:1-m.locLen});s.sk=skeleton(s.w);PP.shape(slot,s.w,slot<FIRST.length&&!p.bench?['hero','l0','l1','l2']:['l0','l1','l2']);m.sleeveTone=m.seed<.6?0:1;return{shape:s,o:acts(m,{team,row,slot})}}
+function man(role,p,team,row,slot){const m=person({name:p.name||role,num:p.num||0,pos:ROLE[role]||'LB',ht:p.name?phys(p,p.pos).ht:0,tone:p.skin!=null?1-(TONE[p.skin]??.2):undefined});if(p.fc!=null)Object.assign(m,face(p.fc,p.age<=23?0:p.age<=28?1:2));const s=solve({...m.shape,locS:1-m.locLen});s.sk=skeleton(s.w);PP.shape(slot,s.w,slot<FIRST.length&&!p.bench?['hero','l0','l1','l2']:['l0','l1','l2']);m.sleeveTone=m.seed<.6?0:1;return{shape:s,o:acts(m,{team,row,slot})}}
 // ---------- light
 function envTex(D,D_){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,256,128).data,f=new Float32Array(256*128*4);const gr=[.075,.10,.045];for(let y=0;y<128;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4,o=((127-y)*256+x)*4;for(let k=0;k<3;k++){let v=Math.pow(d[i+k]/255,2)*8;if(y>=62)v=mix(v,gr[k]*(D_.night?.35:1),sm(62,68,y));else if(y>54)v*=.75;f[o+k]=v}f[o+3]=1}
       const t=new T.DataTexture(f,256,128,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.wrapS=T.RepeatWrapping;t.needsUpdate=true;ok(t)};im.onerror=()=>ok(null);im.src='r/env_'+D+'.png'+ver})}

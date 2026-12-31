@@ -5,6 +5,7 @@ First-person football franchise simulation. You see every snap from inside the h
 Franchises, settings and imported data live on your device only, never in this repo. The old Ultimate Team version is on the `ultimate-team-archive` branch.
 
 - `game.js` rules, franchise, playbook, commentary
+- `career.js` the coach career: stars, cap, contracts, staff, events, draft, offseason. `careerui.js`, `career.css` its screens
 - `ui.js`, `app.css`, `src3d/page.html` menus. `index.html` is written by `src3d/page.sh`
 - `src3d/` 3D engine source. `engine.js` is the built bundle: `npm i three esbuild` in a folder, link its `node_modules` into `src3d/`, then `sh src3d/build.sh main.js engine.js`
 - `tools/blender/` scripts that build the players, uniforms, crowd and motion

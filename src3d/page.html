@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>17&amp;0</title>
 <link rel="stylesheet" href="app.css?v=__V__">
+<link rel="stylesheet" href="career.css?v=__V__">
 </head>
 <body>
 <section id="title" class="screen">
@@ -19,8 +20,8 @@
   <div class="tcol">
     <div class="mark"><b>17&amp;0</b><span>First-person franchise football</span></div>
     <nav class="tnav">
-      <button class="btn primary big hidden" id="bCont">Continue franchise</button>
-      <button class="btn big" id="bNew">New franchise</button>
+      <button class="btn primary big hidden" id="bCont">Continue</button>
+      <button class="btn big" id="bNew">New career</button>
       <button class="btn big" id="bPrac">Practice</button>
       <button class="btn big ghost" id="bSet">Settings</button>
     </nav>
@@ -37,7 +38,7 @@
     <label class="set"><span>Field of view<small>Wider sees more field, narrower feels closer</small></span><span class="rng"><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></span></label>
     <label class="set"><span>Quarterback view height<small>Higher sees over the line, zero is his own eyes</small></span><span class="rng"><input type="range" id="sCam" data-v="cam" min="0" max="40" step="2"><output id="sCamO" data-o="cam"></output></span></label>
     <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Late sun</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
-    <label class="set"><span>League<small>Applies to a new franchise</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
+    <label class="set"><span>Practice teams<small>Careers always use new, made-up players</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
     <div class="set"><span>Sound</span><button class="btn" id="bBoothAI">Open</button></div>
     <div class="set"><span>Move your save<small>Take a franchise to another device</small></span><button class="btn" id="bXfer">Open</button></div>
     <div class="set"><span>Import teams and players</span><button class="btn" id="bData">Open</button></div>
@@ -66,7 +67,9 @@
   <p id="dMsg" aria-live="polite"></p>
 </div></section>
 
-<section id="hub" class="screen hidden"><div class="wrap">
+<section id="setup" class="screen hidden"></section>
+
+<section id="hub" class="screen hidden"><div id="car"></div><div class="wrap" id="hubOld">
   <div id="hubHead"></div>
   <div class="hubcols"><div id="hubAction" class="action"></div>
   <div class="hubmain"><div class="tabs" id="tabs"></div><div class="tabbody" id="tabBody"></div></div></div>
@@ -111,6 +114,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});se
 </script>
 <script src="trench.js?v=__V__"></script>
 <script src="game.js?v=__V__"></script>
+<script src="career.js?v=__V__"></script>
+<script src="careerui.js?v=__V__"></script>
 <script src="ui.js?v=__V__"></script>
 </body>
 </html>

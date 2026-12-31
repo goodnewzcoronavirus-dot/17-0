@@ -25,3 +25,7 @@ export function person({name='',num=0,pos='WR',ht,wt,tone}){
 const hex=c=>{const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return[f(n>>16&255),f(n>>8&255),f(n&255)]};
 /** the 32 numbers the shader reads for one man */
 export function acts(m,o={}){const h=hex(m.hairCol||'#120d0b');return[o.team||0,m.num,1-cl(m.tone,0,1),m.seed,m.gear&GEAR.visor?1:0,m.sleeveL,m.sleeveR,m.glove,m.sock,m.shoe,m.dirt||0,m.sweat??.3,o.own?1:0,0,o.row||0,m.seed, m.gear,m.mask,o.helmet===false?0:1,o.slot||0, m.locs,m.locLen,m.hair,m.beard, h[0],h[1],h[2],m.sockD||0, m.tattoo||0,m.sleeveTone||0,0,0]}
+
+/** one of the numbered faces used on roster photos, so the man on the field matches his picture. st: 0 rookie, 1 a few years in, 2 veteran */
+export function face(i,st=0){const big=i>=20,q=person({name:'F'+i,num:0,pos:big?(i%2?'OG':'DT'):(i%3?'WR':'LB'),tone:1-[.92,.62,.3,.1,0][i%5]}),fair=i%5<2,g=q.beard>.3;
+  return{hair:q.hair,hairCol:fair?['#33211a','#1b120d','#5a3b22','#4a3020','#7a5a36','#120d0b','#3b281c'][Math.floor(i/5)%7]:q.hairCol,locs:fair?0:q.locs,locLen:q.locLen,seed:q.seed,beard:[0,g?.42:.25,g?1:.55][st]}}

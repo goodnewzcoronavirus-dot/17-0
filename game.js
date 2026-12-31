@@ -177,7 +177,7 @@ let season=null;
 let league=null;
 let selTeam=-1;
 const SAVE='gridiron_retro_v2';
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(season))}catch(e){}}
+function save(){if(season&&season.car&&CAR.quiet)return;try{localStorage.setItem(SAVE,JSON.stringify(season))}catch(e){}}
 function load(){try{const s=localStorage.getItem(SAVE);return s?JSON.parse(s):null}catch(e){return null}}
 const avg=(R,ks)=>ks.reduce((s,k)=>s+R[k].ovr,0)/ks.length;
 function calcRatings(t){const R=t.roster;t.off=Math.round(R.QB.ovr*.32+avg(R,['WR1','WR2','WR3','TE'])*.25+avg(R,['LT','LG','C','RG','RT'])*.28+R.RB.ovr*.15);t.def=Math.round(avg(R,['DE1','DT1','DT2','DE2'])*.35+avg(R,['LB1','LB2','LB3'])*.25+avg(R,['CB1','CB2','S1','S2'])*.4)}
@@ -308,7 +308,7 @@ function simFrom(teams,st,playoff){
   if(playoff&&s[0]===s[1])s[Math.random()<.5?0:1]+=3;
   return{hs:s[0],as:s[1]};
 }
-function simGame(h,a,playoff){const T=season.teams,open=Math.random()<.5?0:1;return simFrom([T[h],T[a]],{s:[0,0],q:1,clock:900,qLen:900,poss:open,yard:kickStart(),open,ot:null},playoff)}
+function simGame(h,a,playoff){const T=season.car&&(h===season.user||a===season.user)?{[h]:CAR.gameT(h,1),[a]:CAR.gameT(a,1)}:season.teams,open=Math.random()<.5?0:1;return simFrom([T[h],T[a]],{s:[0,0],q:1,clock:900,qLen:900,poss:open,yard:kickStart(),open,ot:null},playoff)}
 function recordResult(h,a,hs,as){const R=season.rec;R[h].pf+=hs;R[h].pa+=as;R[a].pf+=as;R[a].pa+=hs;if(hs>as){R[h].w++;R[a].l++}else if(as>hs){R[a].w++;R[h].l++}else{R[h].t++;R[a].t++}}
 const pct=i=>{const r=season.rec[i],g=r.w+r.l+r.t;return g?(r.w+r.t*.5)/g:0};
 function rankCmp(a,b){const R=season.rec;return(pct(b)-pct(a))||((R[b].pf-R[b].pa)-(R[a].pf-R[a].pa))||(R[b].pf-R[a].pf)}
@@ -340,13 +340,13 @@ function nextMatch(){
   if(season.phase==='playoffs'){const m=roundMatchups().find(m=>m.home===u||m.away===u);return m?{h:m.home,a:m.away,label:ROUNDS[season.po.round],playoff:true}:null}
   return null;
 }
-const teamName=i=>season.teams[i].city+' '+season.teams[i].name;
+const teamName=i=>(season.teams[i].city+' '+season.teams[i].name).trim();
 const abbr=i=>season.teams[i].abbr;
 const recStr=i=>{const r=season.rec[i];return r.w+'-'+r.l+(r.t?'-'+r.t:'')};
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$('#'+id).classList.remove('hidden');{const g=id==='game';document.body.classList.toggle('ingame',g);document.documentElement.classList.toggle('ingame',g);try{if(g&&G&&!G.demo)SND.crowdOn();else{SND.crowdOff();voStop()}}catch(e){}}if(id!=='game'){const t=$('#tc');if(t){t.classList.add('hidden');tcKey=''}}window.scrollTo(0,0)}
 function renderTitle(){const dt=$('#diffT');if(dt){dt.innerHTML=Object.entries(DIFFS).map(([k,d])=>`<option value="${k}"${DIFF===k?' selected':''}>${d.n}</option>`).join('');dt.onchange=e=>setDiff(e.target.value)}const s=load();$('#bCont').classList.toggle('hidden',!s);show('title')}
-$('#bNew').onclick=()=>{league=makeLeague();selTeam=-1;renderSelect();show('select')};
-$('#bCont').onclick=()=>{season=load();if(season){renderHub();show('hub')}};
+$('#bNew').onclick=()=>careerSetup();
+$('#bCont').onclick=()=>{season=load();if(season){CAR.loaded();renderHub();show('hub')}};
 $('#bReroll').onclick=()=>{league=makeLeague();renderSelect()};
 $('#bStart').onclick=()=>{if(selTeam<0)return;newSeason(selTeam,league,+$('#qlen').value);hubTab='schedule';renderHub();show('hub')};
 $('#bMenu').onclick=renderTitle;
@@ -362,6 +362,7 @@ function renderSelect(){
 }
 let hubTab='schedule';
 function renderHub(){
+  if(carHub())return;
   const u=season.user,t=season.teams[u],r=season.rec[u];
   $('#hubHead').innerHTML=`<div class="hubhead" style="--c1:${t.c1};--c2:${t.c2}"><div class="crest">${esc(t.abbr)}</div><div><p class="kicker">${season.year} season, ${CONF[t.conf]} ${DIV[t.div]}</p><h1>${esc(t.city)} ${esc(t.name)}</h1><p class="rec">${recStr(u)} <span class="muted">PF ${r.pf}, PA ${r.pa}, OFF ${t.off}, DEF ${t.def}</span></p></div></div>`;
   let a='';const m=nextMatch();
@@ -530,7 +531,8 @@ function confetti(){}
 function updateParts(){}
 function startGame(m){
   const u=season.user,userHome=m.h===u,oppI=userHome?m.a:m.h;
-  startMatch({userT:season.teams[u],oppT:season.teams[oppI],userHome,playoff:!!m.playoff,label:m.label,qlen:season.qlen,custom:()=>season.custom||(season.custom=[]),save,onEnd:null,m});
+  if(season.car)CAR.begin();const tm=i=>season.car?CAR.gameT(i):season.teams[i];
+  startMatch({noObj:!!season.car,userT:tm(u),oppT:tm(oppI),userHome,playoff:!!m.playoff,label:m.label,qlen:season.qlen,custom:()=>season.custom||(season.custom=[]),save,onEnd:null,m});
 }
 const DIFFS={rookie:{n:'Rookie',boost:-3,intM:.7,covM:1.2,rush:1.25,sim:-3},pro:{n:'Pro',boost:2,intM:1.15,covM:.95,rush:1,sim:3},allpro:{n:'All-Pro',boost:5,intM:1.6,covM:.78,rush:.85,sim:7},legend:{n:'Legend',boost:8,intM:2,covM:.62,rush:.72,sim:11}};
 let DIFF=(()=>{try{return localStorage.getItem('gridiron_diff')||'allpro'}catch(e){return'allpro'}})();
@@ -551,7 +553,7 @@ function startMatch(o){try{dfxClose()}catch(e){}
   show('game');updateBoard();hint('');
   const away=o.userHome?o.oppT:o.userT,home=o.userHome?o.userT:o.oppT;
   playIntro(()=>{
-  overlay(`<p class="kicker">${esc(o.label)}${G.playoff?', playoffs':''}</p><h2>${esc(away.city+' '+away.name)} at ${esc(home.city+' '+home.name)}</h2><p>${o.oppT.off?`Their overall: offense ${o.oppT.off}, defense ${o.oppT.def}. Yours: ${o.userT.off} and ${o.userT.def}.`:''}</p><p>${win?'You won the toss and will receive.':'They won the toss and will receive.'}</p>`,[['Kick off',nextDrive]],'low');
+  overlay(`<p class="kicker">${esc(o.label)}${G.playoff?', playoffs':''}</p><h2>${esc((away.city+' '+away.name).trim())} at ${esc((home.city+' '+home.name).trim())}</h2><p>${o.oppT.off?`Their overall: offense ${o.oppT.off}, defense ${o.oppT.def}. Yours: ${o.userT.off} and ${o.userT.def}.`:''}</p><p>${win?'You won the toss and will receive.':'They won the toss and will receive.'}</p>`,[['Kick off',nextDrive]],'low');
   });
 }
 function updateBoard(){try{setTimeout(clockPill,0)}catch(_){}
@@ -1482,7 +1484,7 @@ function endGame(){
   if(G.su>G.so){confetti(120,[G.userT.c1,G.userT.c2,'#fff'])}
   if(G.box)objTick(null,true);const objN=G.objs?G.objs.filter(o=>o.done).length:0,objCoins=G.objs?G.objs.filter(o=>o.done).reduce((a,o)=>a+o.c,0):0;
   overlay(`<p class="kicker">Final${G.ot?', overtime':''}</p><h2>${res}</h2><p class="big">${G.userT.abbr} ${G.su} - ${G.so} ${G.oppT.abbr}</p>${G.box?boxHTML():''}<p class="muted" style="display:none">Season to date: ${esc(nm(q))} ${gs(q,'pc')}/${gs(q,'pa')}, ${gs(q,'py')} yds, ${gs(q,'ptd')} TD. ${esc(nm(rb))} ${gs(rb,'ry')} rush yds.</p>`,
-    [[G.onEnd?'Continue':'Back to season',()=>{const m=G.m,f=G.onEnd,r={su:G.su,so:G.so,objN,objCoins};G=null;hideOv();if(f)return f(r);if(m.playoff)playRound({hs,as});else finishWeek({hs,as});renderHub();show('hub')}]],'center gstats');
+    [[G.onEnd?'Continue':'Back to season',()=>{const m=G.m,f=G.onEnd,r={su:G.su,so:G.so,objN,objCoins};G=null;hideOv();if(f)return f(r);if(season.car){CAR.after({hs,as},m);show('hub');return renderHub()}if(m.playoff)playRound({hs,as});else finishWeek({hs,as});renderHub();show('hub')}]],'center gstats');
 }
 function simRest(){
   if(!G)return;
@@ -1616,7 +1618,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231050358';
+const M3V='20261231060932';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
