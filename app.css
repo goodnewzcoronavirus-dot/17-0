@@ -105,3 +105,6 @@ button,select,.tab,.card,.team{touch-action:manipulation}body{-webkit-user-selec
 #stage:has(.ov:not(.hidden)) #vBtn,#stage:has(.ov:not(.hidden)) #vPan{display:none}
 #vBtn:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
 body.viewing .tc,body.viewing .tc *{pointer-events:none!important}
+.segs{display:flex;gap:4px}.segs button{flex:1;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;font-size:16px;white-space:nowrap}.segs button[aria-pressed=true]{background:var(--pap);color:#12161a}.segs button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+#vPan .thr{grid-template-columns:96px minmax(0,1fr)}#vPan .thr .segs button{padding:0 6px}
+#pracBar{display:none}body.prac #pracBar{display:flex;gap:10px;align-items:center;position:absolute;z-index:12;left:50%;top:calc(8px + var(--st));transform:translateX(-50%);padding:5px;border-radius:6px;background:rgba(9,11,14,.78)}#pracBar .btn{min-height:44px;padding:0 14px}body.prac #bug,body.prac #vBtn,body.prac #tmini{display:none!important}

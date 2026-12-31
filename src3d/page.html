@@ -21,6 +21,7 @@
     <nav class="tnav">
       <button class="btn primary big hidden" id="bCont">Continue franchise</button>
       <button class="btn big" id="bNew">New franchise</button>
+      <button class="btn big" id="bPrac">Practice throwing</button>
       <button class="btn big ghost" id="bSet">Settings</button>
     </nav>
     <div id="tstat" class="tstat"></div>
@@ -85,8 +86,10 @@
     <div id="vPan" class="hidden" role="group" aria-label="Your view">
       <label><span>Field of view</span><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></label>
       <label><span>View height</span><input type="range" data-v="cam" min="0" max="40" step="2"><output data-o="cam"></output></label>
+      <label class="thr"><span>Throwing</span><span class="segs" data-throw></span></label>
       <div><button class="btn" id="vRst">Reset</button><button class="btn primary" id="vOk">Done</button></div>
     </div>
+    <div id="pracBar"><span class="segs" data-throw></span><button class="btn" id="pracX">Done</button></div>
     <div id="toast" class="toast" aria-live="polite"></div>
     <div id="hint"></div><div id="keys"></div>
     <div id="ov" class="ov hidden"></div>
