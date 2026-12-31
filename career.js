@@ -289,5 +289,5 @@ function loaded(){if(!season||!season.car)return;const c=C();for(const s of['oc'
 const isStar=p=>!!p&&(C().stars.some(q=>q.id===p.id)||!!p.star);
 /** how a promise is going, during the game */
 function promise(p){const c=C(),q=c.stars.find(x=>x.id===p.id),P=q&&q.prom;if(!P||P.k!=='ball')return'';const d=diff(q,c.snap&&c.snap[q.id]);return Math.min(P.n,(d.rec||0)+(d.ra||0))+'/'+P.n}
-DIFFS.grow={n:'Grows with you',boost:-2,intM:.85,covM:1.1,rush:1.2,sim:-1};
+DIFFS.grow={n:'Dynamic mode',boost:-2,intM:.85,covM:1.1,rush:1.2,sim:-1};
 return{C,U,TEAMS,PN,SK,FAC,FMAX,facCost,PRAC,BREAK,wants,wantT,wantI,has,base,feel,caps,choose,canDeal,newDeal,dealCost,preview,refCost,newFA,isStar,promise,coachUp,tgt,MAXS,CAPUP,capCost,stars,pay,last,mood,moodN,rel,need,opts,capUsed,capMax,room,byId,levelUp,start,after,begin,gameT,run,can,events,noTrade,value,tradeAway,cut,cost,canSign,signFA,refreshFA,market,offerT,offerP,price,canBuy,buy,talk,talkCost,rest,breakout,build,raiseCap,coachCost,wkId,endSeason,retire,ask,resign,walk,openDraft,scout,rookSal,canDraft,draft,sell,sellPick,nextRound,newYear,job,loaded,side,fit,goal,poDepth,gen,aiTeam,setOvr,name,newFace,SLOT,NUMR,TOWN,LIFT,get quiet(){return quiet}}})();

@@ -26,6 +26,8 @@ export class FP{
     CAM.getWorldDirection(_p);const cy=Math.atan2(-_p.x,-_p.z);const ty=o.yaw!=null?Math.atan2(-Math.cos(o.yaw),-Math.sin(o.yaw)):cy;if(this.by==null)this.by=ty;this.by+=angD(this.by,ty)*damp(o.stiff||11,dt);if(o.yaw==null){const d=angD(cy,this.by);if(Math.abs(d)>.42)this.by=cy+Math.sign(d)*.42}
     const C=this.C,T_=_a;let bx=0,by=0,bz=0,rx=0;const t=this.t;
     if(k==='wait'||C[k].n===1){T_.set(C[k].d[0])}else sample(C[k],o.t,T_);
+    // empty handed, both arms pump: each side takes the swing of the arm that is free
+    if(o.both){sample(C.runL,o.t+.5,_c);for(let i=7;i<42;i++)T_[i]=_c[i];if(o.amp<1){sample(C.run,0,_s);const z0=_s.slice();sample(C.run,.5,_c);lerpRow(z0,_c,.5,_s);const z1=_s.slice();sample(C.runL,0,_s);const z2=_s.slice();sample(C.runL,.5,_c);lerpRow(z2,_c,.5,_s);for(let i=7;i<42;i++)z1[i]=_s[i];const T2=T_.slice();lerpRow(z1,T2,o.amp,T_)}}else
     // jogging, the arms swing less than flat out; still, they hang where the stride crosses
     if(o.amp!=null&&o.amp<1){sample(C[k],0,_c);_s.set(_c);sample(C[k],.5,_c);lerpRow(_s,_c,.5,_s);lerpRow(_s,T_,o.amp,T_)}
     // the free hand can be told to do something else: a stiff arm
