@@ -48,7 +48,9 @@ function draftDay(){const p=P(),me=p.me,r=wpick(ROUND);let ov=(r-1)*32+ri(1,32);
   const mk=(ovr,age,lbl)=>{const q=newQB(clamp(ovr,58,90),{age,yrs:2});q.lbl=lbl;return q};p.room=rd===1?[mk(o-ri(4,8),34,'mentor')]:rd<=3?[mk(ri(73,76),33,'mentor'),mk(o-ri(3,6),25)]:[mk(ri(74,77),ri(29,33),rd%2?'rival':'mentor'),mk(o+ri(1,3),26,'rival')];
   T().roster.QB.star=0;p.coach=p.coach||newCoach();nemesis();p.first1=0;sortRoom();p.up=p.down=0;p.beat='drafted';log('save','Drafted, pick '+ov);news('draft',`${T().city} drafts ${me.name}, pick ${ov}`);save()}
 function newCoach(){let L=[];try{L=JSON.parse(localStorage.getItem('gridiron_legacy')||'[]')}catch(e){}const o=L[L.length-1];return o&&Math.random()<.7?{name:o.name,fc:o.fc,old:1}:{name:K.name(),fc:ri(0,19)}}
-function nemesis(){const u=T(),rv=season.teams.map((t,i)=>i).filter(i=>i!==season.user&&season.teams[i].conf===u.conf&&season.teams[i].div===u.div),i=pick(rv),t=season.teams[i],q=t.roster.CB1;if(q.ovr<84){K.setOvr(q,ri(84,90));q.star=1;q.age=Math.min(q.age,26)}P().nem={t:i,name:q.name,fc:q.fc,num:q.num,id:q.id,td:0,pk:0,met:0}}
+function nemesis(){const u=T(),rv=season.teams.map((t,i)=>i).filter(i=>i!==season.user&&season.teams[i].conf===u.conf&&season.teams[i].div===u.div),i=pick(rv),t=season.teams[i],q=t.roster.CB1;if(q.ovr<84){K.setOvr(q,ri(84,90));q.star=1;q.age=Math.min(q.age,26)}P().nem={why:grudge(q),seen:0,t:i,name:q.name,fc:q.fc,num:q.num,id:q.id,td:0,pk:0,met:0}}
+/** nobody hates you for nothing */
+function grudge(q){const me=P().me,c=pick([0,1,2]);if(c===0)return`${T().city} could have had him and said no. Then they took you.`;if(c===1){q.home=me.home;return`He is from ${me.home} too. He says there is only room for one star from there.`}return'He beat you in college and told everyone you were scared of him.'}
 const nemP=()=>{const n=P().nem;if(!n)return null;for(let i=0;i<32;i++)for(const k of['CB1','CB2']){const q=season.teams[i].roster[k];if(q&&q.id===n.id&&q.name===n.name){n.t=i;return q}}return null};
 const cn=t=>(t.city+' '+t.name).trim();
 const log=(i,t)=>{P().log.push({y:season.year,i,t});if(P().log.length>60)P().log.shift()};
@@ -56,27 +58,34 @@ const news=(k,t,o)=>{const L=season.nw||(season.nw=[]);L.push(Object.assign({w:s
 const page=(h,sub,big)=>{P().pages.push({y:season.year,w:season.phase==='regular'?season.week:0,h,sub,big:big?1:0,a:T().abbr,c:T().c1,age:P().me.age,o:P().me.ovr});if(P().pages.length>60)P().pages.splice(P().pages.findIndex(x=>!x.big),1)};
 // ---------- the week ----------
 const beats=['coach','drill','game'];
-function begin(){const p=P();p.yr=p.yr||1;week();save()}
-function week(){const p=P(),me=p.me;p.beat='coach';p.rep=null;
+function begin(){const p=P();p.yr=p.yr||1;camp()}
+/** three preseason games. They do not count, but they decide who starts */
+function camp(){const p=P(),ids=shuffle(season.teams.map((t,i)=>i).filter(i=>i!==season.user)).slice(0,3);p.ps={i:0,o:ids,d:{},g:[]};week()}
+/** the coach reads out the depth chart. Preseason numbers are wiped */
+function cutDay(){const p=P();for(const t of season.teams)for(const k in t.roster)t.roster[k].s={};p.me.s={};for(const q of p.room)q.s={};sortRoom();p.up=p.down=0;p.beat='cut';p.sp=null;log(isStart()?'crown':'clock',isStart()?`Won the job in preseason`:`Number ${p.rank+1} after preseason`);if(isStart()&&p.yr===1)page(`${ln(p.me)} wins the job`,line(p.ps.d),1);news('depth',isStart()?`${p.me.name} wins the ${T().city} job`:`${starter().name} will start for ${T().city}`);save()}
+function opened(){const p=P();p.ps=null;p.psd=season.year;week()}
+function week(){const p=P(),me=p.me;if(p.ps&&p.ps.i>=3)return cutDay();p.beat='coach';p.rep=null;
   // what the coach wants: the skill that is furthest behind what it should be
   const W=RW.QB,L=SKILLS.filter(k=>k!=='spd'||me.build==='Scrambler');p.ask=L.slice().sort((a,b)=>(me.r[a]-me.ovr)/W[a]*.4-(me.r[b]-me.ovr)/W[b]*.4+(p.last===a?6:0)-(p.last===b?6:0))[0];
   if(season.phase==='regular'&&season.week===8&&p.dl!==season.year){p.dl=season.year;if(deadline())return}
   p.sp=spark();p.role=role();save()}
-const match=()=>nextMatch();
-/** how this week goes for you: start, come in off the bench, or watch */
-function role(){const p=P(),m=match();if(!m)return'none';if(p.me.inj)return'hurt';if(isStart())return'start';const r=p.rank;if(p.sp&&p.sp.start)return'start';
-  const q=.3+.3*p.sit-(r>1?.12:0);if(Math.random()<q){p.sit=0;return'relief'}p.sit++;return'sit'}
+const match=()=>{const s=P().ps;if(!s)return nextMatch();const o=s.o[Math.min(2,s.i)],h=s.i%2===0;return{h:h?season.user:o,a:h?o:season.user,label:'Preseason '+(s.i+1),pre:1}};
+/** how this week goes for you: start or watch. In preseason everybody gets a turn */
+function role(){const p=P(),m=match();if(!m)return'none';if(p.me.inj)return'hurt';if(p.ps)return'pre';return isStart()?'start':'sit'}
+/** on the bench nothing is yours until you pass the man ahead of you or he goes down. Roll the weeks by until something changes */
+function skip(){const p=P();for(let i=0;i<20;i++){if(p.beat!=='coach'||p.role!=='sit'||!match())break;focus(p.ask);drilled(.42);sim();p.lastRep=Object.assign({},p.rep,{tape:null});week();if(p.sp&&p.sp.k==='dl')break}save()}
 const opp=()=>{const m=match();return m?season.teams[m.h===season.user?m.a:m.h]:null},atHome=()=>{const m=match();return!!m&&m.h===season.user};
 // one thing is different every week, never two
 function spark(){const p=P(),me=p.me,m=match(),o=opp(),E=[],st=isStart();if(!m)return null;const oi=season.teams.indexOf(o),cb=o.roster.CB1,s1=o.roster.S1,mates=['WR1','WR2','RB','TE','LT'].map(k=>T().roster[k]),wr=T().roster.WR1,used=p.used||(p.used={});
   const F=(x)=>x&&{name:x.name,fc:x.fc,age:x.age,num:x.num,pos:x.pos,id:x.id};
   if(me.inj)return{k:'hurt',ic:'hurt',t:me.inj===1?'Back next week':`Out ${me.inj} weeks`};
+  if(p.ps){const h=starter(),b=p.room.slice().sort((a,b)=>b.ovr-a.ovr)[0],i=p.ps.i;return i===0?(st?{k:'ps',ic:'crown',p:F(b),t:`${ln(b)} wants your job`,a:[['Show him',[['xp','acc',.5]],'str'],['Learn from him',[['xp','poc',.8]],'mentor']]}:{k:'ps',ic:'crown',p:F(h),t:`${ln(h)} has the job you want`,a:[['Tell him it is yours',[['fans',4],['trust',-2]],'mega'],['Ask him for help',[['xp','poc',.8]],'mentor']]}):i===1?{k:'ps',ic:'mic',t:'Why should you play?',a:[['Watch me Sunday',[['fans',5],['trust',-1]],'mega'],['I will work for it',[['trust',2]],'coach']]}:{k:'ps',ic:'clock',t:'Last one. The coach picks his starter after this'}}
   if(p.moved){p.moved=0;return{k:'ex',ic:'trade',t:'New locker, new city'}}
   if(m.playoff)return{k:'po',ic:'trophy',t:season.po.round===3?'The title game':'Lose and go home',tod:season.po.round===3?'night':null};
   const nq=nemP();if(nq&&p.nem.t===oi)return{k:'nem',ic:'angry',p:F(nq),t:p.nem.met?`${ln(nq)}, again`:`${ln(nq)} says you are soft`,nem:1,a:[['Talk back',[['heat',4],['fans',4]],'mega'],['Say nothing',[['trust',2]],'plan']]};
   if(p.near===(o.abbr)&&used.home!==season.year||p.near===T().abbr&&atHome()&&season.week>4&&used.home!==season.year||season.week>=13&&atHome()&&used.home!==season.year&&!season.schedule.slice(season.week+1).some(w=>w.some(([a,b])=>(a===season.user||b===season.user)&&[a,b].some(x=>season.teams[x].abbr===p.near)))){used.home=season.year;return{k:'home',ic:'house',t:p.near===o.abbr?`Back home, near ${me.home}`:`Your family flew in from ${me.home}`,fam:1}}
   if(p.exT===oi&&used.ex!==season.year){used.ex=season.year;return{k:'ex',ic:'door',t:`They traded you. Now you see them again`,heat:2}}
-  if(!st&&!me.inj&&Math.random()<.10){const h=starter();return{k:'start',ic:'hurt',p:F(h),t:`${ln(h)} is hurt. You start`,start:1}}
+  if(p.fill){const h=p.room.find(q=>q.id===p.fill);p.fill=0;if(h&&st)return{k:'fill',ic:'hurt',p:F(h),t:`${ln(h)} is hurt. You are in`}}
   const add=(w,e)=>{if((p.lastS||[]).includes(e.k))return;E.push([e,w])};
   const sea=T().abbr==='SEA';if(atHome()&&sea)add(2.2,{k:'rain',ic:'rain',t:'Rain off the water all day',tod:'rain'});else add(.8,{k:'rain',ic:'rain',t:'Rain all day',tod:'rain'});
   add(1.4,{k:'night',ic:'star',t:'Sunday night. Everybody is watching',tod:'night',fansx:2});
@@ -99,23 +108,29 @@ function answer(i){const s=P().sp;run(s.a[i][1]);s.said=i;s.a=null;save()}
 function focus(k){const p=P();run([['trust',k===p.ask?TRUST.agree:TRUST.push]]);p.focus=k;p.last=k;p.beat='drill';save()}
 const rate=()=>{const me=P().me;return clamp((me.pot-me.ovr)/9,.12,1)*(me.age<=24?1.15:me.age<=28?.9:me.age<=32?.6:.35)};
 /** s is how the drill went, 0 to 1 */
-function drilled(s){const p=P(),me=p.me,k=p.focus,b=Object.assign({},me.r),o=me.ovr;xpAdd(k,(GROW.drill+GROW.drillK*s)*rate()*(me.grow===k?1.3:1));p.trust=clamp(p.trust+(s-.45)*TRUST.drill,0,100);p.dres={s,k,up:me.r[k]-b[k],o};p.beat='game';sortRoom();save()}
+function drilled(s){const p=P(),me=p.me,k=p.focus,b=Object.assign({},me.r),o=me.ovr;xpAdd(k,(GROW.drill+GROW.drillK*s)*rate()*(me.grow===k?1.3:1));p.trust=clamp(p.trust+(s-.45)*TRUST.drill,0,100);p.dres={s,k,up:me.r[k]-b[k],o};p.beat='game';sortRoom();
+  // you can win the job on the practice field, and then you start this very week
+  if(p.role==='sit'&&isStart()){p.role='start';p.dres.won=1;log('up','Won the starting job');page(`${ln(me)} takes over`,`The job is his in ${T().city}`,1);news('depth',`${me.name} named ${T().city} starter`)}else if(p.role==='start'&&!isStart()){p.role='sit';log('down','Lost the starting job')}save()}
 // ---------- game day ----------
 const J2=(a,b,x)=>a+(b-a)*x;
-function diff(){const p=P(),off={rookie:-.35,pro:-.1,allpro:.1,legend:.3}[DIFF]||0,x=clamp(p.dyn/10+off,0,1.15);return{n:'',boost:Math.round(J2(-3,7,x)),intM:J2(.7,1.7,x),covM:J2(1.15,.74,x),rush:J2(1.25,.78,x),sim:J2(-3,8,x)}}
+function diff(){const p=P(),off={rookie:-.35,pro:-.1,allpro:.1,legend:.3}[DIFF]||0,x=clamp(p.dyn/10+off,0,1.15);return{n:'',boost:Math.round(J2(-3,7,x))-(p.ps?3:0),intM:J2(.7,1.7,x),covM:J2(1.15,.74,x),rush:J2(1.25,.78,x),sim:J2(-3,8,x)}}
 function gameTeams(){const u=T(),o=opp(),p=P(),h=(p.sp&&(p.sp.heat||0))||0;let O=o;if(h||p.sp&&p.sp.nem){O=Object.assign({},o,{roster:Object.assign({},o.roster)});for(const k of['CB1','CB2','S1','DE1']){const q=o.roster[k],n=h+(p.sp.nem&&q.id===p.nem.id?4:0);if(!n)continue;const r={};for(const z in q.r)r[z]=clamp(q.r[z]+(z==='spd'?Math.min(2,n):n),20,99);O.roster[k]=Object.assign({},q,{r,s:q.s||(q.s={}),ovr:clamp(q.ovr+n,20,99)})}calcRatings(O)}return[u,O]}
 const nz=v=>({s:{pc:0,pa:0,py:0,ptd:0,pint:0,psk:0,ry:0,ra:0,rtd:0,...v}});
 /** the game up to the moment you come in, played by the man ahead of you */
 function simTo(tm,q1,ck){const s=[0,0];let poss=ri(0,1),open=poss,yard=kickStart();const g={q:1,clock:900};for(let i=0;i<80;i++){if(g.q>q1||g.q===q1&&g.clock<=ck&&poss===0)break;const c={yard,q:g.q,clock:g.clock,qLen:900,sO:s[poss],sD:s[1-poss]},r=simDrive(tm[poss],tm[1-poss],c,null);g.q=c.q;g.clock=c.clock;s[poss]+=r.ptsO;s[1-poss]+=r.ptsD;if(r.ev==='half'){poss=1-open;yard=kickStart();g.q=3;g.clock=900;continue}if(r.ev==='end')return null;if(!r.again)poss=1-poss;yard=r.next}return{q:g.q,clock:Math.max(90,g.clock),su:s[0],so:s[1],yard}}
-function play(){const p=P(),me=p.me,m=match(),t=T(),old=t.roster.QB,sp=p.sp||{};let st=null;if(p.role==='relief'){const[u,O]=gameTeams();for(let i=0;i<6&&!st;i++)st=simTo([u,O],3,ri(200,700));st=st||{q:4,clock:700,su:10,so:13};p.rel=st}
+/** second half of a preseason game: the starter is done and it is your turn */
+const lateIn=()=>{const[u,O]=gameTeams();let st=null;for(let i=0;i<8&&!st;i++)st=simTo([u,O],3,P().rank>1?500:860);return st||{q:3,clock:600,su:7,so:10,yard:28}};
+function play(){const p=P(),me=p.me,m=match(),t=T(),old=t.roster.QB,sp=p.sp||{};let st=null;let lim=0;if(p.role==='pre'){if(isStart())lim=1;else st=lateIn()}
   t.roster.QB=me;calc(t);const[u,O]=gameTeams();p.pre=Object.assign({},me.s);p.preN=nemP()?Object.assign({},(nemP().s=nemP().s||{})):null;
-  startMatch({pro:'QB',diff:diff(),userT:Object.assign({},u),oppT:O,userHome:m.h===season.user,playoff:!!m.playoff||m.label==='',label:m.label,qlen:p.qlen,custom:()=>[],save(){},noObj:1,m:null,st,tod:sp.tod||null,aura:clamp((me.ovr-62)/30,.04,1),onEnd:r=>{t.roster.QB=old;const res=m.h===season.user?{hs:r.su,as:r.so}:{hs:r.so,as:r.su};after(res,m,r);show('hub');renderHub()}})}
-function sim(){const p=P(),me=p.me,m=match(),t=T(),old=t.roster.QB,on=p.role==='start'||p.role==='relief';if(p.role==='start')t.roster.QB=me;calc(t);p.pre=Object.assign({},me.s);p.preN=nemP()?Object.assign({},(nemP().s=nemP().s||{})):null;const[u,O]=gameTeams(),h=m.h===season.user,open=ri(0,1),r=simFrom(h?[u,O]:[O,u],{s:[0,0],q:1,clock:900,qLen:900,poss:open,yard:kickStart(),open,ot:null},!!m.playoff);t.roster.QB=old;after(r,m,{sim:1,on:on&&p.role==='start'})}
+  startMatch({pro:'QB',diff:diff(),userT:Object.assign({},u),oppT:O,userHome:m.h===season.user,playoff:!!m.playoff,lim,label:m.label,qlen:p.qlen,custom:()=>[],save(){},noObj:1,m:null,st,tod:sp.tod||null,aura:clamp((me.ovr-62)/30,.04,1),onEnd:r=>{t.roster.QB=old;const res=m.h===season.user?{hs:r.su,as:r.so}:{hs:r.so,as:r.su};after(res,m,r);show('hub');renderHub()}})}
+function sim(){const p=P(),me=p.me,m=match(),t=T(),old=t.roster.QB,on=p.role==='start'||p.role==='pre',in_=p.role==='pre'?lateIn():null;if(on)t.roster.QB=me;calc(t);p.pre=Object.assign({},me.s);p.preN=nemP()?Object.assign({},(nemP().s=nemP().s||{})):null;const[u,O]=gameTeams(),h=m.h===season.user,open=ri(0,1),r=in_?simFrom(h?[u,O]:[O,u],{s:h?[in_.su,in_.so]:[in_.so,in_.su],q:in_.q,clock:in_.clock,qLen:900,poss:h?0:1,yard:in_.yard,open,ot:null},false):simFrom(h?[u,O]:[O,u],{s:[0,0],q:1,clock:900,qLen:900,poss:open,yard:kickStart(),open,ot:null},!!m.playoff);t.roster.QB=old;after(r,m,{sim:1})}
 const dl=(a,b)=>{const d={};for(const k in a)d[k]=(a[k]||0)-((b||{})[k]||0);return d};
 /** how well you played, 0 to 1, whatever the number of throws */
 const grade=d=>{const n=(d.pa||0)+(d.psk||0);if(!n)return .5;const y=((d.py||0)+20*(d.ptd||0)-45*(d.pint||0)-6*(d.psk||0)+(d.ry||0)*.8+20*(d.rtd||0))/n;return clamp((y-1)/11.5,0,1)};
 const line=d=>{const L=[];if(d.pa)L.push(`${d.pc||0} of ${d.pa}, ${d.py||0} yards`);const t=(d.ptd||0)+(d.rtd||0);if(t)L.push(t+' TD');if(d.pint)L.push(d.pint+(d.pint>1?' picks':' pick'));return L.join(', ')};
 function after(res,m,x){const p=P(),me=p.me,u=season.user,home=m.h===u,us=home?res.hs:res.as,them=home?res.as:res.hs,o=season.teams[home?m.a:m.h],win=us>them,tie=us===them,d=dl(me.s,p.pre),played=(d.pa||0)+(d.ra||0)+(d.psk||0)>0,g=grade(d),was=p.rank,wk=season.week,po=!!m.playoff,td=(d.ptd||0)+(d.rtd||0),R={us,them,win,tie,opp:o.city,oa:o.abbr,oc:o.c1,wk,po,played,line:line(d),d,g,role:p.role,sp:p.sp&&p.sp.k,home,sim:x.sim?1:0,tape:x.tape||null};
+  if(m.pre){const s=p.ps;R.pre=1;R.line=line(d);for(const k in d)s.d[k]=(s.d[k]||0)+d[k];s.g.push(g);s.i++;if(played){const o0=me.ovr,b=Object.assign({},me.r),k=p.focus||'acc';xpAdd('poc',GROW.game*(.4+g)*rate());xpAdd(k,GROW.game*(.2+g)*rate());R.up=SKILLS.filter(q=>me.r[q]>b[q]).map(q=>[q,b[q],me.r[q]]);R.o=[o0,me.ovr];p.trust=clamp(p.trust+(g-.42)*30,0,100);p.fans=clamp(p.fans+(g-.4)*12,0,100)}
+    const wr=p.rank;sortRoom();p.up=p.down=0;R.rank=[wr,p.rank];R.climb=p.rank<wr?1:0;R.h=head(R);p.hs=[R.h,...(p.hs||[])].slice(0,4);p.rep=R;p.beat='report';p.sp0=p.sp;delete p.pre;delete p.preN;save();return R}
   if(played){for(const k in d)if(d[k])me.tot[k]=(me.tot[k]||0)+d[k];me.gp=(me.gp||0)+1;if(p.role==='start'){me.gs=(me.gs||0)+1;if(win)me.wins=(me.wins||0)+1}
     const b=Object.assign({},me.r),o0=me.ovr,k=p.focus||'acc',rt=rate();xpAdd('poc',GROW.game*(.4+g)*rt);xpAdd(k,GROW.game*(.2+g)*rt);R.up=SKILLS.filter(q=>me.r[q]>b[q]).map(q=>[q,b[q],me.r[q]]);R.o=[o0,me.ovr];
     p.trust=clamp(p.trust+(g-.5)*TRUST.grade+(p.role==='start'?(win?TRUST.win:tie?0:TRUST.loss):win?2:0),0,100);p.fans=clamp(p.fans+(g-.42)*9*(p.sp&&p.sp.fansx||1)+(win?1.5:-1.5),0,100);p.dyn=clamp(p.dyn+(p.role==='start'?(win?(us-them>=14?.8:.5):-.6):(g-.5)*.5),0,10);
@@ -126,20 +141,23 @@ function after(res,m,x){const p=P(),me=p.me,u=season.user,home=m.h===u,us=home?r
     // hits add up
     if(!x.sim||p.role==='start')if(Math.random()<.012+.012*(d.psk||0)){me.inj=wpick([[1,4],[2,4],[3,2],[5,1],[8,.4]]);R.inj=me.inj;log('hurt',`Hurt against ${o.city}, out ${me.inj}`)}
     const nq=nemP();if(nq&&p.nem&&season.teams.indexOf(o)===p.nem.t){p.nem.met++;const pk=(nq.s.dint||0)-((p.preN||{}).dint||0);p.nem.pk+=pk;p.nem.td+=(d.ptd||0);R.nem=[d.ptd||0,pk]}}
-  if(me.inj&&!R.inj){me.inj--;if(!me.inj)R.back=1}for(const q of p.room)if(q.inj)q.inj--;if(p.sp&&p.sp.start)p.trust=clamp(p.trust+(g>.5?4:0),0,100);
+  if(me.inj&&!R.inj){me.inj--;if(!me.inj)R.back=1}for(const q of p.room)if(q.inj)q.inj--;
+  // the only way off the bench besides earning it: the man ahead of you goes down
+  if(!po&&was>0&&was<9){const h=starter();if(h!==me&&Math.random()<.045){h.inj=ri(1,6);R.dn=h.name;p.fill=was===1?h.id:0;news('hurt',`${h.name} is hurt, out ${h.inj} week${h.inj>1?'s':''}`)}}
   if(po)playRound(res);else finishWeek(res);
   if(season.champ===u){me.rings=(me.rings||0)+1;log('trophy','Won the title');page('Champions!',R.line||'What a ride',1);R.champ=1;p.fans=clamp(p.fans+15,0,100)}
-  sortRoom();R.rank=[was,p.rank];if(p.up&&was!==0){page(`${ln(me)} takes over`,`The job is his in ${T().city}`,1);log('up','Won the starting job');R.won=1;news('depth',`${me.name} named ${T().city} starter`)}if(p.down){log('down','Lost the starting job');R.lost=1;news('depth',`${T().city} benches ${me.name}`)}
+  sortRoom();R.rank=[was,p.rank];if(p.up&&was!==0&&p.fill){R.fill=1;log('up',`Filled in for ${R.dn}`);news('depth',`${me.name} steps in for ${R.dn}`)}else if(p.up&&was!==0){page(`${ln(me)} takes over`,`The job is his in ${T().city}`,1);log('up','Won the starting job');R.won=1;news('depth',`${me.name} named ${T().city} starter`)}if(p.down){log('down','Lost the starting job');R.lost=1;news('depth',`${T().city} benches ${me.name}`)}
   R.h=R.h0||head(R);p.hs=[R.h,...(p.hs||[])].slice(0,4);p.rep=R;p.unread=1;p.beat='report';p.sp0=p.sp;delete p.pre;delete p.preN;save();return R}
 // never the same headline twice in a row
 const VAR=(L,s)=>{const o=(P().hs||[]);let i=0;while(i<L.length-1&&o.includes(L[(s+i)%L.length]))i++;return L[(s+i)%L.length]};
 function head(R){const C=T().city,me=P().me,n=ln(me),s=R.us*7+R.them*3+R.wk,d=R.us-R.them,sea=T().abbr==='SEA',f=me.name.split(' ')[0];if(R.champ)return'Champions!';if(!R.played)return R.win?VAR([`${C} wins`,`${C} rolls on`],s):R.tie?'All square':VAR([`${C} falls`,`${C} sinks`],s);
+  if(R.pre)return R.g>.75?VAR([`${n} looks ready`,`Who is ${n}?`,`${n} turns heads`],s):R.g>.45?VAR([`${n} gets his chance`,`A look at ${n}`],s):VAR([`Rough night for ${n}`,`${n} has work to do`],s);
   if(R.role==='relief')return R.win&&R.g>.6?VAR([`${n} off the bench!`,`Who is ${n}?`],s):R.g>.6?VAR([`${n} makes his case`,`Give ${n} the ball`],s):VAR([`Tough look for ${n}`,`Not yet, ${n}`],s);
   if(R.win)return R.g>.82?VAR(sea?[`${n} makes waves`,`High tide`,`Catch of the day`,`${n} owns the Sound`]:[`${n} takes over`,`${n} cannot miss`,`All ${n}`],s):d<=3?VAR([`${C} survives`,`${n} by a nose`,'Too close'],s):d>=17?VAR([`${C} rolls`,'Not even close'],s):R.g<.35?'They won anyway':VAR([`${n} gets it done`,`${C} wins`,sea?'Smooth sailing':'One more win'],s);
   if(R.tie)return'All square';return R.d.pint>=2?VAR([`${n} gives it away`,sea?'Lost at sea':'Picked apart'],s):R.g>.7?VAR([`${n} deserved better`,'Not his fault'],s):d>=-3?VAR(['So close','One play short'],s):VAR([`Rough day for ${n}`,sea?`${C} runs aground`:`${C} falls`],s)}
 // ---------- trade deadline ----------
 /** nobody trades a franchise quarterback, or a first-round pick he is still teaching */
-const safe=()=>{const p=P(),me=p.me;return isStart()&&me.ovr>=80&&p.trust>=40||isStart()&&p.trust>=62||me.rd===1&&me.age<=24||season.rec[season.user].w>=7&&isStart()};
+const safe=()=>{const p=P(),me=p.me;return isStart()&&me.ovr>=84||isStart()&&me.ovr>=80&&p.trust>=40||isStart()&&p.trust>=62||me.rd===1&&me.age<=24||season.rec[season.user].w>=7&&isStart()};
 function deadline(){const p=P(),me=p.me,ids=season.teams.map((t,i)=>i),W=i=>season.rec[i].w,sell=shuffle(ids.filter(i=>W(i)<=3)),buy=shuffle(ids.filter(i=>W(i)>=5));let n=0,mine=null;
   for(const s of sell){if(n>=5||!buy.length)break;const a=season.teams[s],ks=['WR1','RB','TE','LT','DE1','LB2','CB1','S1'].filter(k=>{const q=a.roster[k];return q.star&&q.age>=26&&q.ovr>=77&&!(p.nem&&q.id===p.nem.id)});if(!ks.length)continue;const bi=buy.pop(),b=season.teams[bi],k=ks.sort((x,y)=>(a.roster[y].ovr-b.roster[y].ovr)-(a.roster[x].ovr-b.roster[x].ovr))[0];if(a.roster[k].ovr<=b.roster[k].ovr)continue;[a.roster[k],b.roster[k]]=[b.roster[k],a.roster[k]];calcRatings(a);calcRatings(b);const q=b.roster[k];news('trade',`${q.name}, ${q.pos}, traded from ${cn(a)} to ${cn(b)}`,{big:q.ovr>=84?1:0});if(s===season.user)mine=['gone',q,b];if(bi===season.user)mine=['new',q,a];n++}
   seat();
@@ -166,11 +184,18 @@ function offers(){const p=P(),me=p.me,ids=shuffle(season.teams.map((t,i)=>i).fil
   const hm=ids.find(i=>season.teams[i].abbr===p.near);if(hm!=null&&!L.some(x=>x.t===hm))L.push({t:hm,yrs:3,start:me.ovr>season.teams[hm].roster.QB.ovr?1:0,k:'home'});for(const i of ids){if(L.length>=3)break;if(!L.some(x=>x.t===i))L.push({t:i,yrs:2,start:me.ovr>season.teams[i].roster.QB.ovr?1:0,k:'new'})}return L.slice(0,3)}
 function signWith(i){const p=P(),o=p.offers[i],me=p.me;me.yrs=o.yrs;p.offers=null;if(o.t===season.user){p.trust=clamp(p.trust+6,0,100);log('sign',`Stayed in ${T().city}`);return year()}p.next='year';trade(o.t,{start:o.start})}
 function next(){const p=P();if(p.V.end)return retire();if(p.offers){p.beat='offers';return save()}year()}
-function year(){const p=P(),old=season,me=p.me;for(const t of old.teams)for(const k in t.roster)t.roster[k].s={};me.s={};for(const q of p.room)q.s={};fresh(old.user,old.teams,old.year+1);season.pro=p;season.nw=(old.nw||[]).slice(-6);p.yr++;p.V=null;p.sit=0;p.used={};sortRoom();p.up=p.down=0;if(!nemP())nemesis();week()}
+function year(){const p=P(),old=season,me=p.me;for(const t of old.teams)for(const k in t.roster)t.roster[k].s={};me.s={};for(const q of p.room)q.s={};fresh(old.user,old.teams,old.year+1);season.pro=p;season.nw=(old.nw||[]).slice(-6);p.yr++;p.V=null;p.sit=0;p.used={};sortRoom();p.up=p.down=0;if(!nemP())nemesis();isStart()?week():camp()}
 /** hang it up: the wall of front pages, and maybe a whistle one day */
 function retire(){const p=P(),me=p.me;p.beat='legacy';log('laurel','Retired');page('Thank you',`${me.gs||0} starts, ${me.tot.ptd||0} touchdown passes`,1);let L=[];try{L=JSON.parse(localStorage.getItem('gridiron_legacy')||'[]')}catch(e){}L.push({name:me.name,fc:me.fc,num:me.num,y:season.year,rings:me.rings||0,mvp:me.mvp||0,td:me.tot.ptd||0});try{localStorage.setItem('gridiron_legacy',JSON.stringify(L.slice(-8)))}catch(e){}save()}
 function ages(){for(const t of season.teams)for(const k in t.roster){const q=t.roster[k];if(q===P().me||P().room.includes(q))continue;q.age++;if(q.star){const o=q.age<=25?Math.min(q.pot||90,q.ovr+ri(0,6)):q.age<=30?q.ovr+ri(-3,2):q.ovr-ri(1,6);K.setOvr(q,clamp(o,58,98));if(q.age>35&&Math.random()<.5||q.age>38){const n=K.gen(q.pos,ri(66,80),{age:22});n.star=1;n.rk=season.year+1;t.roster[k]=n}}else if(q.age>33||Math.random()<.07){const n=K.gen(q.pos,ri(62,76),{age:22});n.rk=season.year+1;if(n.ovr>72)n.star=1;t.roster[k]=n}else K.setOvr(q,clamp(q.ovr+ri(-3,3),56,78))}for(const t of season.teams)calcRatings(t);seat()}
-function loaded(){const p=P();const n=season.teams[season.user].roster;for(const t of season.teams)for(const k in t.roster)if(!t.roster[k].s)t.roster[k].s={};n.QB=starter();calc(T())}
+/** who a man is to you, in a few words, and the longer story when you tap him */
+const POSN={QB:'Quarterback',RB:'Running back',WR:'Receiver',TE:'Tight end',OL:'Lineman',DL:'Pass rusher',LB:'Linebacker',CB:'Cornerback',S:'Safety'};
+function who(x){const p=P(),me=p.me,r=room(),i=r.findIndex(q=>q.id===x.id&&q.name===x.name);if(i>=0){const q=r[i],a=!q.inj&&i<r.indexOf(me);return{q,sub:`${T().city} quarterback, ${q.inj?`out ${q.inj} week${q.inj>1?'s':''}`:a?'ahead of you':'behind you'}`,txt:q.lbl==='mentor'?`He has seen it all. He would rather teach you than fight you.`:q.kid?`${T().city} drafted him to replace you one day.`:a?`Same team, same position. Only one of you can play.`:'He is waiting for you to slip.'}}
+  for(let t=0;t<32;t++)for(const k in season.teams[t].roster){const q=season.teams[t].roster[k];if(q.id!==x.id||q.name!==x.name)continue;const c=cn(season.teams[t]),pn=POSN[q.pos]||q.pos;if(p.nem&&q===nemP()){const A=season.teams[t],B=T(),tw=A.conf===B.conf&&A.div===B.div;return{q,t,nem:1,sub:`${c} ${pn.toLowerCase()}, your rival`,txt:p.nem.why,tw}}
+    return t===season.user?{q,t,sub:`Your ${pn.toLowerCase()}`,txt:q.pos==='WR'?'Your number one target. Keep him happy and keep him open.':'He is on your side.'}:{q,t,sub:`${c} ${pn.toLowerCase()}`,txt:q.pos==='DL'?'He lines up on the edge and comes straight for you this week.':q.pos==='CB'?'He covers your best receiver this week.':'You see him this week.'}}return null}
+/** what an answer does, said plainly */
+const fx=ops=>(ops||[]).map(o=>o[0]==='heat'?'They play harder':o[0]==='fans'?`Aura ${o[1]>0?'up':'down'}`:o[0]==='trust'?`Coach ${o[1]>0?'likes it':'hates it'}`:o[0]==='xp'?`${SK[o[1]]} up`:'').filter(Boolean).join(', ');
+function loaded(){const p=P();for(const t of season.teams)for(const k in t.roster)if(!t.roster[k].s)t.roster[k].s={};if(p.yr===1&&!season.week&&!p.ps&&!p.psd&&['coach','drill','game'].includes(p.beat))camp();if(p.role==='relief')p.role='sit';if(p.nem&&!p.nem.why){const q=nemP();if(q)p.nem.why=grudge(q);else nemesis()}if(p.sp&&p.sp.start)delete p.sp.start;const n=season.teams[season.user].roster;for(const t of season.teams)for(const k in t.roster)if(!t.roster[k].s)t.roster[k].s={};n.QB=starter();calc(T())}
 // ================= ON THE FIELD =================
 let tm=null,fT=0;const later=(f,ms)=>{const g=G;clearTimeout(tm);if(G&&G.fast)return f();tm=setTimeout(()=>{if(G===g)f()},ms)};
 const clear=()=>{clearTimeout(tm);bar()};
@@ -180,8 +205,10 @@ const note=h=>{const m={Punt:'cut',Intercepted:'x',Fumble:'x',Turnover:'x',Halft
 function theirs(){G.ents=[];G.engs=[];G.carrier=null;G.ball=null;G.phase='idle';hint('');const c={yard:G.yard,q:G.c.q,clock:G.c.clock,qLen:G.c.qLen,sO:G.so,sD:G.su,dto:0},r=simDrive(Object.assign({},G.oppT,{off:G.oppT.off+(G.simB||0)}),G.userT,c,null);G.c.q=c.q;G.c.clock=c.clock;G.so+=r.ptsO;G.su+=r.ptsD;updateBoard();
   const t=r.ptsO>=6?['star','Touchdown']:r.ptsO===3?['kac','Field goal']:r.ptsD===7?['trophy','Pick six']:r.ptsD===2?['defn','Safety']:/Intercept/i.test(r.result||'')?['hnd','We picked it']:/Fumble/i.test(r.result||'')?['hnd','We got the fumble']:/downs/i.test(r.result||'')?['defn','4th down stop']:/Missed/.test(r.result||'')?['x','Missed kick']:/Punt/.test(r.result||'')?['cut','Punt']:null;
   if(t)G.plog.push({i:t[0],t:t[1],w:'O',g:!(r.ptsO>0)});later(()=>endPossession('O',r),G.phase==='idle'?250:600)}
+// a starter plays one quarter of a preseason game, then sits
+function rested(){const p=P(),q=p.room[0]||P().me;G.userT=Object.assign({},G.userT,{roster:Object.assign({},G.userT.roster,{QB:Object.assign({},q,{s:{}})})});simRest()}
 /** what you missed while you sat down, and the ball is yours again */
-function drive(){G.phase='idle';G.ents=[];updateBoard();bar();const L=G.plog.splice(0).slice(-4),u=G.userT,o=G.oppT;if(G.fast){G.carded=1;return userDrive()}const ov=$('#ov');ov.className='ov dcrd';const I=n=>`<svg class="ic" viewBox="0 0 512 512"><path d="${ICON[n]||ICON.star}"/></svg>`;
+function drive(){if(G.lim&&G.c.q>G.lim)return rested();G.phase='idle';G.ents=[];updateBoard();bar();const L=G.plog.splice(0).slice(-4),u=G.userT,o=G.oppT;if(G.fast){G.carded=1;return userDrive()}const ov=$('#ov');ov.className='ov dcrd';const I=n=>`<svg class="ic" viewBox="0 0 512 512"><path d="${ICON[n]||ICON.star}"/></svg>`;
   ov.innerHTML=`<div class="clip dc" style="--c1:${u.c1}"><div><p class="dc-s"><span>${esc(u.abbr)}</span><b>${G.su}</b><em>${G.so}</em><span style="color:${o.c1}">${esc(o.abbr)}</span></p>${L.length?`<div class="dc-l">${L.map(x=>`<span class="${x.g===false?'bad':''}" style="--c:${x.w==='O'?o.c1:u.c1}">${I(x.i)}<b>${esc(x.t)}</b></span>`).join('')}</div>`:''}<div class="acts"><button class="nb go" id="dcGo">${I('play')}<b>Take the field</b></button></div></div></div>`;
   $('#dcGo').onclick=()=>{hideOv();G.carded=1;userDrive()}}
 function pat(){const k=G.userT.roster.K,ok=Math.random()<clamp(.9+(k.ovr-75)*.003,.85,.99);G.plog.push({i:'star',t:'Touchdown',w:'U'});stat(k,'xpa');if(ok){stat(k,'xpm');G.su++}updateBoard();later(()=>endPossession('U',{ev:G.evAfter,next:kickStart()}),500)}
@@ -214,4 +241,4 @@ function drillNext(){const D=G.drill,Z=DR[D.k];if(G.result&&D.i){const r={kind:G
   if(D.i>=D.n){const f=D.done,s=D.ok/D.n;document.body.classList.remove('drill');clear();G=null;hideOv();try{SND.crowdOff()}catch(e){}return f(s)}
   D.i++;dots();Object.assign(G,{pending:0,down:1,poss:'U',yard:ri(28,45),timeouts:0,dblitz:false,phase:'pre',ball:null,carrier:null,result:null,engs:[],mv:null,tk:null,celeb:null,play:null,cool:{}});G.fd=G.yard+10;G.c.q=1;G.c.clock=G.c.qLen;G.dcall=pick(Z.call);setupFormation();alignShell();updateBoard();{const n=pick(Z.plays);choosePlay('pass',PASS.find(p=>p.n===n))};hint('');const g=G;if(G.fast)return snap();clearTimeout(tm);tm=setTimeout(()=>{if(G===g&&G.phase==='set')snap()},1500)}
 function dots(){const D=G.drill,b=$('#callbar');b.className='dots';b.innerHTML=`<b>${DR[D.k].n}</b>`+Array.from({length:D.n},(_,i)=>`<i class="${D.res[i]===true?'ok':D.res[i]===false?'no':i===D.i-1?'now':''}"></i>`).join('')}
-return{P,T,make,draftDay,begin,week,focus,answer,drilled,drill,drillNext,DR,go:play,sim,after,room,starter,isStart,goal,score,chart,match,opp,atHome,nemP,endSeason,next,signWith,landed,trade,retire,loaded,BUILDS,HOMES,SKILLS,SK,GEARLV,auto,theirs,drive,pat,call,use,bar,snapped,film,done:play_,clear,line,ln,safe,deadline,sortRoom,depthPO,news}})();
+return{P,T,make,draftDay,begin,week,focus,answer,drilled,drill,drillNext,DR,go:play,sim,after,room,starter,isStart,goal,score,chart,match,opp,atHome,nemP,endSeason,next,signWith,landed,trade,retire,loaded,BUILDS,HOMES,SKILLS,SK,GEARLV,auto,theirs,drive,pat,call,use,bar,snapped,film,done:play_,clear,line,ln,safe,deadline,sortRoom,depthPO,news,skip,opened,who,fx,camp,POSN}})();

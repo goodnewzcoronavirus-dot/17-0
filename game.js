@@ -555,7 +555,7 @@ function startMatch(o){try{dfxClose()}catch(e){}hideOv();
   
   const win=Math.random()<.5;G.openRecv=win?'U':'O';G.poss=G.openRecv;G.yard=kickStart();
   // playing one man's career: you are him and nobody else. o.st drops you into a game already going
-  if(o.pro){G.pro=o.pro;G.plog=[];G.tod=o.tod;G.aura=o.aura;G.skipIntro=!!o.st||!!o.drill;if(o.drill)G.drill=o.drill;if(o.st){Object.assign(G.c,{q:o.st.q,clock:o.st.clock*qLen/900});G.su=o.st.su;G.so=o.st.so;G.poss='U'}}
+  if(o.pro){G.pro=o.pro;G.plog=[];G.tod=o.tod;G.aura=o.aura;G.lim=o.lim||0;G.skipIntro=!!o.st||!!o.drill;if(o.drill)G.drill=o.drill;if(o.st){Object.assign(G.c,{q:o.st.q,clock:o.st.clock*qLen/900});G.su=o.st.su;G.so=o.st.so;G.poss='U'}}
   show('game');updateBoard();hint('');
   const away=o.userHome?o.oppT:o.userT,home=o.userHome?o.userT:o.oppT;
   playIntro(()=>{
@@ -1645,7 +1645,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231180814';
+const M3V='20261231182328';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -2051,7 +2051,7 @@ addEventListener('orientationchange',()=>setTimeout(()=>{phoneCheck();scrollTo(0
 phoneCheck();
 document.body.classList.toggle('standalone',STANDALONE);
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
-{let lastT=0;document.addEventListener('touchend',e=>{const n=performance.now();if(n-lastT<320&&!e.target.closest('input,textarea,select,button'))e.preventDefault();lastT=n},{passive:false})}
+{let lastT=0;document.addEventListener('touchend',e=>{const n=performance.now();if(n-lastT<320&&!e.target.closest('input,textarea,select,button,.m-n'))e.preventDefault();lastT=n},{passive:false})}
 const SAVEKEYS=()=>{const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('gridiron_'))ks.push(k)}}catch(e){}return ks};
 function saveBlob(){const o={app:'gridiron-retro',v:1,at:new Date().toISOString(),keys:{}};for(const k of SAVEKEYS())o.keys[k]=localStorage.getItem(k);return JSON.stringify(o)}
 async function exportSave(){const data=saveBlob(),name='gridiron-save-'+new Date().toISOString().slice(0,10)+'.json';
