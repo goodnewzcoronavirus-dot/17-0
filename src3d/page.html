@@ -13,6 +13,7 @@
 <title>17&amp;0</title>
 <link rel="stylesheet" href="app.css?v=__V__">
 <link rel="stylesheet" href="career.css?v=__V__">
+<link rel="stylesheet" href="player.css?v=__V__">
 </head>
 <body>
 <section id="title" class="screen">
@@ -20,6 +21,7 @@
   <div class="tcol">
     <div class="mark"><b>17&amp;0</b><span>First-person franchise football</span></div>
     <nav class="tnav">
+      <button class="btn big" id="bPro">Player</button>
       <button class="btn primary big hidden" id="bCont">Continue</button>
       <button class="btn big" id="bNew">New career</button>
       <button class="btn big" id="bPrac">Practice</button>
@@ -69,7 +71,7 @@
 
 <section id="setup" class="screen hidden"></section>
 
-<section id="hub" class="screen hidden"><div id="car"></div><div class="wrap" id="hubOld">
+<section id="hub" class="screen hidden"><div id="car"></div><div id="pro" class="hidden"></div><div class="wrap" id="hubOld">
   <div id="hubHead"></div>
   <div class="hubcols"><div id="hubAction" class="action"></div>
   <div class="hubmain"><div class="tabs" id="tabs"></div><div class="tabbody" id="tabBody"></div></div></div>
@@ -93,7 +95,7 @@
     </div>
     <div id="pracBar"><button class="btn" id="pracX">Done</button></div>
     <div id="toast" class="toast" aria-live="polite"></div>
-    <div id="hint"></div><div id="keys"></div>
+    <div id="callbar" class="hidden"></div><div id="hint"></div><div id="keys"></div>
     <div id="ov" class="ov hidden"></div>
   </div>
   <div id="tc" class="tc hidden"><div id="jzone"></div><div id="joy"><div id="knob"></div></div><div id="tbtns"></div><div id="tmini"></div></div>
@@ -117,6 +119,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});se
 <script src="icons.js?v=__V__"></script>
 <script src="career.js?v=__V__"></script>
 <script src="careerui.js?v=__V__"></script>
+<script src="news.js?v=__V__"></script>
+<script src="player.js?v=__V__"></script>
+<script src="playerui.js?v=__V__"></script>
 <script src="ui.js?v=__V__"></script>
 </body>
 </html>

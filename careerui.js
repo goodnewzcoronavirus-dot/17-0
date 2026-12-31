@@ -26,13 +26,13 @@ function top(){const t=me(),C=c(),cu=K.capUsed(),f=C.fans,k=f<34?'low':f<67?'mid
    <div class="m-n">${ic('off')}<b>${t.off}</b><span>Offense</span></div><div class="m-n">${ic('defn')}<b>${t.def}</b><span>Defense</span></div>
    <div class="m-f ${k}" role="img" aria-label="Fans ${Math.round(f)} percent"><span class="crowd"><i style="width:${Math.max(4,f)}%"></i></span><span>Fans</span></div>
    <div class="m-n">${ic('coin','gold')}<b>${C.cr}</b><span>Credits</span></div><div class="m-n${cu>K.capMax()?' red':''}">${ic('cap')}<b>${Math.round(cu)}<em>/${K.capMax()}</em></b><span>Cap</span></div></header>`}
-const TABS=[['week','game','Game'],['team','players','Players'],['office','office','Office'],['league','league','League'],['menu','menu','Menu']];
+const TABS=[['week','game','Game'],['team','players','Players'],['office','office','Office'],['news','mega','News'],['league','league','League'],['menu','menu','Menu']];
 function frame(body,flow,cl=''){const C=c(),up=C.stars.some(p=>p.up),r=q('#car');
   r.innerHTML=top()+`<div class="body${flow?' flow':''}">${flow?'':`<nav class="nav">${TABS.map(([k,i,n])=>`<button class="${k===tab?'on':''}" data-t="${k}"${k===tab?' aria-current="page"':''}>${ic(i)}<b>${n}</b>${k==='team'&&up?`<span class="bdg up">${ic('up')}</span>`:''}</button>`).join('')}</nav>`}<main class="pg ${cl}">${body}</main></div>`;
   r.style.cssText=tint(me());on('#car [data-t]',e=>{if(e.dataset.t==='menu')return renderTitle();tab=e.dataset.t;fsel=null;hub();scrollTo(0,0)});on('#car [data-p]',e=>openP(+e.dataset.p))}
 function hub(){const has=season&&season.car;q('#car').classList.toggle('hidden',!has);q('#hubOld').classList.toggle('hidden',!!has);if(!has)return false;const C=c();
   if(C.rep&&!C.rep.seen)report();else if(C.meet&&C.meet.length)meet();else if(C.stage==='review')review();else if(C.stage==='sign')signing();else if(C.stage==='draft')draftUI();else if(C.stage==='fa')freeAg();
-  else({week,team,office,league:leagueUI})[tab]();if(sheet!=null)openP(sheet);return true}
+  else({week,team,office,news:newsUI,league:leagueUI})[tab]();if(sheet!=null)openP(sheet);return true}
 // ---------- meeting a player, one at a time ----------
 function meet(){const C=c(),[id,kick]=C.meet[0],nxt=()=>{C.meet.shift();save();hub();scrollTo(0,0)};
   if(id===0){frame(`<h1 class="hd c">Meet the team</h1><div class="lineup">${C.stars.slice().sort((a,b)=>b.ovr-a.ovr).map(p=>fig(p)).join('')}</div><div class="end">${nb('ok','Ready','id="mGo"',{go:1})}</div>`,1);return on('#mGo',nxt)}
@@ -111,6 +111,7 @@ function tradeList(){const C=c();if(!C.offers)K.market();frame(hdr('Trades',ic3(
 function staffList(){const C=c(),one=(s,x,b,cur)=>`<div class="ch ${cur?'cur':''}">${ic(x.tr==='scout'?'bin':x.tr==='teacher'?'teacher':x.tr==='healer'?'healer':x.tr==='loved'?'loved':x.tr==='crowd'?'crowd':'coach')}<b>${esc(x.name.split(' ')[1])}</b><span>${x.tr?K.TRAIT[x.tr].n:'Coach'}</span>${st(x.st)}${b}</div>`;
   frame(hdr('Coaches','',back)+['oc','dc'].map(s=>`<div class="chs"><div class="ch-s">${ic(s==='oc'?'off':'defn')}<b>${s==='oc'?'Offense':'Defense'}</b></div>${one(s,C[s],nb('ext',`Extend ${C[s].yrs}+1`,`data-ce="${s}"`,{c:K.coachExt(C[s]),dis:C.cr<K.coachExt(C[s])}),1)}${C.mkt[s].map((x,i)=>one(s,x,nb('fa','Hire',`data-h="${s}${i}"`,{c:K.coachCost(x),dis:C.cr<K.coachCost(x)}))).join('')}</div>`).join(''));
   wireBack();on('#car [data-ce]',e=>{K.extendCoach(e.dataset.ce);hub()});on('#car [data-h]',e=>{K.hire(e.dataset.h.slice(0,2),+e.dataset.h[2]);hub()})}
+const newsUI=()=>{frame(NEWS.html(),0,'nw');NEWS.wire(q('#car'),newsUI)};
 // ---------- league ----------
 function leagueUI(){const T=[['standings','league','Standings',stand],['schedule','cal','Schedule',sched],['leaders','mvp','Leaders',lead],['history','trophy','History',hist]];if(season.po)T.push(['playoffs','laurel','Playoffs',poUI]);const t=T.find(x=>x[0]===lg)||T[0];
   frame(`<div class="ltabs">${T.map(([k,i,n])=>nb(i,n,`data-l="${k}"`,{cl:k===t[0]?'on':''})).join('')}</div><div class="lg">${t[3]()}</div>`);on('#car [data-l]',e=>{lg=e.dataset.l;hub()})}
