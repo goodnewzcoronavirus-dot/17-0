@@ -14,7 +14,7 @@ export class Post{
         if(sb+length(mv)>.0015){col=vec3(0.);float j=h(gl_FragCoord.xy+uT);for(int i=0;i<7;i++){float k=(float(i)+j)/7.-.5;vec2 u=uv+c*k*sb*smoothstep(.02,.32,r2)*2.+mv*k*smoothstep(.0,.5,.35+r2);col+=texture2D(t,u).rgb;}col/=7.;}
         else col=texture2D(t,uv).rgb;
         // eyes on one man: the edges of what you see go a touch soft
-        if(uFoc.z>.02){float dd=length((uv-uFoc.xy)*vec2(uR.x/uR.y,1.15)),k=smoothstep(.20,.80,dd)*uFoc.z;if(k>.03){vec3 s=vec3(0.);float a0=h(gl_FragCoord.xy)*6.283;for(int i=0;i<7;i++){float a=a0+float(i)*2.399,q=sqrt((float(i)+.5)/7.)*k*.0052;s+=min(texture2D(t,uv+vec2(cos(a)*uR.y/uR.x,sin(a))*q).rgb,vec3(3.));}col=mix(col,s/7.,min(1.,k*2.));}}
+        if(uFoc.z>.02){float dd=length((uv-uFoc.xy)*vec2(uR.x/uR.y,1.15)),k=smoothstep(.20,.80,dd)*uFoc.z;float li=1.+uFoc.z*(.75*exp(-dd*dd*34.)-.30*smoothstep(.15,.9,dd));col*=li;if(k>.03){vec3 s=vec3(0.);float a0=h(gl_FragCoord.xy)*6.283;for(int i=0;i<7;i++){float a=a0+float(i)*2.399,q=sqrt((float(i)+.5)/7.)*k*.0052;s+=min(texture2D(t,uv+vec2(cos(a)*uR.y/uR.x,sin(a))*q).rgb,vec3(3.));}col=mix(col,s/7.*li,min(1.,k*2.));}}
         float ca=.0007+uHit*.0025; col.r=mix(col.r,texture2D(t,uv+c*ca*2.).r,.7);col.b=mix(col.b,texture2D(t,uv-c*ca*2.).b,.7);
         col+=texture2D(b1,uv).rgb*.16+texture2D(b2,uv).rgb*.13;
         col*=uExp; col=film(col*1.02); float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,uSat*(1.-uDead*.55)); col=mix(col,col*col*(3.-2.*col),.10);

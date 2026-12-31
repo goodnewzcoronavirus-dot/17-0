@@ -104,3 +104,4 @@ button,select,.tab,.card,.team{touch-action:manipulation}body{-webkit-user-selec
 #vPan label{display:grid;grid-template-columns:96px minmax(0,1fr) 52px;align-items:center;gap:10px;min-height:44px;font-size:17px}#vPan input{width:100%;min-height:36px;margin:0;touch-action:none}#vPan output{text-align:right;font-variant-numeric:tabular-nums}#vPan>div{display:flex;gap:8px;margin-top:4px}#vPan .btn{flex:1}
 #stage:has(.ov:not(.hidden)) #vBtn,#stage:has(.ov:not(.hidden)) #vPan{display:none}
 #vBtn:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+body.viewing .tc,body.viewing .tc *{pointer-events:none!important}

@@ -1584,7 +1584,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20261231000720';
+const M3V='20261231002602';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -1650,7 +1650,7 @@ function syncTouch(){
   if(ph==='set'){if(G.draw)btns=[{a:'cancel',l:'Cancel',i:'\u2715',pri:1}];else{const sec=[{a:'pb',l:'Plays',i:'\u2630'},{a:'aud',l:'Audible',i:'\u21C4'}];if(G.drawn)sec.push({a:'save',l:'Save',i:'\u2193'});
       btns=[{a:'snap',l:'SNAP',i:'\u25B6',pri:1},...sec.map((b,j)=>({...b,...SLOT(arc[j],118,60)}))];}}
   else if(passing){if(G.play.rpo&&G.t<G.play.rpoT)btns=[{a:'give',l:'GIVE',i:'\u21E2',pri:1,s:74}]}
-  else if(ph==='run'&&c&&!G.demo)btns=[{a:'lookb',l:'LOOK BACK',i:'\u21A9',pri:1,s:74}];// 3D: swipe for moves, hold to look over your shoulder
+  else if(ph==='run'&&c&&!G.demo)btns=G.runT>.35?[{a:'lookb',l:'LOOK BACK',i:'\u21A9',pri:1,s:60,px:-34,py:-206}]:[];// 3D: swipe for moves, hold to look over your shoulder
   else if(ph==='run'&&c){
     if(!G.traffic){const CX=-72,CY=-92,SP=40,SZ=52;btns=[
       {a:'mv:hurdle',l:'Hurdle',i:mvSVG('hurdle'),mvb:1,x:CX,y:CY-SP,s:SZ},
