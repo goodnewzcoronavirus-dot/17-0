@@ -12,7 +12,7 @@ q.value=S('gridiron_3dq','1')||'1';q.onchange=()=>{W('gridiron_3dq',q.value);if(
 t.value=S('gridiron_tod');const tod=()=>{M3D.tod=t.value||undefined};tod();t.onchange=()=>{W('gridiron_tod',t.value);tod()};
 l.value=S('gridiron_league','current');l.onchange=()=>W('gridiron_league',l.value);
 // how you throw: same three choices in practice and behind the View button
-{const T=[['flick','Flick'],['pull','Pull back'],['touch','Touch']],cur=()=>S('gridiron_throw','flick')||'flick',paint=()=>all('[data-throw] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur()));
+{const T=[['draw','I look around'],['reads','Eyes do the reads']],cur=()=>S('gridiron_throw','draw')==='reads'?'reads':'draw',paint=()=>all('[data-throw] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur()));
 all('[data-throw]').forEach(h=>{h.innerHTML=T.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();W('gridiron_throw',b.dataset.v);if(M3D.throwStyle)M3D.throwStyle(b.dataset.v);try{localStorage.removeItem('gridiron_passn')}catch(_){}pTips=0;paint()}});paint();
 for(const e of['pointerdown','touchstart','touchend','click'])$('#pracBar').addEventListener(e,x=>x.stopPropagation());$('#bPrac').onclick=practice;$('#pracX').onclick=pracEnd}
 let from='title';$('#bSet').onclick=()=>show('settings');$('#setBack').onclick=renderTitle;$('#selBack').onclick=renderTitle;
