@@ -194,7 +194,11 @@ function reach(a,b,w){if(!b)return null;const d=nrm(sub(b.b.P[0],a.b.P[0])),sd=n
 const RIDE={tuckR:[[-.185,-.235,.165],[-.12,.32,.94],[-.9,.3,.1]],tuckL:[[.185,-.235,.165],[.12,.32,.94],[.9,.3,.1]],hold:[[-.075,-.055,.32],[.72,.60,.18],[0,.2,-1]],load:[[-.115,.045,.30],[.62,.72,.12],[0,.2,-1]],gun:[[.0,-.33,.40],[.9,.2,0],[0,0,-1]],give:[[.16,-.34,.36],[.8,.1,.5],[0,1,0]]};
 // when you are the quarterback the ball rides high in both hands, low and to the right of what you see
 const inEyes=a=>V.mode==='fp'&&V.who==='QB'&&a===S.act.QB&&V.eye;
+const running=a=>V.mode==='fp'&&!V.out&&V.eye&&a.role===V.who&&G.phase==='run'&&!a.rag&&!M.noEyes;
+// a spot in front of the runner's eyes: right, down, forward, moving with the stride
+function atEyes(a,rx,dn,fw){const y=V.hd??V.yaw,f=[Math.cos(y),0,Math.sin(y)],rt=[-Math.sin(y),0,Math.cos(y)],e=V.eye;return[e[0]+(a.mx||0)+f[0]*fw+rt[0]*rx,e[1]-dn,e[2]+(a.mz||0)+f[2]*fw+rt[2]*rx]}
 function rideAt(a,k){const r=RIDE[k],q=a.b.W[R.ix.chest];
+  if((k==='tuckR'||k==='tuckL')&&running(a)){const sg=k==='tuckR'?1:-1,p_=a.ph/32*4*PI,g=cl(a.sp/7,0,1),y=V.hd??V.yaw,f=[Math.cos(y),0,Math.sin(y)],rt=[-Math.sin(y),0,Math.cos(y)];return{p:atEyes(a,sg*(.205+.012*Math.sin(p_/2)*g),.262+.022*Math.sin(p_)*g,.37+.018*Math.cos(p_/2)*g),ax:nrm([f[0]*.80-rt[0]*sg*.42,.52,f[2]*.80-rt[2]*sg*.42]),lc:[-f[0]*.3,.9,-f[2]*.3]}}
   if(k==='load'&&inEyes(a)){const y=V.yaw,f=[Math.cos(y),0,Math.sin(y)],sd=[Math.sin(y),0,-Math.cos(y)],e=[V.eye[0]+(a.mx||0),V.eye[1],V.eye[2]+(a.mz||0)],bob=.006*Math.sin(S.tm*2.1),u=-.262+bob;return{p:[e[0]+f[0]*.50-sd[0]*.155,e[1]+u,e[2]+f[2]*.50-sd[2]*.155],ax:nrm([f[0]*.55-sd[0]*.35,.62,f[2]*.55-sd[2]*.35]),lc:[-f[0],.25,-f[2]]}}
   return{p:chestPt(a,...r[0]),ax:nrm(qrot(q,r[1])),lc:qrot(q,r[2])}}
 function ballHands(a,k){const r=rideAt(a,k==='gun'?'gun':k),q=a.b.W[R.ix.chest],f=qrot(q,[0,0,1]),up=qrot(q,[0,1,0]),sd=qrot(q,[1,0,0]);
@@ -205,6 +209,8 @@ function pocketHands(a){return{R:{p:chestPt(a,-.10,-.12,.27),w:.9},L:{p:chestPt(
 const MVL={juke:'juke',spin:'spin',hurdle:'hurdle',stiff:'stiff'};
 function carry(e,a,s,dt){const side=a.tuck||(a.tuck='R'),r=rideAt(a,'tuck'+side),q=a.b.W[R.ix.chest],sg=side==='R'?-1:1,up=qrot(q,[0,1,0]),f=qrot(q,[0,0,1]),sd=qrot(q,[1,0,0]);
   s.hands={[side]:{p:add(r.p,add(mul(r.ax,.115),add(mul(up,-.035),mul(sd,sg*.035)))),w:.97,k:16,f:60,q:a.b.handQ(side,nrm(add(mul(up,.75),add(mul(f,.25),mul(sd,-sg*.45)))),nrm(add(mul(f,-.85),mul(sd,-sg*.35))))}};s.grip={[side]:[.55,.4,.08]};
+  if(running(a)&&a.sp>1.2){ // the free arm drives: hand up in front of your chin, then gone behind you
+    const o=side==='R'?'L':'R',so=o==='R'?1:-1,p_=a.ph/32*2*PI+(o==='R'?PI:0),c_=Math.sin(p_),g=cl(a.sp/6,0,1);s.hands[o]={p:atEyes(a,so*(.235-.05*Math.max(0,c_)),.40-.19*c_*g,.34+.20*c_*g),w:.92*g,k:16,f:60,mv:1};s.grip[o]=[.55,.5,.2];s.hands[side].mv=1}
   const m=G.mv,on=m&&G.phase==='run'&&G.runT-m.t0<=MV[m.type]+.25,k=on?cl((G.runT-m.t0)/MV[m.type],0,1.6):0;
   if(on&&a.mvd!==m){a.mvd=m;if(m.type==='hurdle')a.play('hurdle',{from:7,to:30,sp:1.15/ .74*.74,in:22,out:10});if(m.type==='spin'){a.spin0=a.yaw;a.play((m.dir>0)?'spinB':'spinA',{from:6,to:34,sp:1.9,in:18,out:12,mask:null})}AUDI.me('gm_cut',.9);AUDI.me('gm_effort',.45)}
   if(on&&m.type==='juke'){const d=m.dir>0?1:-1,fw=[Math.cos(0),0];s.leanZ=(k<.42?-.30:.34)*d;s.low=.12*Math.sin(cl(k,0,1)*PI)}
@@ -231,7 +237,32 @@ function events(dt){const ph=G.phase;S.rags=S.rags.filter(r=>r.a.rag===r);
     if(a.step&&a.sp>4.5&&!a.rag){const cut=Math.hypot(a.ax||0,a.az||0)>9;divot(a.x,a.z,cut?7:Math.random()<.35?2:0,[-a.vx,-a.vz],cut?1:.5);if(cut)scuff(a.x,a.z,.4,.14)}}
   if(ph==='pre'||ph==='set'){if(S.ents!==G.ents){S.ents=G.ents;S.rags=[];for(const e of G.ents){const a=S.act[e.role];a.reset(X(e),Z(e),e.side==='O'?PI/2:-PI/2);a.off=[0,0];a.tuck=null;a.up=0;a.thr=null;a.vis=true;a.o[11]=cl(.15+(G.c.q-1)*.2,0,1);PP.setAct(a.row,a.o)}}}}
 // ================= CAMERA: your eyes =================
-function who(){const ph=G.phase;if(!G.ents.length)return'';const run=G.play&&G.play.kind==='run'&&G.play.run!=='sneak';if(ph==='pre'||ph==='set'||ph==='live')return run?'RB':'QB';if(ph==='air'){const b=G.ball;if(!b.rv&&b.rec&&!M.noEyes&&b.t>.24&&Math.hypot(b.x1-b.x0,b.y1-b.y0)>7&&ballCT(b)-b.t<.52)b.rv=b.rec.role;return b.rv||'QB'}if((ph==='run'||ph==='tackle')&&G.carrier&&G.carrier.side==='O')return G.carrier.role;return V.who||'QB'}
+const FL=()=>V.fl;
+function lookQ(p,at){const m=new T.Matrix4().lookAt(new T.Vector3(...p),new T.Vector3(...at),new T.Vector3(0,1,0));return new T.Quaternion().setFromRotationMatrix(m)}
+const ez=k=>{k=cl(k,0,1);return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};
+// where the outside camera is right now, and how much of the picture it has (1 all of it, 0 you are back behind somebody's eyes)
+function flight(dt){const ph=G.phase,b=G.ball;let F=V.fl;
+  if(ph==='air'&&b&&!M.noEyes&&(!F||F.b!==b)&&S.rel){if(b.rt==null)b.rt=b.t;const hot=G.qbHit?b.t<G.qbHit.t+.42:G.ents.some(d=>d.side==='D'&&d.rush&&d.down<=0&&Math.hypot(d.x-G.qb.x,d.y-G.qb.y)<2.6)&&b.t<.5;
+    if(b.t>b.rt+.05&&!hot){const D=Math.hypot(b.x1-b.x0,b.y1-b.y0)*YD,u=[(b.x1-b.x0)*YD/D,0,(b.y1-b.y0)*YD/D];F=V.fl={b,D,u,in:0,st:'fly',sd:0,p:null,at:null}}}
+  if(!F)return null;
+  if(['pre','set','live'].includes(ph)){V.fl=null;V.fade=.9;V.snap=1;V.lastC=null;return null}
+  const u=F.u,rt=[-u[2],0,u[0]];
+  if(F.st==='fly'){F.in=Math.min(1,F.in+dt/.30);
+    const c=F.b,CT=ballCT(c),f=cl(c.t/c.T,0,1),left=ph==='air'?CT-c.t:0,x1=(c.cx??c.x1)*YD,z1=(c.cy??c.y1)*YD,P=[x1,1.3,z1];
+    // stand on the side with nobody in the way
+    if(!F.sd){let s_=0;for(const d of G.ents){if(d===c.rec||d.down>0)continue;const dx=d.x*YD-x1,dz=d.y*YD-z1,l=Math.hypot(dx,dz);if(l<6)s_+=(dx*rt[0]+dz*rt[2])/(l+.6)*(d.side==='D'?1:.5)}F.sd=s_>0?-1:1}
+    const B=S.bp,w=sm(.52,.03,left),near=Math.hypot(B[0]-F.b.x0*YD,B[2]-F.b.y0*YD),bk=Math.min(2.5,near*.9+.1);
+    const chase=[B[0]-u[0]*bk-rt[0]*-F.sd*.35,Math.max(1.5,B[1]+.38),B[2]-u[2]*bk+rt[2]*F.sd*.35],set=[P[0]-u[0]*2.6+rt[0]*F.sd*1.7,1.86,P[2]-u[2]*2.6+rt[2]*F.sd*1.7];
+    F.p=lerp3(chase,set,w);
+    // the ball never leaves the picture: look past it at the man, but only as far as it stays in frame
+    {const db=nrm(sub(B,F.p)),dp=nrm(sub(P,F.p)),an=Math.acos(cl(dot(db,dp),-1,1)),k=an>.001?Math.min(.72,.30/an):.62,d=nrm(lerp3(db,dp,mix(k,.55,w)));F.at=add(F.p,mul(d,8))}F.f=mix(56,47,w);
+    if(ph==='run'||ph==='tackle'){const a=S.act[G.carrier&&G.carrier.role];if(!a||G.carrier.side!=='O'){V.fl=null;return null}F.st='in';F.t=0;F.who=G.carrier.role;const h=a.b.P[R.ix.head];F.rel=sub(F.p,[a.x,0,a.z]);F.q=lookQ(F.p,F.at);F.la=h.slice()}
+    else if(ph==='dead'||ph==='wait'){F.st='watch';F.t=0;F.sa=F.at.slice()}}
+  if(F.st==='watch'){F.t+=dt;const t_=G.intBy?S.act[G.intBy.role]:null,g=t_?[t_.x,1.25,t_.z]:[S.bp[0],Math.max(.35,S.bp[1]),S.bp[2]],k=damp(5.5,dt);F.at=lerp3(F.at,g,k);const d=[F.p[0]-F.at[0],0,F.p[2]-F.at[2]],l=Math.hypot(d[0],d[2])||1;if(l>4.4||l<2.2){const w_=l>4.4?4.4:2.2;F.p=lerp3(F.p,[F.at[0]+d[0]/l*w_,F.p[1],F.at[2]+d[2]/l*w_],damp(3,dt))}F.f=mix(F.f,48,damp(3,dt));return{p:F.p,q:lookQ(F.p,F.at),f:F.f,w:1}}
+  if(F.st==='in'){F.t+=dt;const a=S.act[F.who];if(!a||G.carrier&&G.carrier.role!==F.who||ph==='dead'||ph==='wait'){V.fl=null;return null}const k=ez(F.t/.62);if(k>=1){V.fl=null;return null}
+    const h=a.b.P[R.ix.head];F.la=lerp3(F.la,h,damp(16,dt));const p=add([a.x,0,a.z],F.rel);return{p,q:lookQ(p,F.la),f:F.f,w:1-k,in:1}}
+  return{p:F.p,q:lookQ(F.p,F.at),f:F.f,w:ez(F.in)}}
+function who(){const ph=G.phase;if(!G.ents.length)return'';const run=G.play&&G.play.kind==='run'&&G.play.run!=='sneak';if(ph==='pre'||ph==='set'||ph==='live')return run?'RB':'QB';if(ph==='air')return'QB';if((ph==='run'||ph==='tackle')&&G.carrier&&G.carrier.side==='O')return G.carrier.role;return V.who||'QB'}
 function celebYaw(e){const m=(G.celeb&&G.celeb.mates||[]).filter(q=>q.down<=0);if(!m.length)return PI*1.5;let x=0,y=0;for(const q of m){x+=q.x;y+=q.y}return yawTo(e,x/m.length,y/m.length)}
 // ================= EYES: look at a man and you are locked on to him =================
 const passing=()=>G.phase==='live'&&G.play&&G.play.kind==='pass'&&G.qb.hasBall&&G.qb.down<=0;
@@ -241,30 +272,17 @@ const bear=e=>Math.atan2(e.y-G.qb.y,e.x-G.qb.x),looks=()=>RCV.map(k=>G.R[k]).fil
 const nearEye=y=>{let b=null,bd=9;for(const e of looks()){const d=Math.abs(angD(y,bear(e)));if(d<bd){bd=d;b=e}}return b};
 // the next man over in the direction of the turn, so a short flick is always enough
 function nextEye(from,dir){let b=null,bd=9;const a0=from?bear(from):V.ly;for(const e of looks()){if(e===from)continue;const d=angD(a0,bear(e))*dir;if(d>.015&&d<bd){bd=d;b=e}}return b||from||nearEye(V.ly)}
-let style='draw';try{const v=localStorage.getItem('gridiron_throw');if(['draw','reads'].includes(v))style=v}catch(e){}
-Object.defineProperty(M,'style',{get:()=>style});M.throwStyle=v=>{if(v){style=v;V.dr_=null;V.rd=null;G&&(G.wind=null);try{localStorage.setItem('gridiron_throw',v)}catch(e){}}return style};
-// DRAW: pull the thumb down and the ball goes back with it. Your eyes are already on a man; sliding sideways steps them to the next one. Let go and it is gone.
-// How far back is how hard. Come back up to where you started and you kept it.
-const DRAW=()=>Math.max(60,Math.min(118,(S.h-10-V.dr_.y)*.85));
-function draw(d,x,y){const dx=x-d.px,dy=y-d.py;d.px=x;d.py=y;const st=Math.max(44,S.w*.056);d.x0+=dx*Math.min(.85,Math.abs(dy)/(Math.abs(dx)+Math.abs(dy)+.01));
-  const o=x-d.x0;if(Math.abs(o)>st){const n=nextEye(V.lk,o>0?1:-1);if(n&&n!==V.lk){V.lk=n;AUDI.me('gm_pads',.22,1.5)}d.x0=x}
-  d.pw=cl((y-d.y-10)/DRAW(),0,1);d.pk=Math.max(d.pk||0,d.pw)}
-function letGo(d){const r=V.lk,q=G.qb,pw=d.pw||0;G.wind=null;if(!r)return;if(pw<.1){if(d.pk>.3)pumpFake(r);return}const D=Math.hypot(r.x-q.x,r.y-q.y);if(G.t<.3)return;G.look={r,t:.4,y:V.ly};flickThrow(r,pw>.72?(D>30?'touch':'bullet'):pw<.34&&D>12||D>30?'lob':'touch',0)}
-// READS: a quarterback's eyes on a clock. First man to break, then the next, back down to the outlet. Pull at any time and they stay.
-function reads(dt){const q=G.qb;if(!V.rd||V.rd.sn!==G.snapN){const brk=e=>{const w=e.wps[0],d=w?Math.hypot(w.x-e.homeX,w.y-e.homeY):9;return(e.role==='RB'?50:0)+Math.min(d,16)};V.rd={sn:G.snapN,L:looks().sort((a,b)=>brk(a)-brk(b)),i:0,t:0}}
-  const R_=V.rd;if(R_.off)return;R_.t+=dt;const L=R_.L.filter(e=>e.down<=0);if(!L.length)return;if(R_.t>(R_.i?.72:Math.max(.95,G.dropT+.35))){R_.i++;R_.t=0}V.lk=L[R_.i%L.length]}
+// a tap lets it go to the man you are looking at; hold and the arm loads for a bullet; slide off a held throw and it was a pump fake
+function letGo(h){const r=V.lk,q=G.qb;G.wind=null;if(!r||G.t<.3)return;const D=Math.hypot(r.x-q.x,r.y-q.y);G.look={r,t:.4,y:V.ly};flickThrow(r,h>=.24&&D<34?'bullet':D>23?'lob':'touch',0)}
 M.eyesTo=e=>{if(e&&e.wps&&(passing()||G.phase==='set')){V.lk=e;if(G.phase==='set')V.ly=cl(bear(e),-1.9,1.9)}};
-M.press=on=>{if(!passing())return;if(on)V.kp=performance.now();else if(V.kp){const h=(performance.now()-V.kp)/1000;V.kp=0;G.wind=null;eyeThrow(V.lk,h)}};
+M.press=on=>{if(!passing())return;if(on)V.kp=performance.now();else if(V.kp){const h=(performance.now()-V.kp)/1000;V.kp=0;G.wind=null;letGo(h)}};
 function eyes(dt){const on=passing()&&!M.noEyes;if(!on){V.lk=null;V.kp=0;if(G.phase!=='air')G.look=null;G.wind=null;V.foc=mix(V.foc||0,0,damp(5,dt));return}
   const D=V.dr_,turn=D&&D.mv>9;if(V.lk&&!looks().includes(V.lk))V.lk=null;
-  if(style==='reads'&&!D)reads(dt);
-  if(D&&D.th){if(!V.lk)V.lk=nearEye(V.ly);if(V.lk)V.ly+=angD(V.ly,cl(bear(V.lk),-1.9,1.9))*damp(19,dt);const L=G.look||(G.look={r:null,t:0});if(L.r!==V.lk){L.r=V.lk;L.t=0}L.t+=dt;L.y=V.ly;V.foc=mix(V.foc||0,1+.35*(D.pw||0),damp(9,dt));if(V.lk){const d=Math.hypot(V.lk.x-G.qb.x,V.lk.y-G.qb.y)*YD;V.ld=V.ld==null?d:mix(V.ld,d,damp(9,dt))}
-    if(G.t>.30&&D.pw>.06){if(!G.wind)G.wind={r:V.lk,t:0};G.wind.r=V.lk;G.wind.t+=dt}else G.wind=null;return}
   if(turn){ // your head goes exactly where the thumb goes, with a light catch as you pass over each man
     const n=nearEye(D.raw),o=n?angD(D.raw,bear(n)):9;V.lk=n;V.ly=D.raw+(Math.abs(o)<.2?o*.8*Math.exp(-(o*o)/.012):0)}
   else{if(!V.lk)V.lk=nearEye(V.ly);if(V.lk){const d=angD(V.ly,cl(bear(V.lk),-1.9,1.9));V.ly+=d*damp(G.t<.45?6:17,dt)}
     // finger down and still: the arm loads
-    const t0=V.kp;if(t0&&G.t>.34&&performance.now()-t0>HOLD*1000){if(!G.wind)G.wind={r:V.lk,t:0};G.wind.r=V.lk;G.wind.t+=dt}else G.wind=null}
+    const t0=D&&D.mv<=9?D.t:V.kp;if(t0&&G.t>.34&&performance.now()-t0>HOLD*1000){if(!G.wind)G.wind={r:V.lk,t:0};G.wind.r=V.lk;G.wind.t+=dt}else G.wind=null}
   const L=G.look||(G.look={r:null,t:0}),off=V.lk?Math.abs(angD(V.ly,bear(V.lk))):9;if(L.r!==V.lk){L.r=V.lk;L.t=0}if(off<.17)L.t+=dt;L.y=V.ly;
   V.foc=mix(V.foc||0,V.lk&&off<.25?(turn?.45:1):0,damp(turn?9:7,dt));if(V.lk){const d=Math.hypot(V.lk.x-G.qb.x,V.lk.y-G.qb.y)*YD;V.ld=V.ld==null||G.t<.1?d:mix(V.ld,d,damp(6,dt))}}
 function camera(dt){const ph=G.phase,w=who();V.fade=Math.max(0,V.fade-dt*5.5);V.hit=Math.max(0,V.hit-dt*2.3);let fov=57,look=null;
@@ -272,9 +290,9 @@ function camera(dt){const ph=G.phase,w=who();V.fade=Math.max(0,V.fade-dt*5.5);V.
   if(M.view){const c=M.view(S,dt);if(c){V.mode='dbg';V.who=w;noOwn();V.fade=0;setCam(c.p,c.at,c.f||42,dt);return}}
   if(M.dbg&&S.act[M.dbg.r]){const a=S.act[M.dbg.r],p=a.b.P[0],an=M.dbg.a+(M.dbg.rel?PI/2-a.yaw:0),d=M.dbg.d||3;V.mode='dbg';V.who=w;noOwn();setCam([p[0]+Math.cos(an)*d,M.dbg.h||1.5,p[2]+Math.sin(an)*d],[p[0],M.dbg.y||1,p[2]],M.dbg.f||42,dt);return}
   if(!w){sideCam(dt);return}
-  if(V.mode!=='fp'||w!==V.who){const cut=V.mode==='fp'&&V.who;V.mode='fp';V.fade=cut?(ph==='air'||V.who==='QB'&&ph==='run'?.35:.85):.5;V.who=w;V.ly=0;V.lp=0;V.snap=1}
+  if(V.mode!=='fp'||w!==V.who){const cut=V.mode==='fp'&&V.who;V.mode='fp';V.fade=cut?(V.fl||V.who==='QB'&&ph==='run'?0:.85):.5;V.who=w;V.ly=0;V.lp=0;V.snap=1}
   const a=S.act[w],e=a&&G.R[w];if(!a||!e){sideCam(dt);return}
-  for(const k in S.act){const o=S.act[k].o,v=k===w?1:0;if(o[12]!==v){o[12]=v;PP.setAct(S.act[k].row,o)}S.act[k].own=!!v}
+  for(const k in S.act){const o=S.act[k].o,v=k===w&&!V.out?1:0;if(o[12]!==v){o[12]=v;PP.setAct(S.act[k].row,o)}S.act[k].own=!!v}
   const hb=R.ix.head,hp=a.b.P[hb],hq=a.b.W[hb],sz=a.b.size,rag=!!a.rag;const eyeH=add(hp,qrot(hq,[0,.085*sz,.118*sz]));
   if(ph!=='run')V.lbId=null;V.lb=mix(V.lb,V.lbId!=null&&(V.lbId==='q'||performance.now()-(V.lbT||0)>140)?1:0,damp(11,dt));if(V.snap||V.lb<.004&&V.lbId==null)V.lb=0;
   let yaw=0,pit=-.04;if(!['run','tackle','dead','wait'].includes(ph))V.hph=0;
@@ -283,20 +301,27 @@ function camera(dt){const ph=G.phase,w=who();V.fade=Math.max(0,V.fade-dt*5.5);V.
   else if(ph==='air'){if(w==='QB'){ // follow it to him, leaning in a little the farther it goes
       const b=G.ball,tx=(b.cx??b.x1)*YD,tz=(b.cy??b.y1)*YD,D=Math.hypot(tx-hp[0],tz-hp[2]);yaw=Math.atan2(tz-hp[2],tx-hp[0]);const d=Math.hypot(S.bp[0]-hp[0],S.bp[2]-hp[2]),up=S.rel&&d>2?Math.atan2(S.bp[1]-hp[1]-(V.up||0),d):0;pit=cl(up*.62,-.12,.34);V.ly=yaw;fov=mix(V.ld!=null?Math.min(54,fovOn(V.ld)):52,fovOn(D),sm(.05,.7,b.t/Math.max(.2,ballCT(b))))}else{const d=Math.hypot(S.bp[0]-hp[0],S.bp[2]-hp[2]);yaw=Math.atan2(S.bp[2]-hp[2],S.bp[0]-hp[0]);pit=cl(Math.atan2(S.bp[1]-hp[1],Math.max(d,.8)),-.5,.8);fov=60}}
   else if(ph==='run'||ph==='tackle'||ph==='dead'||ph==='wait'){const D_=G.carrier&&G.carrier.side==='D'?G.carrier:null;let vh=a.sp>1.2?Math.atan2(a.vz,a.vx):PI/2-a.yaw;vh=D_?Math.atan2(D_.y-e.y,D_.x-e.x):cl(angD(0,vh),-.95,.95);const gone=(ph==='dead'||ph==='wait')&&G.result&&['inc','int'].includes(G.result.kind)&&!rag;if(gone){const t_=G.intBy?S.act[G.intBy.role]:null,tx=t_?t_.x:S.bp[0],tz=t_?t_.z:S.bp[2];if(Math.hypot(tx-hp[0],tz-hp[2])>.5)vh=Math.atan2(tz-hp[2],tx-hp[0]);else vh=V.yaw}
-    if(V.hph!=='r'){V.hph='r';V.hd=V.snap?vh*.6:V.yaw}V.hd+=angD(V.hd,vh)*damp(gone?7:Math.abs(angD(V.hd,vh))>1.1?13:5.2,dt);yaw=V.hd;const th=G.threat&&G.threat.d;if(th&&ph==='run'){const ta=Math.atan2(th.y-e.y,th.x-e.x),df=angD(yaw,ta);if(Math.abs(df)<1)yaw+=df*.22}pit=-.085;fov=60+cl(a.sp/9,0,1)*5;if(gone){const d=Math.max(.8,Math.hypot(S.bp[0]-hp[0],S.bp[2]-hp[2]));pit=cl(Math.atan2(S.bp[1]-hp[1]-(w==='QB'?V.up||0:0),d),-.6,.4);fov=w==='QB'?fovOn(d):60}if(G.celeb&&G.celeb.t>.75&&!rag&&(ph==='dead'||ph==='wait')){yaw=V.yaw+angD(V.yaw,PI/2-celebYaw(e))*damp(4,dt)*.6;pit=.02;fov=60}if(V.lb>.01)yaw+=V.lb*2.55*(V.lbS||(V.lbS=1))}
+    if(V.hph!=='r'){V.hph='r';V.hd=V.snap?vh*.6:V.yaw}V.hd+=angD(V.hd,vh)*damp(gone?7:Math.abs(angD(V.hd,vh))>1.1?13:5.2,dt);yaw=V.hd;const th=G.threat&&G.threat.d;if(th&&ph==='run'){const ta=Math.atan2(th.y-e.y,th.x-e.x),df=angD(yaw,ta);if(Math.abs(df)<1)yaw+=df*.22}pit=-.075;{const g=cl(a.sp/8.8,0,1);fov=59+15*g*g}
+    // what your own moves do to your head
+    V.mr=0;V.mx=0;const mv=G.mv,mt=mv&&ph==='run'?G.runT-mv.t0:9;if(mv&&mt<MV[mv.type]+.3){const D_=MV[mv.type],k=cl(mt/D_,0,1),d=mv.dir>0?1:-1;if(mv.type==='juke'){const w_=Math.sin(k*PI);V.mr=d*(k<.45?.24:-.17)*w_;V.mx=-.13*w_;yaw+=d*.20*Math.sin(k*2*PI)}else if(mv.type==='spin'){const e_=k*k*(3-2*k);V.spin=d*2*PI*e_;V.mr=d*.10*Math.sin(k*PI)}else if(mv.type==='hurdle'){V.mx=.20*Math.sin(k*PI);pit+=-.17*Math.sin(k*PI);if(k>=1&&!mv.ld){mv.ld=1;V.hit=Math.max(V.hit,.45)}}else if(mv.type==='stiff'){V.mr=-d*.07*Math.sin(k*PI);if(!mv.ld&&k>.25){mv.ld=1;V.hit=Math.max(V.hit,.4)}}}if(gone){const d=Math.max(.8,Math.hypot(S.bp[0]-hp[0],S.bp[2]-hp[2]));pit=cl(Math.atan2(S.bp[1]-hp[1]-(w==='QB'?V.up||0:0),d),-.6,.4);fov=w==='QB'?fovOn(d):60}if(G.celeb&&G.celeb.t>.75&&!rag&&(ph==='dead'||ph==='wait')){yaw=V.yaw+angD(V.yaw,PI/2-celebYaw(e))*damp(4,dt)*.6;pit=.02;fov=60}if(V.lb>.01)yaw+=V.lb*2.55*(V.lbS||(V.lbS=1))}
   const turn=V.snap?1:damp(!M.noEyes&&passing()?34:ph==='air'?(w==='QB'?8:9):ph==='run'?10+V.lb*6:14,dt);const y0=V.yaw;V.yaw+=angD(V.yaw,yaw)*turn;V.pitch+=(pit-V.pitch)*turn;S.lastYaw=V.yaw;
   // the neck takes most of the bounce out; the rest is what makes it feel like running
   const st=[a.x+Math.sin(a.yaw)*.10,0,a.z+Math.cos(a.yaw)*.10],kS=rag?0:.45;const tgt=[mix(eyeH[0],st[0],kS*.5),0,mix(eyeH[2],st[2],kS*.5)];V.eh=V.eh==null||V.snap||rag?eyeH[1]:mix(V.eh,eyeH[1],damp(9,dt));tgt[1]=rag?eyeH[1]:mix(V.eh,eyeH[1],.42);
   if(V.snap){V.eye=tgt}else{const k=rag?damp(45,dt):damp(30,dt);const lead=rag?[0,0]:[a.vx*dt*.0,a.vz*dt*.0];V.eye=lerp3(V.eye,tgt,k);if(!rag&&a.sp>.5){V.eye[0]=mix(V.eye[0],tgt[0],.55);V.eye[2]=mix(V.eye[2],tgt[2],.55)}}
-  V.up=V.snap?(w==='QB'&&!rag?qbUp*.0254:0):mix(V.up||0,w==='QB'&&!rag?qbUp*.0254:0,damp(rag?14:4,dt));const eyeY=V.eye[1]+V.up,pt_=V.pitch-V.up*.075;
-  const f=[Math.cos(V.yaw)*Math.cos(pt_),Math.sin(pt_),Math.sin(V.yaw)*Math.cos(pt_)];let qv=new T.Quaternion();const m=new T.Matrix4().lookAt(new T.Vector3(0,0,0),new T.Vector3(...f),new T.Vector3(0,1,0));qv.setFromRotationMatrix(m);
-  const lat=-Math.sin(V.yaw)*(a.ax||0)+Math.cos(V.yaw)*(a.az||0);V.roll=mix(V.roll,rag?0:cl(-lat*.012,-.11,.11)+(a.sp>2?Math.sin(a.ph/32*2*PI)*.011*cl(a.sp/7,0,1):0),damp(8,dt));qv.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),V.roll));
-  if(a.sp>2&&!rag){const b=Math.sin(a.ph/32*4*PI)*.0075*cl(a.sp/7,0,1);qv.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),b))}
+  V.up=V.snap?(w==='QB'&&!rag?qbUp*.0254:0):mix(V.up||0,w==='QB'&&!rag?qbUp*.0254:0,damp(rag?14:4,dt));const st_=ph==='run'&&!rag?cl(a.sp/7.5,0,1):0,eyeY=V.eye[1]+V.up+st_*(.026*Math.abs(Math.sin(a.ph/32*2*PI))-.013)+(V.mxs=mix(V.mxs||0,ph==='run'&&!rag?V.mx||0:0,damp(16,dt))),pt_=V.pitch-V.up*.075;
+  const spn=ph==='run'&&G.mv&&G.mv.type==='spin'&&G.runT-G.mv.t0<MV.spin?V.spin||0:0,Yw=V.yaw+spn;
+  const f=[Math.cos(Yw)*Math.cos(pt_),Math.sin(pt_),Math.sin(Yw)*Math.cos(pt_)];let qv=new T.Quaternion();const m=new T.Matrix4().lookAt(new T.Vector3(0,0,0),new T.Vector3(...f),new T.Vector3(0,1,0));qv.setFromRotationMatrix(m);
+  const lat=-Math.sin(V.yaw)*(a.ax||0)+Math.cos(V.yaw)*(a.az||0);V.roll=mix(V.roll,rag?0:cl(-lat*.017,-.16,.16)+(a.sp>2?Math.sin(a.ph/32*2*PI)*.017*cl(a.sp/7,0,1):0)+(ph==='run'?V.mr||0:0),damp(ph==='run'?12:8,dt));qv.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),V.roll));
+  if(a.sp>2&&!rag){const b=Math.sin(a.ph/32*4*PI)*(ph==='run'?.013:.0075)*cl(a.sp/7,0,1);qv.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),b))}
   // going down: the view belongs to the head now
   V.rg=mix(V.rg||0,rag?1:0,rag?damp(16,dt):damp(5,dt));if(V.rg>.01&&rag){const hw=qmul(hq,qax([0,1,0],PI));const q2=new T.Quaternion(...hw);qv.slerp(q2,V.rg*.92)}
   if(V.hit>.01){const s=V.hit*V.hit*.05,n=performance.now()*.045;qv.multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.sin(n*1.7)*s,Math.sin(n*2.3)*s,Math.cos(n*1.9)*s*1.4)))}
   if(V.eye[1]<.17)V.eye[1]=.17;V.prevQ=V.prevQ||new T.Quaternion();const dq=V.prevQ.clone().invert().multiply(qv);V.mv=V.snap?[0,0]:[cl(dq.y*2,-.2,.2),cl(-dq.x*2,-.2,.2)];V.prevQ.copy(qv);
-  CAM.position.set(V.eye[0],eyeY,V.eye[2]);CAM.quaternion.copy(qv);const asp=CAM.aspect;fov=asp<1.5?fov+10:fov;V.fov=V.snap?fov:mix(V.fov||fov,fov,damp(passing()?12:5,dt));CAM.fov=cl(V.fov+fovA,30,110);CAM.near=.05;CAM.updateProjectionMatrix();CAM.updateMatrixWorld();V.snap=0}
+  const asp=CAM.aspect;fov=asp<1.5?fov+10:fov;V.fov=V.snap&&!V.fl?fov:mix(V.fov||fov,fov,damp(passing()?12:5,dt));
+  // no head on a body can whip round faster than this
+  if(rag&&V.lastQ){const an=V.lastQ.angleTo(qv),mx=9.5*dt;if(an>mx)qv=V.lastQ.clone().slerp(qv,mx/an)}V.lastQ=qv.clone();
+  let cp_=[V.eye[0],eyeY,V.eye[2]],cq=qv,cf=V.fov+fovA;const X_=flight(dt);if(X_){const w_=X_.w,far_=Math.hypot(X_.p[0]-cp_[0],X_.p[1]-cp_[1],X_.p[2]-cp_[2]);cp_=lerp3(cp_,X_.p,w_);cq=qv.clone().slerp(X_.q,X_.in?sm(0,1,w_):w_);cf=mix(cf,X_.f,w_);if(V.lastC&&!V.snapC){const an=V.lastC.angleTo(cq),mx=(X_.in?7.5:6)*dt;if(an>mx)cq=V.lastC.clone().slerp(cq,mx/an)}V.gap=far_*w_}else V.gap=0;V.out=V.gap>.42;
+  CAM.position.set(...cp_);CAM.quaternion.copy(cq);V.lastC=cq.clone();if(X_){V.mv=[0,0];V.prevQ.copy(cq);V.owe=X_.in?.5:0}else if(V.owe>0){V.owe-=dt;const an=V.lastO?V.lastO.angleTo(cq):0,mx=9*dt;if(an>mx){cq=V.lastO.clone().slerp(cq,mx/an);CAM.quaternion.copy(cq)}else if(V.owe<.35)V.owe=0;V.lastC=cq.clone()}V.lastO=cq.clone();CAM.fov=cl(cf,30,110);CAM.near=.05;CAM.updateProjectionMatrix();CAM.updateMatrixWorld();V.snap=0}
 function setCam(p,at,fov,dt){CAM.position.set(...p);CAM.up.set(0,1,0);CAM.lookAt(...at);CAM.fov=fov;CAM.near=.08;CAM.updateProjectionMatrix();CAM.updateMatrixWorld();V.prevQ=null;V.mv=[0,0];V.hd=null;V.eh=null}
 function noOwn(){for(const k in S.act){const a=S.act[k];if(a.o[12]){a.o[12]=0;PP.setAct(a.row,a.o)}a.own=false}}
 // between drives you stand on your own sideline
@@ -315,8 +340,8 @@ function frame(dt){dt=Math.max(0,dt||0);S.tm=(S.tm||0)+dt;RD.info.reset();const 
   const u=W.fu;u.uT.value=S.tm;u.uCam.value.copy(cp);const gp=u.uCam.value;gp.x+=fw.x/fl*u.uR.value*.55;gp.z+=fw.z/fl*u.uR.value*.55;if(S.gr)S.gr.visible=cp.y<4;if(S.rn)u.uCam.value.y=cp.y;
   const ch=cl(.10+(G.cheer||0)*.34+(G.phase==='run'&&G.carrier&&G.carrier.x-G.los>12?.45:0)+(S.intro?.55:0)+(G.down===3&&!G.userHome&&G.phase==='set'?.3:0),0,1);u.uCheer.value+=(ch-u.uCheer.value)*damp(2.2,sdt);
   if(S.wd){S.wd=0;S.wt.needsUpdate=true}const k=G.su+'|'+G.so+'|'+(el('cc')?el('cc').textContent:'')+(el('dd')?el('dd').textContent:'');if(k!==S.jk&&(S.jn=(S.jn||0)+1)%15===0){S.jk=k;board()}
-  bits(sdt);S.hel.visible=V.mode==='fp';S.hel.matrix.copy(CAM.matrixWorld);{const e=1-.0*V.rg;S.hel.matrix.scale(_s.set(CAM.aspect>1.9?CAM.aspect/2.05:1,Math.tan(CAM.fov*PI/360)/.533,1))}
-  const C=PO.comp.uniforms;C.uT.value=S.tm%60;C.uExp.value=S.D.exp*(V.mode==='fp'?mix(1.22,1,S.occ):1);C.uHit.value=V.hit*.6;C.uSp.value=V.mode==='fp'&&V.who&&S.act[V.who]?sm(5,9.5,S.act[V.who].sp)*.5:0;C.uFade.value=cl(V.fade,0,1);C.uWet.value=S.D.wet&&V.mode==='fp'?.55:0;C.uFp.value=V.mode==='fp'?1:0;{const F=C.uFoc.value;F.z=0;let fx=.5,fy=.56;if(F.z>.01&&V.lk&&S.act[V.lk.role]){const a=S.act[V.lk.role],o=proj([a.x,1.1*far(a.x,a.z),a.z],{});if(!o.beh){fx=o.x/S.w;fy=1-o.y/S.h}}F.x=mix(F.x,fx,.25);F.y=mix(F.y,fy,.25)}C.uMv.value.set(...(V.mv||[0,0]).map(x=>x*(V.who==='QB'?.12:.6)));
+  bits(sdt);S.hel.visible=V.mode==='fp'&&!V.out;S.hel.matrix.copy(CAM.matrixWorld);{const e=1-.0*V.rg;const g_=1+(V.gap||0)*3.2;S.hel.matrix.scale(_s.set((CAM.aspect>1.9?CAM.aspect/2.05:1)*g_,Math.tan(CAM.fov*PI/360)/.533*g_,1))}
+  const C=PO.comp.uniforms;C.uT.value=S.tm%60;C.uExp.value=S.D.exp*(V.mode==='fp'?mix(1.22,1,S.occ):1);C.uHit.value=V.hit*.6;C.uSp.value=V.mode==='fp'&&!V.out&&V.who&&S.act[V.who]?sm(5,9.5,S.act[V.who].sp)*.5:0;C.uFade.value=cl(V.fade,0,1);C.uWet.value=S.D.wet&&V.mode==='fp'&&!V.out?.55:0;C.uFp.value=V.mode==='fp'&&!V.out?1:0;{const F=C.uFoc.value;F.z=0;let fx=.5,fy=.56;if(F.z>.01&&V.lk&&S.act[V.lk.role]){const a=S.act[V.lk.role],o=proj([a.x,1.1*far(a.x,a.z),a.z],{});if(!o.beh){fx=o.x/S.w;fy=1-o.y/S.h}}F.x=mix(F.x,fx,.25);F.y=mix(F.y,fy,.25)}C.uMv.value.set(...(V.mv||[0,0]).map(x=>x*(V.who==='QB'?.12:.6)));
   if(M.nodraw)return;
   RD.setRenderTarget(PO.main);RD.clear();RD.render(SC,CAM);if(V.mode==='fp'){RD.clearDepth();const n=CAM.near;CAM.near=.01;CAM.updateProjectionMatrix();RD.shadowMap.autoUpdate=false;RD.render(VMS,CAM);RD.shadowMap.autoUpdate=true;CAM.near=n;CAM.updateProjectionMatrix()}PO.run(RD);
   hud(dt);const _u=new T.Vector3(0,1,0).applyQuaternion(CAM.quaternion),own=S.act[V.who];let near=9;if(own&&own.e)for(const e of G.ents)if(e.side==='D'&&e.down<=0&&!e.eng)near=Math.min(near,Math.hypot(e.x-own.e.x,e.y-own.e.y));const tense=(G.phase==='live'||G.phase==='run')?sm(6,1.5,near):0;S.str=mix(S.str||0,tense,damp(tense>(S.str||0)?4:.6,sdt));AUDI.frame(sdt,{p:cp,f:fw,u:_u,fp:V.mode==='fp',stress:S.str,sp:own?own.sp:0,rain:!!S.D.wet,acts:Object.values(S.act)})}
@@ -324,12 +349,12 @@ function frame(dt){dt=Math.max(0,dt||0);S.tm=(S.tm||0)+dt;RD.info.reset();const 
 function shade(x,y,z){const s=PE.sun.value,d=PE.stand.value,sd=Math.sign(s.z),t=(FCZ+sd*d.x-z)/s.z,qx=x+s.x*t,qy=y+s.y*t,ax=Math.abs(qx-FCX);const top=d.y*(1-sm(62,96,ax)*.55)+(ax<31?d.z:0);return sm(-.35,.35,qy-top)}
 const AR=new T.Matrix4(),_a=new T.Matrix4(),_b=new T.Matrix4();
 function lens(k){_a.makeScale(k,k,1);AR.copy(CAM.matrixWorld).multiply(_a).multiply(_b.copy(CAM.matrixWorld).invert());return AR.elements}
-function armLens(){const o=S.ball,me=V.mode==='fp'&&V.who==='QB',r=me?Math.tan(CAM.fov*PI/360)/Math.tan((56+fovA)*PI/360):1,held=me?cl((S.lf||0)/Math.max(.02,V.up||.02),0,1):0;V.ar=r;o.matrixAutoUpdate=false;const k=me?mix(far(S.bp[0],S.bp[2]),1,held):1;o.scale.setScalar(k);const y=o.position.y;o.position.y=y*k;o.updateMatrix();o.position.y=y;if(me&&held>.001){lens(mix(1,r,held));o.matrix.premultiply(AR)}o.matrixWorldNeedsUpdate=true}
+function armLens(){const o=S.ball,me=V.mode==='fp'&&V.who==='QB'&&!V.out,r=me?Math.tan(CAM.fov*PI/360)/Math.tan((56+fovA)*PI/360):1,held=me?cl((S.lf||0)/Math.max(.02,V.up||.02),0,1):0;V.ar=r;o.matrixAutoUpdate=false;const k=me?mix(far(S.bp[0],S.bp[2]),1,held):1;o.scale.setScalar(k);const y=o.position.y;o.position.y=y*k;o.updateMatrix();o.position.y=y;if(me&&held>.001){lens(mix(1,r,held));o.matrix.premultiply(AR)}o.matrixWorldNeedsUpdate=true}
 const MB=new Float32Array(4096);
 function squash(M_,lf,E){for(let i=0;i<M_.length;i+=12)for(let c=0;c<4;c++){const x=M_[i+c],y=M_[i+4+c]+(c===3?lf:0),z=M_[i+8+c],w=c===3?1:0;for(let q=0;q<3;q++)MB[i+q*4+c]=E[q]*x+E[4+q]*y+E[8+q]*z+E[12+q]*w}return MB.subarray(0,M_.length)}
 function grow(M_,k,bx,bz){for(let i=0;i<M_.length;i++)MB[i]=M_[i]*k;for(let i=0;i<M_.length;i+=12){MB[i+3]+=bx*(1-k);MB[i+11]+=bz*(1-k)}return MB.subarray(0,M_.length)}
 function drawPeople(dt){PP.begin();let n=0;const cp=CAM.position,fv=57/CAM.fov;const l0=(Q.lvl>1?13:Q.lvl?9:6)*fv,l1=(Q.lvl>1?36:Q.lvl?26:18)*fv;const bl=(x,z,sx,sz,a)=>{if(n<160){_m.makeRotationY(a);_m.scale(_s.set(sx,1,sz));_m.setPosition(x,.014,z);S.blob.setMatrixAt(n++,_m)}};
-  const put=(a,own)=>{if(own&&V.who!=='QB'&&!a.rag&&(G.phase==='dead'||G.phase==='wait')&&V.pitch<-.28)return;
+  const put=(a,own)=>{own=own&&!V.out;if(own&&V.who!=='QB'&&!a.rag&&(G.phase==='dead'||G.phase==='wait')&&V.pitch<-.28)return;
     // never look out from inside another man's body
     if(!own&&V.mode==='fp'){const h=a.b.P[R.ix.head],q=a.b.P[0],mx=(h[0]+q[0])/2,my=(h[1]+q[1])/2,mz=(h[2]+q[2])/2,lim=a.e&&a.e.side==='O'?.50:.36;if(Math.min(Math.hypot(h[0]-cp.x,h[1]-cp.y,h[2]-cp.z),Math.hypot(mx-cp.x,(my-cp.y)*.6,mz-cp.z))<lim)return}
     const p=a.b.P[0],d=Math.hypot(p[0]-cp.x,p[1]-cp.y,p[2]-cp.z);// the raised view lifts your own body with it, so your real arms and hands are where you expect them
@@ -374,22 +399,22 @@ function input(){const xy=e=>{const r=HC.getBoundingClientRect();return[e.client
   HC.addEventListener('pointerdown',e=>{if(!G)return;e.preventDefault();const t=TOUCH||e.pointerType==='touch',[x,y]=xy(e);if(e.pointerType==='touch')setTouch(true);if(S.intro){S.intro.end();return}try{HC.setPointerCapture(e.pointerId)}catch(_){}
     if(G.phase==='run'){if(t)V.sw={id:e.pointerId,x,y,t:performance.now(),pf:perfWin(G.threat),rt:G.runT};return}if(G.phase==='air')return;
     // a second finger can throw while the first is still turning your head
-    if(V.dr_&&passing()&&!M.noEyes){return}
+    if(V.dr_&&(V.dr_.id===e.pointerId||e.isPrimary))V.dr_=null; // a finger the phone forgot to tell us had lifted
+    if(V.dr_&&passing()&&!M.noEyes){V.tp={id:e.pointerId,t:performance.now()};return}
     // put a finger right on a man and your eyes go to him
 
     if(!V.dr_)V.dr_={px:x,raw:V.ly,id:e.pointerId,x,y,y0:V.ly,p0:V.lp,mv:0,t:performance.now(),lk:V.lk,tr:[]}});
   HC.addEventListener('pointermove',e=>{if(!G)return;const[x,y]=xy(e);
     const w=V.sw;if(w&&w.id===e.pointerId){const dx=x-w.x,dy=y-w.y,n=performance.now();if(Math.hypot(dx,dy)>(w.done?44:24)){const an=Math.atan2(dy,dx);if(!w.done||Math.abs(angD(w.an,an))>.9&&n-w.t>180){w.an=an;w.t=n;w.x=x;w.y=y;if(G.phase==='run'){if(!w.done)PRESS={pf:w.pf,rt:w.rt};w.done=1;swipe(dx,dy);PRESS=null}}else{w.x=x;w.y=y}}return}
     const d=V.dr_;if(d&&d.id===e.pointerId){const live=passing()&&!M.noEyes,m=Math.hypot(x-d.x,y-d.y),n=performance.now();
-      if(live&&d.th){draw(d,x,y);return}
-      if(live&&d.mv<=9){if(m<=9)return;const dx=x-d.x,dy=y-d.y;if(dy>Math.abs(dx)*.6){d.th=1;d.px=d.x0=x;d.py=y;d.pw=0;if(!V.lk)V.lk=nearEye(V.ly);if(V.rd)V.rd.off=1;return}if(V.rd)V.rd.off=1}
       if(live&&d.mv<=9){if(m<=(G.wind?24:9))return;if(G.wind){G.wind=null;pumpFake(V.lk)}d.x=d.px=x;d.y=y;d.raw=V.ly;d.lk=V.lk;d.mv=10;d.t1=n}
       d.mv=Math.max(d.mv,m);
       // about a third of the screen turns you from one sideline to the other; quick thumbs turn faster
       if(d.mv>8){const dx=x-d.px,v=Math.abs(dx)/Math.max(8,n-(d.pt||n-16)),k=2.05/Math.max(230,S.w*.34)*(.72+cl(v,0,1.6)*.45);d.raw=cl(d.raw+dx*k,-1.9,1.9);if(!live)V.ly=d.raw;V.lp=live?0:cl(d.p0+(y-d.y)*.0016,-.45,.4)}d.px=x;d.pt=n}});
-  const up=e=>{if(!G)return;const cn=e.type==='pointercancel';if(V.sw&&V.sw.id===e.pointerId){const w=V.sw;V.sw=null;if(!w.done&&!cn&&performance.now()-w.t<350&&G.phase==='run'){PRESS={pf:w.pf,rt:w.rt};tryMove('smart');PRESS=null}return}if(V.tp&&V.tp.id===e.pointerId){const h=(performance.now()-V.tp.t)/1000;V.tp=null;if(!cn)eyeThrow(V.lk,h);return}
-    const d=V.dr_;if(d&&d.id===e.pointerId){V.dr_=null;V.lp=0;if(passing()&&!M.noEyes){const x=xy(e)[0];if(cn){G.wind=null;return}if(d.th){letGo(d);return}if(d.mv<=9)return;const dx=x-d.x,q=performance.now()-(d.t1||0);if(q<210&&Math.abs(dx)>14&&Math.abs(dx)<110)V.lk=nextEye(d.lk,dx>0?1:-1);else V.lk=nearEye(d.raw);return}if(!cn&&d.mv<9&&performance.now()-d.t<450&&G.phase==='set')snap()}};HC.addEventListener('pointerup',up);HC.addEventListener('pointercancel',up);
+  const up=e=>{if(!G)return;const cn=e.type==='pointercancel';if(V.sw&&V.sw.id===e.pointerId){const w=V.sw;V.sw=null;if(!w.done&&!cn&&performance.now()-w.t<350&&G.phase==='run'){PRESS={pf:w.pf,rt:w.rt};tryMove('smart');PRESS=null}return}if(V.tp&&V.tp.id===e.pointerId){const h=(performance.now()-V.tp.t)/1000;V.tp=null;if(!cn)letGo(h);return}
+    const d=V.dr_;if(d&&d.id===e.pointerId){V.dr_=null;V.lp=0;if(passing()&&!M.noEyes){const x=xy(e)[0];if(cn){G.wind=null;return}if(d.mv<=9){letGo((performance.now()-d.t)/1000);return}const dx=x-d.x,q=performance.now()-(d.t1||0);if(q<210&&Math.abs(dx)>14&&Math.abs(dx)<110)V.lk=nextEye(d.lk,dx>0?1:-1);else V.lk=nearEye(d.raw);return}if(!cn&&d.mv<9&&performance.now()-d.t<450&&G.phase==='set')snap()}};HC.addEventListener('pointerup',up);HC.addEventListener('pointercancel',up);
   addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.repeat&&G&&G.phase==='run')V.lbId='q';if(S.intro&&[' ','Enter','Escape'].includes(e.key)){e.preventDefault();e.stopPropagation();S.intro.end()}},true);addEventListener('keyup',e=>{if((e.key==='q'||e.key==='Q')&&V.lbId==='q')V.lbId=null});addEventListener('blur',()=>{V.lbId=null});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(V.lbId===e.pointerId)V.lbId=null},true)}
 // ================= HOOKS into the play engine =================
 M.intro=function(done){if(!M.wants()||G.skipIntro)return done();let fin=false;S.intro={t:0,end(){if(fin)return;fin=true;S.intro=null;V.fade=1;const b=el('bug');if(b)b.classList.remove('hl');if(S.lined){G.ents=[];S.lined=false}done()}};const b=el('bug');if(b)b.classList.add('hl');try{const y=G.yard;G.yard=50;setupFormation();G.yard=y;G.dcall='c3';alignShell();S.lined=true}catch(e){console.error(e)}};
+M.easing=()=>{const F=V.fl;if(!F)return 0;if(F.st==='fly'){const l=ballCT(F.b)-F.b.t;return l<.42?.5:.86}return F.st==='in'?(F.t<.25?.6:.85):F.t<.55?.55:0};
 M._={S,V,Q,hits,get CAM(){return CAM},get RD(){return RD},get PO(){return PO},get SC(){return SC},get PP(){return PP},R,frame,AUDI,get failed(){return failed}};
