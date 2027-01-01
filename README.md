@@ -6,7 +6,8 @@ Franchises, settings and imported data live on your device only, never in this r
 
 - `game.js` rules, franchise, playbook, commentary
 - `career.js` the coach career: stars, cap, contracts, staff, events, draft, offseason. `careerui.js`, `career.css` its screens
-- `player.js` the player career: one man, quarterback for now. Combine, draft, weekly loop, depth chart, trust, gear, trades, film, retirement. `playerui.js`, `player.css` its screens and each city's look. It saves on its own key
+- `lines.js` everything people say. `crowd.js` reads each game and writes the posts. `news.js` standings, awards, playoffs. `plays.js` records what really happened on each snap
+- The player career is archived on the branch `player-career`
 - `news.js` the newsroom for both careers: posts, award odds, playoff odds, standings
 - `locker.js` the 3D locker room, built from `src3d/locker.js` with `sh src3d/build.sh locker.js locker.js`. Seattle's art is drawn by `tools/news/sea/`
 - `icons.js` menu icons. `r/cutouts.webp`, `r/front.webp`, `r/paper.webp` are the newspaper art, made by `tools/news/art.py`
