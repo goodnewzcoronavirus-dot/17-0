@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>17&amp;0</title>
-<link rel="stylesheet" href="app.css?v=20270101105850">
-<link rel="stylesheet" href="career.css?v=20270101105850">
+<link rel="stylesheet" href="app.css?v=20270101232914">
+<link rel="stylesheet" href="career.css?v=20270101232914">
 </head>
 <body>
 <script>try{if(parent!==window&&parent.fitGame)parent.fitGame(window);else if(parent===window&&!/noframe/.test(location.search)&&!navigator.webdriver)location.replace('./')}catch(e){}</script>
@@ -38,7 +38,8 @@
     <label class="set"><span>Picture quality<small>Lower it if the game stutters or your phone runs hot</small></span><select id="sQ"><option value="0">Smooth</option><option value="1">High</option><option value="2">Ultra, newest iPhones</option></select></label>
     <label class="set"><span>Field of view<small>Wider sees more field, narrower feels closer</small></span><span class="rng"><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></span></label>
     <label class="set"><span>Quarterback view height<small>Higher sees over the line, zero is his own eyes</small></span><span class="rng"><input type="range" id="sCam" data-v="cam" min="0" max="40" step="2"><output id="sCamO" data-o="cam"></output></span></label>
-    <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Late sun</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
+    <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Golden hour</option><option value="cast">Overcast</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
+    <label class="set"><span>Touchdown replays<small>Tap the picture to skip one</small></span><select id="sRp"><option value="1">On</option><option value="0">Off</option></select></label>
     <label class="set"><span>Practice teams<small>Careers always use new, made-up players</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
     <div class="set"><span>Sound</span><button class="btn" id="bBoothAI">Open</button></div>
     <div class="set"><span>Move your save<small>Take a franchise to another device</small></span><button class="btn" id="bXfer">Open</button></div>
@@ -105,22 +106,22 @@
 <div id="utm" class="modal hidden"></div><div id="uttoast" class="uttoast"></div>
 
 <script>
-const BUILD='20270101105850';
+const BUILD='20270101232914';
 (()=>{let shown=0;addEventListener('error',ev=>{if(shown++>1||!ev.message)return;const d=document.createElement('div');d.id='errbar';d.onclick=()=>d.remove();d.textContent='Error: '+ev.message+' ('+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'?')+'). Tap to hide.';document.body.appendChild(d)});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let busy=0,up=0;const go=async b=>{b.disabled=true;b.textContent='Updating';try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(_){}(window.top||window).location.replace((window.top||window).location.pathname.replace(/play\.html$/,'')+'?u='+Date.now())};
 const chk=()=>{if(busy||up||location.protocol!=='https:')return;busy=1;fetch('play.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD){up=1;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>An update is ready.</span><button class="btn primary">Update</button><button class="btn">Later</button>';const[a,c]=d.querySelectorAll('button');a.onclick=()=>go(a);c.onclick=()=>{d.remove()};document.body.appendChild(d)}}).catch(()=>{}).finally(()=>{busy=0})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000);setInterval(chk,3e5)})();
 </script>
-<script src="trench.js?v=20270101105850"></script>
-<script src="game.js?v=20270101105850"></script>
-<script src="icons.js?v=20270101105850"></script>
-<script src="career.js?v=20270101105850"></script>
-<script src="lines.js?v=20270101105850"></script>
-<script src="news.js?v=20270101105850"></script>
-<script src="plays.js?v=20270101105850"></script>
-<script src="crowd.js?v=20270101105850"></script>
-<script src="careerui.js?v=20270101105850"></script>
-<script src="ui.js?v=20270101105850"></script>
+<script src="trench.js?v=20270101232914"></script>
+<script src="game.js?v=20270101232914"></script>
+<script src="icons.js?v=20270101232914"></script>
+<script src="career.js?v=20270101232914"></script>
+<script src="lines.js?v=20270101232914"></script>
+<script src="news.js?v=20270101232914"></script>
+<script src="plays.js?v=20270101232914"></script>
+<script src="crowd.js?v=20270101232914"></script>
+<script src="careerui.js?v=20270101232914"></script>
+<script src="ui.js?v=20270101232914"></script>
 </body>
 </html>

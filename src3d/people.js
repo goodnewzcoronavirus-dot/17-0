@@ -1,21 +1,8 @@
 import * as T from 'three';
 import {R} from './rig.js';import {TW_,TH_,paint,plain,slots as kitSlots,numerals,FONTS} from './kits.js';import {LODS,TW,rd,lodInfo,bake,shapeTex} from './shape.js';
 export const MAXA=112;const NH=36; // pixels per name
-export const PE={sun:{value:new T.Vector4(.3,.8,.2,1)},stand:{value:new T.Vector4(0,0,0,0)}};
-// ---- sunlight blocked by the stands, worked out per pixel from the sun angle (shared by every lit surface)
-export const SUNSH=`
-uniform vec4 uSunD; uniform vec4 uStand;
-float hs1(float x){return fract(sin(x*127.1)*43758.5);}
-float stadSun(vec3 p){
-  if(uSunD.w<.5)return 1.;
-  // the near and far stands are walls at z = zc +- d with a stepped roofline
-  float zc=24.38,side=sign(uSunD.z),d=uStand.x; float t=(zc+side*d-p.z)/uSunD.z; vec3 q=p+uSunD.xyz*t;
-  float x=q.x-54.86, top=uStand.y*(1.-smoothstep(62.,96.,abs(x))*.55); top+=step(abs(x),31.)*uStand.z; 
-  float s1=smoothstep(-.35,.35,q.y-top);
-  float sx=sign(uSunD.x); float t2=(54.86+sx*uStand.w-p.x)/uSunD.x; float s2=1.;
-  if(abs(uSunD.x)>.02){vec3 r=p+uSunD.xyz*t2; s2=smoothstep(-.35,.35,r.y-uStand.y*.62*(1.-smoothstep(20.,40.,abs(r.z-zc))));}
-  return min(s1,s2);}
-`;
+// the sun, the stand shade and the shadows are in light.js, shared by every lit surface
+export {PE,SUNSH,patchSun} from './light.js';import {SUNSH,patchSun} from './light.js';
 const VDEF=`
 attribute float iRow; attribute vec4 si; attribute vec4 sw; attribute vec4 pt; attribute vec4 hm;
 uniform highp sampler2D uBones; uniform highp sampler2D uAct; uniform highp isampler2D uShp; uniform int uRows;
@@ -184,7 +171,6 @@ const FCOL=`
   else {col=vec3(.006);ro=.045;me=.0;oGloss=2.;} 
   if(part>.5&&part<3.)col*=.80; diffuseColor.rgb=col; oN=normalize(N0); float roughnessFactor=clamp(ro,.04,1.); float metalnessFactor=me; float cAO=ao;
 `;
-export function patchSun(sh){sh.uniforms.uSunD=PE.sun;sh.uniforms.uStand=PE.stand;sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',()=>T.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap/,m=>'directLight.color *= stadSun(vWP); '+m))}
 export function peopleMat(tx,U,hero,sU){
   const m=new T.MeshStandardMaterial({roughness:.7,metalness:0,envMapIntensity:1});m.defines={...(m.defines||{}),...(hero?{HERO:1}:{})};if(hero){m.side=T.DoubleSide;m.shadowSide=T.FrontSide}
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,sU,{tHair:{value:tx.hair},tSkin:{value:tx.skin},tSkinN:{value:tx.skin_n},tCloth:{value:tx.cloth_n},tHelm:{value:tx.helm_n},tWeave:{value:tx.weave_n}});if(hero){sh.uniforms.tHand={value:tx.hand};sh.uniforms.tHandN={value:tx.hand_n}}
