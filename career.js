@@ -52,7 +52,7 @@ function name(){const L=new Set(mates().map(last));for(let i=0;i<60;i++){const l
 function gen(pos,ovr,o={}){
   const p={id:nid(),name:name(),pos,num:ri(...NUMR[pos]),age:o.age||ri(22,31),r:{},s:{},a:{}};p.fc=newFace(pos);p.skin=p.fc%5;p.home=pick(TOWN);
   const ks=AT[pos],m=(ovr-45)/5.4,good=pick(ks),weak=pick(ks.filter(k=>k!==good));for(const k of ks)p.a[k]=clamp(Math.round(m+gauss(0,.7)+(k===good?1.9:k===weak?-1.9:0)),1,10);
-  setOvr(p,ovr);setPot(p,clamp(Math.max(p.ovr,o.pot||p.ovr+(p.age<=23?ri(4,18):p.age<=26?ri(0,9):0)),50,99));
+  setOvr(p,ovr);p.ovr=OV(pos,p.a);setPot(p,clamp(Math.max(p.ovr,o.pot||p.ovr+(p.age<=23?ri(4,18):p.age<=26?ri(0,9):0)),50,99));
   p.yrs=o.yrs||ri(1,3);p.sal=o.sal||pay(p);p.mor=o.mor||ri(40,72);p.con=100;p.inj=0;p.lv=o.lv||Math.max(1,Math.round((p.age-21)*.9));p.xp=0;p.up=0;p.log=[];return p}
 // the portraits fall into nine looks; a roster should show as many of them as it can
 const LOOK='abcceaaffdibeedabefghhefgaafcdiabfg'.split(''),mates=skip=>((season&&season.car&&season.car.stars)||[]).filter(p=>p!==skip);
@@ -322,7 +322,7 @@ function take(i,first){ // move into a team: its best players become your stars
   const c=C();season.user=i;const t=U();let S=Object.values(t.roster).filter(p=>p.star&&p.pos!=='P').sort((a,b)=>b.ovr-a.ovr).slice(0,first?7:8);S.forEach(p=>{p.star=0;p.ex=0;p.rest=0;p.log=p.log||[];p.got=season.year-1;if(!p.log.length)log(p,'Here before you were')});
   c.stars=[];for(const p of S){p.num=freeNum(p);if(c.stars.some(x=>LOOK[x.fc]===LOOK[p.fc])){p.fc=newFace(p.pos);p.skin=p.fc%5}if(c.stars.some(x=>last(x)===last(p)))p.name=name();c.stars.push(p)}while(capUsed()>capMax()-8&&c.stars.length>4)c.stars.splice(0,1);c.oc=genCoach(1);c.dc=genCoach(1);makeDepth();fit()}
 function start(coach,i,qlen,max){usedN=new Set();NID=0;season=null;const teams=TEAMS.map((b,j)=>aiTeam(b,j===i?66:clamp(Math.round(gauss(79,4.5)),70,89)));
-  newSeason(i,teams,qlen,2026);season.car={v:2,sd:ri(1,9e6),coach,nid:NID,cr:10,fans:24,capx:0,max:max||10,fac:{stadium:1,training:1,medical:1},prac:'normal',dyn:2,n:0,picks:[1,1,1],stars:[],inbox:[],wall:[],goal:null,stage:null,titles:0,tw:0,tl:0};
+  newSeason(i,teams,qlen,2026);season.car={v:3,sd:ri(1,9e6),coach,nid:NID,cr:10,fans:24,capx:0,max:max||10,fac:{stadium:1,training:1,medical:1},prac:'normal',dyn:2,n:0,picks:[1,1,1],stars:[],inbox:[],wall:[],goal:null,stage:null,titles:0,tw:0,tl:0};
   const c=C(),me=teams[i];
   // the team you inherit: an old quarterback, a fan favorite, a raw kid and not much else
   const set=(k,g,o,x)=>{const p=gen(g,o,x);p.star=1;me.roster[k]=p;return p};for(const k in me.roster){me.roster[k].star=0;if(me.roster[k].ovr>72)setOvr(me.roster[k],ri(62,70))}
@@ -339,7 +339,10 @@ function upgrade(c){const all=new Set([...c.stars,...Object.values(c.depth||{}),
   for(const k in c.fac)c.fac[k]=clamp(c.fac[k]*2,1,FMAX);for(const s of['oc','dc'])c[s]=Object.assign(genCoach(c[s].st||1),{name:c[s].name,yrs:3});Object.assign(c,{v:2,max:10,capx:Math.max(0,(c.cap||150)-150),goal:null,inbox:[],done:null,offers:null,staff:null,built:{},tw:0,tl:0});delete c.cap;
   for(const h of(c.hist||[])){const x=String(h.rec).split('-');c.tw+=+x[0]||0;c.tl+=+x[1]||0}if(!c.stage){const r=season.rec[season.user];c.tw+=r.w;c.tl+=r.l}
   if(c.rep){c.rep.brk=null;c.rep.bk=null}if(c.rx&&!c.rx.p)c.rx=null;if(c.rev){c.rev.cexp=c.rev.cexp||[];delete c.rev.goal}c.picks=c.picks||[1,1,1]}
-function loaded(){if(!season||!season.car)return;const c=C();if((c.v||1)<2){try{const o=localStorage.getItem(SAVE);if(o&&!localStorage.getItem(SAVE+'_before_v2'))localStorage.setItem(SAVE+'_before_v2',o)}catch(e){}upgrade(c)}fit();save()} // the saved roster is a copy, so point it back at the real stars
+/** careers from the first night of the rework: young players were made with no room to grow. Give it back */
+function regrow(c){const kids=new Set([...c.stars,...Object.values(c.depth||{}),...(c.fa||[])]);if(c.visit)kids.add(c.visit);for(const t of season.teams)for(const k in t.roster)kids.add(t.roster[k]);
+  for(const p of kids)if(p&&p.a&&p.age<=26&&p.pot<=p.ovr)setPot(p,clamp(p.ovr+(p.age<=23?ri(6,18):ri(2,10)),50,99));for(const p of c.cls||[])if(p.a&&p.pot<=p.ovr)setPot(p,clamp(Math.random()<.09?Math.max(p.ovr+4,ri(90,99)):p.ovr+Math.round(Math.abs(gauss(10,7))),p.ovr+1,99));c.v=3}
+function loaded(){if(!season||!season.car)return;const c=C();if((c.v||1)<2){try{const o=localStorage.getItem(SAVE);if(o&&!localStorage.getItem(SAVE+'_before_v2'))localStorage.setItem(SAVE+'_before_v2',o)}catch(e){}upgrade(c)}if(c.v<3)regrow(c);fit();save()} // the saved roster is a copy, so point it back at the real stars
 const isStar=p=>!!p&&(C().stars.some(q=>q.id===p.id)||!!p.star);
 /** how a promise is going, during the game */
 function promise(p){const c=C(),q=c.stars.find(x=>x.id===p.id),P=q&&q.prom;if(!P||P.k!=='ball')return'';const d=diff(q,c.snap&&c.snap[q.id]);return Math.min(P.n,(d.rec||0)+(d.ra||0))+'/'+P.n}
