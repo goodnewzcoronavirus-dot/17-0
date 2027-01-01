@@ -664,6 +664,7 @@ const canTime=()=>!!G&&G.c.run&&G.timeouts>0&&G.poss==='U'&&!G.twoPt&&['dead','p
 /** one tap and the clock stops where it was when the play ended, less the time you stood at the line */
 function callTimeout(){if(!canTime())return;const c=G.c;G.timeouts--;c.run=false;c.clock=Math.min(c.qLen,c.clock+(G.spent||0));G.spent=0;if(G.huddle>0)G.huddle=0;c.pc=0;updateBoard();try{SND.whistle()}catch(_){}tcKey=''}
 function preSnap(){
+  hideOv();CALLS.bar();
   if(G.hlCD>0)G.hlCD--;
   G.cool={};
   G.dcall=defCall();G.dblitz=Math.random()<.5;
@@ -703,7 +704,7 @@ function ctxOpen(){
   let title='',btns=null;
   if(q>=4&&lead>0&&eff<=120&&G.down<4){title='Run out the clock?';toB.length=0;btns=[['Kneel',()=>{hideOv();doKneel()}],['Keep playing',()=>CALLS.open(),'alt']]}
   else if(endHalf&&fgOk&&eff<=30&&(q===2||lead>=-3)){title=q===2?'End of the half':'Game on the line';btns=[fgB,['Keep playing',()=>CALLS.open(),'alt']]}
-  else if(G.down===4){title='4th down';btns=[['Punt',()=>{hideOv();doPunt()}]];if(fgOk)btns.push(fgB);btns.push([`Go for it<small>${G.fd-G.yard} to go</small>`,()=>CALLS.open(),'alt'])}
+  else if(G.down===4){title='4th down';btns=[['Punt',()=>{hideOv();doPunt()}]];if(fgOk)btns.push(fgB);btns.push(['Go for it',()=>CALLS.open(),'alt'])}
   if(!btns)return CALLS.open();
   const run='';
   overlay(`<div class="dcard"><h3>${title}</h3><p class="dsit">${sit}</p>${run}<div class="dcard-b" id="dcb"></div></div>`,[],'center');
@@ -1012,6 +1013,9 @@ function eyeThrow(r,held){if(!canAim()||G.t<.34||!r||!r.wps||r.down>0)return fal
 function pumpFake(r){if(!canAim()||!r||G.pumped>1)return;G.pumped=(G.pumped||0)+1;for(const d of G.ents){if(d.side!=='D'||d.rush||d.down>0)continue;const D=dist(d,r);if(D<7&&Math.random()<(.62-rf(Rt(d.p,'cov'))*.4)*(G.pumped>1?.4:1)){d.stumT=Math.max(d.stumT||0,.22+Math.random()*.25);d.vx+=(r.x-d.x)/(D||1)*2.4;d.vy+=(r.y-d.y)/(D||1)*2.4}}}
 function throwRole(role,tt){if(!canAim())return;const r=G.R[role];if(!r||!r.wps||r.down>0)return;throwTo(r,tt)}
 function throwAway(){if(!canAim()||G.t<G.dropT)return;G.qb.hasBall=false;G.qb.throwT=.32;stat(G.qb.p,'pa');endPlay('inc',G.los,'THROWN AWAY')}
+const mvActive=()=>G.mv&&G.runT-G.mv.t0<=MV[G.mv.type];
+const mvLate=()=>G.mv&&G.runT-G.mv.t0>MV[G.mv.type]&&G.runT-G.mv.t0<=MV[G.mv.type]+.3;
+const ELITE={juke:'ankle',spin:'matrix',hurdle:'superman',stiff:'truck'};
 function startMove(type,dirO,q){
   if(!G||G.phase!=='run'||G.mvCD>0)return;const c=G.carrier;G.mvQ=null;
   
@@ -1548,7 +1552,7 @@ addEventListener('keydown',e=>{
   if(G.phase==='intro')return;
   if(G.phase==='cine')return;
   if(G.demo&&k==='Escape'){endDemo();return}
-  if(G.phase==='pre'){const i=$('#pbq');if(i){if(!(TOUCH||matchMedia('(pointer:coarse)').matches))i.focus({preventScroll:true});if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Tab','Escape'].includes(k))pbKey(e)}return}
+  if(G.phase==='pre'&&!ovOpen()){if(k===' ')hustle();else if(lk==='t')callTimeout();return}
   if(k==='Enter'&&ovOpen()){const b=$('#ov .btn.primary')||$('#ov .ov-btns .btn');if(b){e.preventDefault();b.click()}return}
   if(DFX){e.preventDefault();if(k==='Escape')dfxSkip();else if(k===' '||k==='Enter'){if(DFX.ended){const b=$('#dfNext');if(b)b.click()}else if(DFX.rp)DFX.rp.skip=1;else dfxNext()}return}
   if(G.logT&&(k===' '||k==='Escape')){G.logFinish();return}
@@ -1566,7 +1570,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20270101234115';
+const M3V='20270101234608';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
