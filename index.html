@@ -11,123 +11,26 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>17&amp;0</title>
-<link rel="stylesheet" href="app.css?v=20270101013505">
-<link rel="stylesheet" href="career.css?v=20270101013505">
-<link rel="stylesheet" href="player.css?v=20270101013505">
+<style>html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}#g{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 0;background:#0b0d10}#e{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}</style>
 </head>
 <body>
-<section id="title" class="screen">
-  <div class="thero" aria-hidden="true"></div>
-  <div class="tcol">
-    <div class="mark"><b>17&amp;0</b><span>First-person franchise football</span></div>
-    <nav class="tnav">
-      <button class="btn big" id="bPro">Player</button>
-      <button class="btn primary big hidden" id="bCont">Continue</button>
-      <button class="btn big" id="bNew">New career</button>
-      <button class="btn big" id="bPrac">Practice</button>
-      <button class="btn big ghost" id="bSet">Settings</button>
-    </nav>
-    <div id="tstat" class="tstat"></div>
-    <div class="inst hidden" id="instHint">For full screen, tap Share in Safari, then Add to Home Screen.</div>
-  </div>
-</section>
-
-<section id="settings" class="screen hidden"><div class="wrap narrow">
-  <header class="phead"><h1>Settings</h1><button class="btn" id="setBack">Done</button></header>
-  <div class="sets">
-    <label class="set"><span>Difficulty<small>How good the other team is</small></span><select id="diffT"></select></label>
-    <label class="set"><span>Picture quality<small>Lower it if the game stutters or your phone runs hot</small></span><select id="sQ"><option value="0">Smooth</option><option value="1">High</option><option value="2">Ultra, newest iPhones</option></select></label>
-    <label class="set"><span>Field of view<small>Wider sees more field, narrower feels closer</small></span><span class="rng"><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></span></label>
-    <label class="set"><span>Quarterback view height<small>Higher sees over the line, zero is his own eyes</small></span><span class="rng"><input type="range" id="sCam" data-v="cam" min="0" max="40" step="2"><output id="sCamO" data-o="cam"></output></span></label>
-    <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Late sun</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
-    <label class="set"><span>Practice teams<small>Careers always use new, made-up players</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
-    <div class="set"><span>Sound</span><button class="btn" id="bBoothAI">Open</button></div>
-    <div class="set"><span>Move your save<small>Take a franchise to another device</small></span><button class="btn" id="bXfer">Open</button></div>
-    <div class="set"><span>Import teams and players</span><button class="btn" id="bData">Open</button></div>
-    <div class="set"><span>Credits</span><button class="btn" id="bCred">Open</button></div>
-  </div>
-</div></section>
-
-<section id="select" class="screen hidden"><div class="wrap">
-  <header class="phead"><h1>Choose your team</h1><button class="btn" id="selBack">Back</button></header>
-  <div id="teamGrid"></div>
-  <div class="sticky">
-    <span id="selName"></span>
-    <label>Quarters <select id="qlen"><option value="3">3 min</option><option value="5" selected>5 min</option><option value="8">8 min</option><option value="15">15 min</option></select></label>
-    <button class="btn" id="bReroll">Shuffle ratings</button>
-    <button class="btn primary" id="bStart" disabled>Start season</button>
-  </div>
-</div></section>
-
-<section id="data" class="screen hidden"><div class="wrap narrow">
-  <header class="phead"><h1>Import teams and players</h1><button class="btn" id="dataBack">Done</button></header>
-  <p id="dStatus"></p>
-  <p>Load a JSON file with <code>teams</code> and <code>players</code>. Teams need a city, name, abbreviation and colors. Players need a name, position and team, plus an overall, ratings or season stats. A franchise needs exactly 32 teams.</p>
-  <div class="row"><input type="file" id="dFile" accept=".json,application/json"><button class="btn" id="dExample">Show an example</button></div>
-  <textarea id="dJson" rows="9" spellcheck="false" placeholder="Or paste JSON here"></textarea>
-  <div class="row"><button class="btn primary" id="dImport">Import pasted JSON</button><button class="btn" id="dClear">Remove imported data</button></div>
-  <p id="dMsg" aria-live="polite"></p>
-</div></section>
-
-<section id="setup" class="screen hidden"></section>
-
-<section id="hub" class="screen hidden"><div id="car"></div><div id="pro" class="hidden"></div><div class="wrap" id="hubOld">
-  <div id="hubHead"></div>
-  <div class="hubcols"><div id="hubAction" class="action"></div>
-  <div class="hubmain"><div class="tabs" id="tabs"></div><div class="tabbody" id="tabBody"></div></div></div>
-  <div class="row"><button class="btn ghost" id="bMenu">Main menu</button></div>
-</div></section>
-
-<section id="game" class="screen hidden">
-  <div id="stage"><canvas id="cv" width="16" height="9"></canvas>
-    <div id="bug">
-      <div class="tm" id="tA"><b id="nA"></b><span class="s" id="sA">0</span><span class="pips" id="toA"></span><span class="pos" id="pA"></span></div>
-      <div class="tm" id="tH"><b id="nH"></b><span class="s" id="sH">0</span><span class="pips" id="toH"></span><span class="pos" id="pH"></span></div>
-      <div class="clk"><span id="qq">1ST</span><span id="cc">5:00</span></div>
-      <div class="dd" id="dd"></div>
-      <button id="bugTO" class="bto off" aria-label="Timeout">TO <b id="bugTOn">3</b></button>
-    </div>
-    <button id="vBtn" aria-label="Change your view" aria-expanded="false">View</button>
-    <div id="vPan" class="hidden" role="group" aria-label="Your view">
-      <label><span>Field of view</span><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></label>
-      <label><span>View height</span><input type="range" data-v="cam" min="0" max="40" step="2"><output data-o="cam"></output></label>
-      <div><button class="btn" id="vRst">Reset</button><button class="btn primary" id="vOk">Done</button></div>
-    </div>
-    <div id="pracBar"><button class="btn" id="pracX">Done</button></div>
-    <div id="toast" class="toast" aria-live="polite"></div>
-    <div id="callbar" class="hidden"></div><div id="hint"></div><div id="keys"></div>
-    <div id="ov" class="ov hidden"></div>
-  </div>
-  <div id="tc" class="tc hidden"><div id="jzone"></div><div id="joy"><div id="knob"></div></div><div id="tbtns"></div><div id="tmini"></div></div>
-  <button id="held" class="hidden"><b>Paused</b><span>Tap to finish the play</span></button>
-  <div id="load" class="hidden"><div class="lbox"><p id="ltx">Opening the stadium</p><div class="lbar"><i id="lbi"></i></div></div></div>
-</section>
-
-<div id="utm" class="modal hidden"></div><div id="uttoast" class="uttoast"></div>
-<div id="rot" role="alert"><p>Turn your phone sideways</p><small>The game is played in landscape.</small></div>
-
+<i id="e"></i>
+<iframe id="g" title="17&amp;0" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; screen-wake-lock" allowfullscreen></iframe>
 <script>
-const BUILD='20270101013505';
-(()=>{let shown=0;addEventListener('error',ev=>{if(shown++>1||!ev.message)return;const d=document.createElement('div');d.id='errbar';d.onclick=()=>d.remove();d.textContent='Error: '+ev.message+' ('+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'?')+'). Tap to hide.';document.body.appendChild(d)});
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-let busy=0,up=0;const go=async b=>{b.disabled=true;b.textContent='Updating';try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(_){}location.replace(location.pathname+'?u='+Date.now())};
-const chk=()=>{if(busy||up||location.protocol!=='https:')return;busy=1;fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD){up=1;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>An update is ready.</span><button class="btn primary">Update</button><button class="btn">Later</button>';const[a,c]=d.querySelectorAll('button');a.onclick=()=>go(a);c.onclick=()=>{d.remove()};document.body.appendChild(d)}}).catch(()=>{}).finally(()=>{busy=0})};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000);setInterval(chk,3e5)})();
+// The phone may be upright, the game never is. When the screen is taller than it is wide, the whole game is turned on its side.
+// iPhones do not let a web page lock rotation, so this does the same job by drawing it sideways.
+const BUILD='20270101024738',g=document.getElementById('g'),e=document.getElementById('e');
+const touch=()=>{try{return matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0}catch(_){return false}};
+let last='';
+function typing(){try{const a=g.contentDocument&&g.contentDocument.activeElement;return!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}catch(_){return false}}
+function edges(w){try{const s=getComputedStyle(e),t=s.paddingTop,r=s.paddingRight,b=s.paddingBottom,l=s.paddingLeft,up=g.dataset.up==='1',d=(w||g.contentWindow).document.documentElement.style,o=up?{st:r,sr:b,sb:l,sl:t}:{st:t,sr:r,sb:b,sl:l};for(const k in o)d.setProperty('--'+k,o[k])}catch(_){}}
+function fit(force){const w=innerWidth,h=innerHeight;if(!w||!h||typing()&&!force)return;const up=touch()&&h>w,k=w+'x'+h+up;if(k!==last){last=k;g.dataset.up=up?'1':'';g.style.width=(up?h:w)+'px';g.style.height=(up?w:h)+'px';g.style.transform=up?'translateX('+w+'px) rotate(90deg)':'none'}edges()}
+window.fitGame=w=>edges(w);
+fit(1);g.src='play.html'+location.search+location.hash;
+for(const n of['resize','orientationchange','pageshow'])addEventListener(n,()=>{fit();setTimeout(fit,120);setTimeout(fit,450);scrollTo(0,0)});
+g.addEventListener('load',()=>{fit();try{g.contentWindow.focus();g.contentDocument.addEventListener('focusout',()=>setTimeout(()=>{scrollTo(0,0);fit()},250));
+  // phones that do allow a real lock get one
+  g.contentDocument.addEventListener('pointerup',()=>{try{const o=screen.orientation;o&&o.lock&&o.lock('landscape').catch(()=>{})}catch(_){}},{once:true})}catch(_){}});
 </script>
-<script src="trench.js?v=20270101013505"></script>
-<script src="game.js?v=20270101013505"></script>
-<script src="icons.js?v=20270101013505"></script>
-<script src="career.js?v=20270101013505"></script>
-<script src="careerui.js?v=20270101013505"></script>
-<script src="news.js?v=20270101013505"></script>
-<script src="plays.js?v=20270101013505"></script>
-<script src="player.js?v=20270101013505"></script>
-<script src="talk.js?v=20270101013505"></script>
-<script src="tales.js?v=20270101013505"></script>
-<script src="story.js?v=20270101013505"></script>
-<script src="says.js?v=20270101013505"></script>
-<script src="buzz.js?v=20270101013505"></script>
-<script src="playerui.js?v=20270101013505"></script>
-<script src="ui.js?v=20270101013505"></script>
 </body>
 </html>

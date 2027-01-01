@@ -15,7 +15,7 @@ function seatQB(c,ovr){const t=season.teams[c.t],o=t.roster.QB;if(o===P().me||c.
 function init(qbs,order){const p=P(),s=p.sx=fresh(),me=p.me;p.y0=season.year;const slot=n=>{const r=Math.ceil(n/32),k=(n-1)%32;return order[r%2?k:31-k]};
   s.cls=qbs.filter(q=>!q.me).map(bench);s.cls.forEach((c,i)=>{c.i=i;c.t=slot(c.pick)});const used=new Set();for(const c of s.cls.slice().sort((a,b)=>a.pick-b.pick)){if(used.has(c.t)||c.t===season.user)c.t=pick(season.teams.map((t,i)=>i).filter(i=>i!==season.user&&!used.has(i)));used.add(c.t);if(c.pick<=10&&Math.random()<.95||c.pick<=34&&Math.random()<.6)seatQB(c,ri(73,80))}
   // the teams that could have had you and took another quarterback. If nobody did, the teams that picked right before you
-  let ts=s.cls.filter(c=>c.pick<me.pick).sort((a,b)=>b.pick-a.pick).slice(0,6).map(c=>({t:c.t,q:c.name}));for(let n=me.pick-1;n>0&&ts.length<(me.pick>32?6:Math.min(5,me.pick-1));n--){const t=slot(n);if(t!==season.user&&!ts.some(x=>x.t===t))ts.push({t,q:''})}s.list=ts}
+  let ts=s.cls.filter(c=>c.pick<me.pick).sort((a,b)=>b.pick-a.pick).slice(0,6).map(c=>({t:c.t,q:c.name}));for(let n=me.pick-1;n>0&&ts.length<(me.pick>32?6:Math.min(5,me.pick-1));n--){const t=slot(n);if(t!==season.user&&!ts.some(x=>x.t===t))ts.push({t,q:''})}s.list=[]}
 /** how the class is doing, best first */
 function classRows(){const p=P(),me=p.me,R=X_().cls.map(c=>{const q=clsP(c);return{c,name:c.name,fc:c.fc,age:22+season.year-(p.y0||season.year),pick:c.pick,t:c.t,q,on:!!q}});R.push({me:1,name:me.name,fc:me.fc,age:me.age,pick:me.pick,t:season.user,q:me,on:(me.s.pa||0)>0});
   for(const r of R){const s=r.q?r.q.s||{}:{};r.td=(s.ptd||0)+(s.rtd||0);r.int=s.pint||0;r.rt=NEWS.rating(s);r.v=(s.pa||0)>10?r.rt+season.rec[r.t].w*3+r.td*.6:-r.pick/10}return R.sort((a,b)=>b.v-a.v)}
@@ -51,7 +51,7 @@ function week(){const p=P(),s=X_();s.wn++;p.ev=null;const out={big:[],pe:null};
   for(const a of s.act.slice())if(a.sh){if(!a.did&&!BY[a.id].b[a.b][3])a.fl='i';a.did=0;step(a)}
   for(const a of s.act.slice())if(stale(a))end(a);
   if(p.ps||p.role==='none')return out;
-  grow();const q=forced();if(q)out.big=q;
+  grow();const mb=p.q.length?null:MATES.big();if(mb){s.bigAt=s.wn;out.big=[mb]}const q=out.big.length?null:forced();if(q)out.big=q;
   const busy=()=>out.big.length||p.q.length;
   let a=s.act.find(a=>due(a)&&(BY[a.id].big?!busy():1));
   const po=season.phase!=='regular';
@@ -103,8 +103,8 @@ function claim(R){const s=X_(),p=P(),r=season.rec[season.user],d=r.w-r.l,A=()=>N
 const old=()=>X_().rc.find(c=>!c.asked&&X_().wn-c.at>=3&&X_().wn-c.at<30);
 // ---------- what the week page says under the date ----------
 function line(){const p=P(),s=X_(),sp=p.sp||{},o=PRO.opp(),i=season.teams.indexOf(o),h=s.hot,n=p.nem;if(p.ps||!o)return'';if(h&&!h.end)return`Coach needs ${h.need-h.w} more win${h.need-h.w>1?'s':''} in ${h.n} game${h.n>1?'s':''} to keep his job`;if(p.ev&&p.ev.l)return p.ev.l;if(sp.nem)return n.met?`Your rival. You're ${n.w||0}-${n.l||0} against him`:`Your rival, ${n.name}`;if(season.phase!=='regular')return'Win or go home';
-  const c=s.cls.find(c=>c.t===i&&clsP(c));if(c)return`${c.name} from your draft class`;const x=s.list.find(x=>x.t===i&&!x.x);if(x)return x.q?`They took ${x.q} instead of you`:'They passed on you in the draft';if(sp.k==='home')return'Closest game to home';return''}
+  if(sp.k==='home')return'Closest game to home';return''}
 const nick=()=>X_().nk.n||'';
 /** old saves, and careers that started before all this */
-function loaded(){const p=P();if(p.sx||!p.cb||!p.cb.qbs||!p.order||!p.me.pick)return;if(!p.dord){p.dord=shuffle(season.teams.map((t,i)=>i).filter(i=>i!==season.user));const sl=(p.me.pick-1)%32;p.dord.splice(p.me.rd%2?sl:31-sl,0,season.user)}const q=p.cb.qbs.filter(x=>x.me||x.pick);p.sx=fresh();const y=season.year;init(q,p.dord);p.y0=y-(p.yr||1)+1;const n=p.nem;if(n){n.ch=n.met>1?1:0;n.heat=n.met||0;n.w=n.w||0;n.l=n.l||0}}
+function loaded(){const p=P();if(p.sx){p.sx.list=[];p.sx.listDone=0;p.sx.act=p.sx.act.filter(a=>BY[a.id])}if(p.sx||!p.cb||!p.cb.qbs||!p.order||!p.me.pick)return;if(!p.dord){p.dord=shuffle(season.teams.map((t,i)=>i).filter(i=>i!==season.user));const sl=(p.me.pick-1)%32;p.dord.splice(p.me.rd%2?sl:31-sl,0,season.user)}const q=p.cb.qbs.filter(x=>x.me||x.pick);p.sx=fresh();const y=season.year;init(q,p.dord);p.y0=y-(p.yr||1)+1;const n=p.nem;if(n){n.ch=n.met>1?1:0;n.heat=n.met||0;n.w=n.w||0;n.l=n.l||0}}
 return{init,week,ans,after,rec,claim,old,line,nick,classRows,myRank,clsP,loaded,look,X:X_,L,BY,scene,streak,ORD}})();
