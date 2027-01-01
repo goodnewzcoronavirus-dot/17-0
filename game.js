@@ -498,7 +498,6 @@ const PASS=[
  {n:'PA boot',d:'pa',pa:true,r:{WR1:'comeback',WR3:'flat',TE:'cross',WR2:'go',RB:'block'}},
  {n:'PA deep cross',d:'pa',pa:true,r:{WR1:'go',WR3:'cross',TE:'block',WR2:'post',RB:'flat'}}];
 const RUNPLAYS=[{n:'Inside zone',run:'iz'},{n:'Dive',run:'dive'},{n:'Power',run:'power'},{n:'Counter',run:'counter'},{n:'Draw',run:'draw'},{n:'Stretch left',run:'stretchL'},{n:'Stretch right',run:'stretchR'},{n:'Toss left',run:'tossL'},{n:'Toss right',run:'tossR'},{n:'QB sneak',run:'sneak'}];
-const PBCATS=[['coach','Suggested'],['all','All'],['short','Short'],['mid','Medium'],['deep','Deep'],['pa','Play action'],['rpo','RPO'],['run','Run'],['custom','Custom'],['special','Special']];
 const FORM={QB:[-5,MID],RB:[-5,MID+2.5],WR1:[-1,7],WR3:[-2,15],TE:[-1.1,MID+TRENCH.LINE.TE],WR2:[-1,46.3],LT:[-1,MID+TRENCH.LINE.LT],LG:[-1,MID+TRENCH.LINE.LG],C:[-1,MID],RG:[-1,MID+TRENCH.LINE.RG],RT:[-1,MID+TRENCH.LINE.RT],
   DE1:[1.2,MID-5.5],DT1:[1.2,MID-1.5],DT2:[1.2,MID+1.5],DE2:[1.2,MID+5.5],LB1:[5,16],LB2:[5,MID],LB3:[5,MID+6.5],CB1:[6,7],CB2:[6,46.3],S1:[13,18],S2:[13,36]};
 const OL=['LT','LG','C','RG','RT'];
@@ -634,7 +633,7 @@ function dfxEnd(){const D=DFX,r=D.r,O=G.oppT;D.ended=1;G.so+=r.ptsO;G.su+=r.ptsD
   if(el){el.className='df-card end '+(bad?'bad':good?'good':'');el.innerHTML=`<div class="df-endh">${esc(head)}</div><div class="df-ends">${r.plays} plays, ${r.yards} yards</div>`}
   const nx=$('#dfNext');if(nx)nx.textContent=r.ev||bad||r.again?'Continue':'Take the field';const sm=$('#dfSim');if(sm)sm.style.visibility='hidden'}
 function dfxClose(){const el=$('#dfx');if(el){el.className='';el.innerHTML=''}DFX=null;if(G)G.ddx=''}
-function userDrive(){if(G.pro&&!G.carded)return PRO.drive();if(G.pro)G.carded=0;G.tempo='normal';if(!G.bKick&&!G.demo){G.bKick=1;setTimeout(()=>booth('kickoff',{},3),300)}G.down=1;G.fd=Math.min(G.yard+10,100);G.twoPt=false;G.c.run=false;preSnap();0&&toast('Ball on the '+spotTxt(G.yard))}
+function userDrive(){if(G.pro&&!G.carded)return PRO.drive();if(G.pro)G.carded=0;if(!G.bKick&&!G.demo){G.bKick=1;setTimeout(()=>booth('kickoff',{},3),300)}G.down=1;G.fd=Math.min(G.yard+10,100);G.twoPt=false;G.c.run=false;preSnap();0&&toast('Ball on the '+spotTxt(G.yard))}
 function playSVG(r,col){
   const X=x=>10+x*1.5,Y=y=>2+y*.78,m=y=>y<MID?1:-1;let s=`<svg viewBox="0 0 80 46" aria-hidden="true"><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="46" stroke="#fff" stroke-opacity=".6"/>`;
   for(const k of OL)s+=`<rect x="${X(FORM[k][0])-1.5}" y="${Y(FORM[k][1])-1.5}" width="3" height="3" fill="#eee"/>`;
@@ -694,8 +693,6 @@ function periodOver(){const c=G.c,e=CLK.over(c);if(!e)return false;G.huddle=0;tc
   if(e==='q'){c.pc=CLK.LINE;G.spent=0;toast(`End of the ${c.q===2?'1st':'3rd'} quarter`);updateBoard();return false}
   if(e==='half')try{booth('half',{},2)}catch(_){}updateBoard();endPossession('U',{ev:e,next:kickStart()});return true}
 function delayGame(){const i=G.called;G.c.run=false;G.c.pc=CLK.LINE;G.yard=Math.max(1,G.yard-5);toast('Delay of game, 5 yards');setupFormation();alignShell();CALLS.use(i||0);updateBoard()}
-function clockBanner(t,run){return;const st=$('#stage');if(!st)return;let el=$('#clkb');if(!el){el=document.createElement('div');el.id='clkb';st.appendChild(el)}el.textContent=t;el.className='on '+(run?'run':'stop');clearTimeout(clockBanner.h);clockBanner.h=setTimeout(()=>{el.className=''},2400)}
-const STOPWHY={inc:'INCOMPLETE',oob:'OUT OF BOUNDS',td:'TOUCHDOWN',int:'TURNOVER',fumlost:'TURNOVER',safety:'SAFETY',dpi:'PENALTY'};
 function ctxOpen(){
   if(!G)return;if(G.twoPt)return CALLS.open();
   G.phase='pre';
@@ -1015,11 +1012,6 @@ function eyeThrow(r,held){if(!canAim()||G.t<.34||!r||!r.wps||r.down>0)return fal
 function pumpFake(r){if(!canAim()||!r||G.pumped>1)return;G.pumped=(G.pumped||0)+1;for(const d of G.ents){if(d.side!=='D'||d.rush||d.down>0)continue;const D=dist(d,r);if(D<7&&Math.random()<(.62-rf(Rt(d.p,'cov'))*.4)*(G.pumped>1?.4:1)){d.stumT=Math.max(d.stumT||0,.22+Math.random()*.25);d.vx+=(r.x-d.x)/(D||1)*2.4;d.vy+=(r.y-d.y)/(D||1)*2.4}}}
 function throwRole(role,tt){if(!canAim())return;const r=G.R[role];if(!r||!r.wps||r.down>0)return;throwTo(r,tt)}
 function throwAway(){if(!canAim()||G.t<G.dropT)return;G.qb.hasBall=false;G.qb.throwT=.32;stat(G.qb.p,'pa');endPlay('inc',G.los,'THROWN AWAY')}
-function audible(){if(!G||G.phase!=='set')return;const P_=n=>()=>{choosePlay('pass',PASS.find(x=>x.n===n))};
-  overlay('<h3>Audible</h3><p class="muted">Change the play at the line.</p>',[['Quick slants',P_('Slant flat')],['HB screen',P_('HB screen')],[P_('RPO slant')],['PA post',P_('PA post')],['Inside zone',()=>choosePlay('run','iz')],['Keep the call',hideOv,'alt']])}
-const mvActive=()=>G.mv&&G.runT-G.mv.t0<=MV[G.mv.type];
-const mvLate=()=>G.mv&&G.runT-G.mv.t0>MV[G.mv.type]&&G.runT-G.mv.t0<=MV[G.mv.type]+.3;
-const ELITE={juke:'ankle',spin:'matrix',hurdle:'superman',stiff:'truck'};
 function startMove(type,dirO,q){
   if(!G||G.phase!=='run'||G.mvCD>0)return;const c=G.carrier;G.mvQ=null;
   
@@ -1073,6 +1065,7 @@ function steer0(c,dt){
   if(Math.abs(c.vy)>4&&Math.random()<.3)fxDust(c.x,c.y,1);
 }
 function beat(d,type,c){
+  G.won={d,c,type,low:!!d.low||d.tt==='low'}; // for the picture only
   if(G.pro)PRO.moved(type,c,d);else PLAYS.moved(type,c,d);
   if(!G.demo&&c&&c.side==='O'&&type!=='broken'){c.boostT=Math.max(c.boostT||0,.6);if((G.heat||0)>=2)setTimeout(()=>{if(d.down>0)aKO(d,2.2)},0);heatLanded(type)}
   if(!G.demo&&c&&c.side==='O')try{boothMove(type,c,d)}catch(e){}
@@ -1573,7 +1566,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20270101233951';
+const M3V='20270101234115';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
