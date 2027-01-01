@@ -256,7 +256,7 @@ function cpuPlay(O,D,st){
 }
 function simDrive(O,D,c,log){
   let down=1,dist=Math.min(10,100-c.yard),plays=0;const start=c.yard,R=O.roster;
-  const L=(s,x)=>{if(log)log.push(Object.assign({q:c.q,clock:c.clock,down,dist,yard:c.yard,text:s},x||{}))};
+  const L=(s,x)=>{if(log)log.push(Object.assign({ld:c.sO-c.sD,q:c.q,clock:c.clock,down,dist,yard:c.yard,text:s},x||{}))};
   const res=o=>Object.assign({ptsO:0,ptsD:0,ev:null,plays,yards:c.yard-start,next:kickStart(),again:false},o);
   const fg=fgD=>{const K=R.K,p=fgProb(fgD,K);stat(K,'fga');const ev=tick(c,5);if(Math.random()<p){stat(K,'fgm');L(`${nm(K)} ${fgD}-yard field goal is GOOD.`,{k:'fg'});return res({ptsO:3,result:'Field goal',ev:evEnd(ev)})}L(`${nm(K)} ${fgD}-yard field goal is NO GOOD.`,{k:'fg'});return res({result:'Missed field goal',next:Math.max(20,100-(c.yard-7)),ev:evEnd(ev)})};
   const punt=()=>{const P=R.P;const d=Math.round(gauss(46+(P.ovr-75)*.15,6)),land=c.yard+d;let nx;if(land>=100){nx=20;L(`${nm(P)} punts into the end zone, touchback.`,{k:'punt'})}else{const ret=Math.random()<.35?0:Math.max(0,Math.round(gauss(9,6)));nx=clamp(100-land+ret,1,99);L(`${nm(P)} punts ${d} yards${ret?`, returned ${ret} yards`:', fair catch'}.`,{k:'punt'})}const ev=tick(c,ri(6,9));return res({result:'Punt',next:nx,ev:evEnd(ev)})};
@@ -291,11 +291,11 @@ function simDrive(O,D,c,log){
   }
   return res({result:'Punt',next:20});
 }
-function simFrom(teams,st,playoff){
+function simFrom(teams,st,playoff,logs){
   const s=st.s;let poss=st.poss,yard=st.yard,ot=st.ot;const g={q:st.q,clock:st.clock},otLen=Math.round(st.qLen*2/3);
   for(let guard=0;guard<300;guard++){
     const c={yard,q:g.q,clock:g.clock,qLen:st.qLen,sO:s[poss],sD:s[1-poss]};
-    const r=simDrive(teams[poss],teams[1-poss],c,null);
+    const r=simDrive(teams[poss],teams[1-poss],c,logs?logs[poss]:null);
     g.q=c.q;g.clock=c.clock;s[poss]+=r.ptsO;s[1-poss]+=r.ptsD;
     if(ot){ot[poss]=true;if(ot[0]&&ot[1]&&s[0]!==s[1])break}
     if(r.ev==='half'){poss=1-st.open;yard=kickStart();g.q=3;g.clock=st.qLen;continue}
@@ -1016,6 +1016,7 @@ function throwBall(tx,ty,lob,rec,tt){
   G.meter=null;G.wind=null;
   q.hasBall=false;q.throwT=.32;G.phase='air';G.airT=0;G.trail=[];
   stat(q.p,'pa');stat(rec.p,'tg');rec.target=true;
+  if(G.pro)PRO.threw(rec);
   fxDust(q.x,q.y,4);
   if(!G.demo){SND.whoosh();try{voEv('throw',{d,tt,rec})}catch(e){}}
   if(!G.demo){if(!xfTry(rec,'target',{R:rec}))if(!xfTry(q,'throw',{R:rec,d}))if(abT)abCine(abT,q,null,{R:rec})}
@@ -1148,6 +1149,7 @@ function steer0(c,dt){
   if(Math.abs(c.vy)>4&&Math.random()<.3)fxDust(c.x,c.y,1);
 }
 function beat(d,type,c){
+  if(G.pro)PRO.moved(type,c,d);
   if(!G.demo&&c&&c.side==='O'&&type!=='broken'){c.boostT=Math.max(c.boostT||0,.6);if((G.heat||0)>=2)setTimeout(()=>{if(d.down>0)aKO(d,2.2)},0);heatLanded(type)}
   if(!G.demo&&c&&c.side==='O')try{boothMove(type,c,d)}catch(e){}
   stat(c.p,'btk');if(c.side==='O')zoneAdd(c.p,.34);
@@ -1173,7 +1175,7 @@ function abFire(){}
 function trafficContact(d,c){const S=Rt(c.p,'str'),A=Rt(c.p,'agi'),T=Rt(d.p,'tak'),behind=d.x<c.x-.4,edge=(S*.6+A*.4)-T;
   {const ta=abList(c.p).find(a=>ABMOVE[a]);if(ta&&!behind&&!(c.tabN>=2)&&Math.random()<({truck:.4,shockwave:.35}[ta]??.28)+(c.zone?.15:0)){c.tabN=(c.tabN||0)+1;abFire(ta,d,c);if(G.runHL)G.runHL.abil.push((NEWAB[ta]||{}).n||ta);return false}}
   const p=clamp(.24+edge*.013+(behind?-.12:0)+(c.zone?.12:0)+(c.holeHit?.1:0),.05,.62);
-  if(Math.random()<p){stat(c.p,'btk');d.down=.9;d.tryCD=1.2;d.dive=0;d.wind=0;d.tt=null;d.vx=(d.x-c.x)*3;d.vy=(d.y-c.y)*3;fxDust(d.x,d.y,8);c.stuffT=Math.max(c.stuffT||0,.25);if(S>=85||A>=88)afxPop(c,'BROKE IT','gold');if(G.runHL)G.runHL.btk++;return false}
+  if(Math.random()<p){if(G.pro)PRO.moved('broken',c,d);stat(c.p,'btk');d.down=.9;d.tryCD=1.2;d.dive=0;d.wind=0;d.tt=null;d.vx=(d.x-c.x)*3;d.vy=(d.y-c.y)*3;fxDust(d.x,d.y,8);c.stuffT=Math.max(c.stuffT||0,.25);if(S>=85||A>=88)afxPop(c,'BROKE IT','gold');if(G.runHL)G.runHL.btk++;return false}
   const ff=clamp(.3+(S-65)*.045+Math.random()*.7,.1,2.4);const r=tackleAnim(d,c,'drive');if(G.tk){G.tk.ffv=2*ff/G.tk.dur}return r}
 function abPre(){return false}
 function abMoveFire(){return false}
@@ -1349,9 +1351,9 @@ function passStep(dt){
   if(G.drill&&G.drill.k==='solo'&&G.phase==='live'&&G.t>7)return endPlay('inc',G.los,'');if(G.phase==='live'&&q.hasBall&&G.t>10)return sack(nearest(G.ents.filter(d=>d.side==='D'),q));
 }
 // a quarterback on the move can slip a hand: each rusher gets one clean shot at him, and may miss it
-function slips(d){const q=G.qb;if(!q.sprint||d.slipd||G.demo)return false;d.slipd=1;const p=clamp(.34+(Rt(q.p,'spd')-Rt(d.p,'prs'))*.009+(d.eng||d.role[0]==='D'&&G.tr?.24:0),.18,.80);if(Math.random()>p)return false;d.stun=Math.max(d.stun||0,.55);d.down=0;d.stumT=.5;d.vx*=.3;d.vy*=.3;q.slipT=G.t;if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}return true}
+function slips(d){const q=G.qb;if(!q.sprint||d.slipd||G.demo)return false;d.slipd=1;const p=clamp(.34+(Rt(q.p,'spd')-Rt(d.p,'prs'))*.009+(d.eng||d.role[0]==='D'&&G.tr?.24:0),.18,.80);if(Math.random()>p)return false;d.stun=Math.max(d.stun||0,.55);d.down=0;d.stumT=.5;d.vx*=.3;d.vy*=.3;q.slipT=G.t;if(G.pro)PRO.moved('slip',q,d);if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}return true}
 function sack(d){
-  const q=G.qb;if(!G.demo&&(q.houT||0)>G.t)return;if(!G.demo&&q.p&&hasAb(q.p,'houdini')&&G.houH!==(G.c.q<=2?1:G.c.q<=4?2:3)){G.houH=(G.c.q<=2?1:G.c.q<=4?2:3);G.houN=(G.houN||0)+1;d.down=1.6;d.tryCD=1.6;d.vx=d.vy=0;for(const o of G.ents)if(o.side==='D'&&o!==d&&o.down<=0&&dist(o,q)<3.4){o.down=1.1;o.tryCD=1.3;o.vx=o.vy=0}q.x-=2.2;q.y+=q.y<d.y?-1.2:1.2;q.escT=.4;q.houT=G.t+1.4;abCine('houdini',q,d);return}
+  const q=G.qb;G.skBy=d;if(!G.demo&&(q.houT||0)>G.t)return;if(!G.demo&&q.p&&hasAb(q.p,'houdini')&&G.houH!==(G.c.q<=2?1:G.c.q<=4?2:3)){G.houH=(G.c.q<=2?1:G.c.q<=4?2:3);G.houN=(G.houN||0)+1;d.down=1.6;d.tryCD=1.6;d.vx=d.vy=0;for(const o of G.ents)if(o.side==='D'&&o!==d&&o.down<=0&&dist(o,q)<3.4){o.down=1.1;o.tryCD=1.3;o.vx=o.vy=0}q.x-=2.2;q.y+=q.y<d.y?-1.2:1.2;q.escT=.4;q.houT=G.t+1.4;abCine('houdini',q,d);return}
   if(q.ab.has('escape')&&!G.escUsed){G.escUsed=true;d.down=1;d.tryCD=1.5;d.vx=d.vy=0;q.faceLock=true;q.escT=.4;q.y+=q.y<d.y?-1.2:1.2;q.x-=.6;0;slowmo(.4,.4);fxDust(q.x,q.y,10);return}q.down=1.6;d.down=1.2;d.vx=d.vy=0;stat(q.p,'psk');stat(d.p,'sck');stat(d.p,'tkl');shake(4);fxDust(q.x,q.y,12);fxStars(q.x,q.y);G.cheer=.6;
   if(Math.random()<.05){q.hasBall=false;if(Math.random()<.55)return endPlay('fumlost',q.x,'Strip sack, recovered by '+nm(d.p));toast('Fumble, your team recovers')}
   G.hstop=.09;d.down=0;d.flexT=1.4;q.down=1.8;fxSpark(q.x,q.y,'#ff5a47');
@@ -1649,7 +1651,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20270101011909';
+const M3V='20270101013505';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
