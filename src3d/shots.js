@@ -13,11 +13,11 @@ export function book(k){const{S,R}=k,G=()=>k.G(),A=r=>S.act&&S.act[r],head=a=>a.
       {id:'meet-qb',subject:man('QB'),rel:1,az:.42,dist:4.2,h:1.28,mm:[100,118],dur:2.3,frame:[.30,.16],drift:.05,stop:2.2,tag:'QB',fill:1.7},
       {id:'meet-star',subject:man(d),rel:1,az:-.5,dist:5.2,h:1.0,mm:[105,125],dur:2.0,frame:[-.30,.16],drift:-.05,stop:2.2,tag:d,fill:1.7},
       {id:'grass',subject:()=>({p:[los()+.2,.95,FZ],v:[0,0],id:''}),az:-PI/2-.55,dist:8.5,dist1:6.4,h:.34,h1:.42,mm:[32,38],dur:2.6,frame:[0,-.12],drift:.07,stop:4,try:[0,.25,-.25]}]},
-    // while you pick a play. The sheet covers the lower part of the picture, so everybody is framed high
-    sheet(){const up=.60;return[
-      {id:'huddle-qb',subject:man('QB','chest'),az:-.62,dist:20,h:1.9,mm:[92,100],dur:7,frame:[.12,up],drift:.006,stop:2.8,y:1.3,hand:.5},
-      {id:'front',subject:()=>({p:[los()+1.2,1.15,FZ],v:[0,0],id:''}),az:-PI/2-.25,dist:26,h:1.5,mm:[78,86],dur:7,frame:[0,up],drift:.008,stop:4,hand:.5},
-      {id:'defense',subject:man(star('D'),'chest'),az:PI-.55,dist:22,h:2.1,mm:[100,112],dur:7,frame:[-.12,up],drift:-.006,stop:2.8,y:1.3,hand:.5}]},
+    // the walk back to the line, a second or so while the huddle comes off the clock
+    sheet(){const up=-.02;return[
+      {id:'huddle-qb',subject:man('QB','chest'),az:-.62,dist:13,h:1.5,mm:[92,100],dur:7,frame:[.12,up],drift:.006,stop:2.8,y:1.3,hand:.5},
+      {id:'front',subject:()=>({p:[los()+1.2,1.15,FZ],v:[0,0],id:''}),az:-PI/2-.25,dist:15,h:.8,mm:[62,68],dur:7,frame:[0,up],drift:.008,stop:4,hand:.5},
+      {id:'defense',subject:man(star('D'),'chest'),az:PI-.55,dist:14,h:1.7,mm:[96,106],dur:7,frame:[-.12,up],drift:-.006,stop:2.8,y:1.3,hand:.5}]},
     // nobody is playing: the building, the bench, the grass
     side(own){const z0=own<0?-1.6:2*FZ+1.6,f=-own,bench=()=>{const L=(S.bench||[]).filter(a=>(a.team===0)===(own<0)||true).filter(a=>Math.sign(a.bz-FZ)===own&&a.b.P[0][1]>.3);return L.length?L[Math.floor(L.length/2)]:null};return[
       {id:'bowl',subject:place(FX+30,13,FZ+own*4),rig:'dolly',az:PI-own*.18,dist:46,dist1:43,h:1.35,h1:2.2,mm:24,dur:9,free:false,hand:.25,stop:0,follow:2},

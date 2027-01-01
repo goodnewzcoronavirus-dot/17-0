@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>17&amp;0</title>
-<link rel="stylesheet" href="app.css?v=20270101232914">
-<link rel="stylesheet" href="career.css?v=20270101232914">
+<link rel="stylesheet" href="app.css?v=20270101233951">
+<link rel="stylesheet" href="career.css?v=20270101233951">
 </head>
 <body>
 <script>try{if(parent!==window&&parent.fitGame)parent.fitGame(window);else if(parent===window&&!/noframe/.test(location.search)&&!navigator.webdriver)location.replace('./')}catch(e){}</script>
@@ -80,18 +80,17 @@
 
 <section id="game" class="screen hidden">
   <div id="stage"><canvas id="cv" width="16" height="9"></canvas>
-    <div id="bug">
-      <div class="tm" id="tA"><b id="nA"></b><span class="s" id="sA">0</span><span class="pips" id="toA"></span><span class="pos" id="pA"></span></div>
-      <div class="tm" id="tH"><b id="nH"></b><span class="s" id="sH">0</span><span class="pips" id="toH"></span><span class="pos" id="pH"></span></div>
-      <div class="clk"><span id="qq">1ST</span><span id="cc">5:00</span></div>
-      <div class="dd" id="dd"></div>
-      <button id="bugTO" class="bto off" aria-label="Timeout">TO <b id="bugTOn">3</b></button>
+    <div id="bug" role="group" aria-label="Score">
+      <div class="tm" id="tA" data-k="A"><b id="nA"></b><span class="sc"><span class="s" id="sA"></span><span class="pips" id="toA" aria-hidden="true"></span></span></div>
+      <div class="mid"><div class="dd" id="dd"></div><div class="clk"><span id="qq">1st</span><span id="cc">5:00</span><span id="pc"></span></div></div>
+      <div class="tm" id="tH" data-k="H"><span class="sc"><span class="s" id="sH"></span><span class="pips" id="toH" aria-hidden="true"></span></span><b id="nH"></b></div>
     </div>
-    <button id="vBtn" aria-label="Change your view" aria-expanded="false">View</button>
-    <div id="vPan" class="hidden" role="group" aria-label="Your view">
+    <div id="gain" aria-live="polite"></div>
+    <button id="vBtn" aria-label="Pause" aria-expanded="false"><i></i><i></i></button>
+    <div id="vPan" class="hidden" role="group" aria-label="Paused">
       <label><span>Field of view</span><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></label>
       <label><span>View height</span><input type="range" data-v="cam" min="0" max="40" step="2"><output data-o="cam"></output></label>
-      <div><button class="btn" id="vRst">Reset</button><button class="btn primary" id="vOk">Done</button></div>
+      <div><button class="btn" id="vSim">Simulate the rest</button><button class="btn" id="vRst">Reset view</button><button class="btn primary" id="vOk">Resume</button></div>
     </div>
     <div id="pracBar"><button class="btn" id="pracX">Done</button></div>
     <div id="toast" class="toast" aria-live="polite"></div>
@@ -106,22 +105,24 @@
 <div id="utm" class="modal hidden"></div><div id="uttoast" class="uttoast"></div>
 
 <script>
-const BUILD='20270101232914';
+const BUILD='20270101233951';
 (()=>{let shown=0;addEventListener('error',ev=>{if(shown++>1||!ev.message)return;const d=document.createElement('div');d.id='errbar';d.onclick=()=>d.remove();d.textContent='Error: '+ev.message+' ('+(ev.filename||'').split('/').pop()+':'+(ev.lineno||'?')+'). Tap to hide.';document.body.appendChild(d)});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let busy=0,up=0;const go=async b=>{b.disabled=true;b.textContent='Updating';try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(_){}(window.top||window).location.replace((window.top||window).location.pathname.replace(/play\.html$/,'')+'?u='+Date.now())};
 const chk=()=>{if(busy||up||location.protocol!=='https:')return;busy=1;fetch('play.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD){up=1;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>An update is ready.</span><button class="btn primary">Update</button><button class="btn">Later</button>';const[a,c]=d.querySelectorAll('button');a.onclick=()=>go(a);c.onclick=()=>{d.remove()};document.body.appendChild(d)}}).catch(()=>{}).finally(()=>{busy=0})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000);setInterval(chk,3e5)})();
 </script>
-<script src="trench.js?v=20270101232914"></script>
-<script src="game.js?v=20270101232914"></script>
-<script src="icons.js?v=20270101232914"></script>
-<script src="career.js?v=20270101232914"></script>
-<script src="lines.js?v=20270101232914"></script>
-<script src="news.js?v=20270101232914"></script>
-<script src="plays.js?v=20270101232914"></script>
-<script src="crowd.js?v=20270101232914"></script>
-<script src="careerui.js?v=20270101232914"></script>
-<script src="ui.js?v=20270101232914"></script>
+<script src="trench.js?v=20270101233951"></script>
+<script src="clock.js?v=20270101233951"></script>
+<script src="game.js?v=20270101233951"></script>
+<script src="calls.js?v=20270101233951"></script>
+<script src="icons.js?v=20270101233951"></script>
+<script src="career.js?v=20270101233951"></script>
+<script src="lines.js?v=20270101233951"></script>
+<script src="news.js?v=20270101233951"></script>
+<script src="plays.js?v=20270101233951"></script>
+<script src="crowd.js?v=20270101233951"></script>
+<script src="careerui.js?v=20270101233951"></script>
+<script src="ui.js?v=20270101233951"></script>
 </body>
 </html>

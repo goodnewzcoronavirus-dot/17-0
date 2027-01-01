@@ -80,18 +80,17 @@
 
 <section id="game" class="screen hidden">
   <div id="stage"><canvas id="cv" width="16" height="9"></canvas>
-    <div id="bug">
-      <div class="tm" id="tA"><b id="nA"></b><span class="s" id="sA">0</span><span class="pips" id="toA"></span><span class="pos" id="pA"></span></div>
-      <div class="tm" id="tH"><b id="nH"></b><span class="s" id="sH">0</span><span class="pips" id="toH"></span><span class="pos" id="pH"></span></div>
-      <div class="clk"><span id="qq">1ST</span><span id="cc">5:00</span></div>
-      <div class="dd" id="dd"></div>
-      <button id="bugTO" class="bto off" aria-label="Timeout">TO <b id="bugTOn">3</b></button>
+    <div id="bug" role="group" aria-label="Score">
+      <div class="tm" id="tA" data-k="A"><b id="nA"></b><span class="sc"><span class="s" id="sA"></span><span class="pips" id="toA" aria-hidden="true"></span></span></div>
+      <div class="mid"><div class="dd" id="dd"></div><div class="clk"><span id="qq">1st</span><span id="cc">5:00</span><span id="pc"></span></div></div>
+      <div class="tm" id="tH" data-k="H"><span class="sc"><span class="s" id="sH"></span><span class="pips" id="toH" aria-hidden="true"></span></span><b id="nH"></b></div>
     </div>
-    <button id="vBtn" aria-label="Change your view" aria-expanded="false">View</button>
-    <div id="vPan" class="hidden" role="group" aria-label="Your view">
+    <div id="gain" aria-live="polite"></div>
+    <button id="vBtn" aria-label="Pause" aria-expanded="false"><i></i><i></i></button>
+    <div id="vPan" class="hidden" role="group" aria-label="Paused">
       <label><span>Field of view</span><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></label>
       <label><span>View height</span><input type="range" data-v="cam" min="0" max="40" step="2"><output data-o="cam"></output></label>
-      <div><button class="btn" id="vRst">Reset</button><button class="btn primary" id="vOk">Done</button></div>
+      <div><button class="btn" id="vSim">Simulate the rest</button><button class="btn" id="vRst">Reset view</button><button class="btn primary" id="vOk">Resume</button></div>
     </div>
     <div id="pracBar"><button class="btn" id="pracX">Done</button></div>
     <div id="toast" class="toast" aria-live="polite"></div>
@@ -114,7 +113,9 @@ const chk=()=>{if(busy||up||location.protocol!=='https:')return;busy=1;fetch('pl
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000);setInterval(chk,3e5)})();
 </script>
 <script src="trench.js?v=__V__"></script>
+<script src="clock.js?v=__V__"></script>
 <script src="game.js?v=__V__"></script>
+<script src="calls.js?v=__V__"></script>
 <script src="icons.js?v=__V__"></script>
 <script src="career.js?v=__V__"></script>
 <script src="lines.js?v=__V__"></script>

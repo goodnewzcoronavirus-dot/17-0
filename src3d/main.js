@@ -333,9 +333,9 @@ function sideCam(dt){if(V.mode!=='side'){V.mode='side';V.who='';V.fade=.9;noOwn(
 const INTRO=10.3;
 // ================= CINEMATICS: when the picture leaves the helmet. director.js moves the camera, shots.js is the shot list =================
 const DIR=Object.assign(new Director({men:()=>{const L=[];if(S.act&&G.ents.length)for(const e of G.ents){const a=S.act[e.role];if(a)L.push({p:a.b.P[0],id:e.role})}for(const a of S.refs||[])if(a.rx!=null)L.push({p:a.b.P[0],id:'ref'});return L},sun:()=>S.D&&S.D.sun.soft<.15?S.sd:null,aspect:()=>CAM.aspect}),{cfg:CAMERA}),BK=book({S,R,G:()=>G,V});
-const sheetUp=()=>{const o=el('ov');return!!o&&o.classList.contains('pbook')&&!o.classList.contains('hidden')&&o.style.opacity!=='0'};
+const walking=()=>G.phase==='pre'&&G.beat>.25&&!(G.c.clock<=120&&(G.c.q===2||G.c.q>=4));
 /** what should be on screen now, if not somebody's own eyes. '' means stay in the helmet */
-function scene(w){if(M.noEyes)return'';if(S.intro)return'intro';if(S.rp)return'replay';const ph=G.phase;if(!w)return G.pro?'':'side';if(G.pro||G.prac||G.drill)return'';if(ph==='pre'&&sheetUp())return'sheet';if(G.celeb&&G.celeb.t>.95&&(ph==='dead'||ph==='wait')&&G.carrier&&!(S.act[G.carrier.role]||{}).rag)return'score';return''}
+function scene(w){if(M.noEyes)return'';if(S.intro)return'intro';if(S.rp)return'replay';const ph=G.phase;if(!w)return G.pro?'':'side';if(G.pro||G.prac||G.drill)return'';if(ph==='pre'&&(S.cinK==='sheet'?G.beat>0:walking()))return'sheet';if(G.celeb&&G.celeb.t>.95&&(ph==='dead'||ph==='wait')&&G.carrier&&!(S.act[G.carrier.role]||{}).rag)return'score';return''}
 function direct(w){const k=M.cine&&M.cine.over?M.cine.over(G,w)||scene(w):scene(w);
   if(!k){if(S.cin){S.cin=null;S.cinK='';DIR.stop();PO.dof=null;if(S.env)SC.environmentIntensity=S.D.ambient.power;if(V.mode==='cine'){PO.melt(RD,.34);V.melt=1;V.snap=1;V.fl=null;V.lastC=V.lastO=null;V.owe=0;V.mode=''}}return false}
   if(k!==S.cinK){const was=S.cinK;S.cinK=k;const L=M.cine.scenes[k]?M.cine.scenes[k](G,S):k==='intro'?BK.intro():k==='sheet'?rot(BK.sheet()):k==='side'?BK.side(G.userHome?-1:1):k==='score'?(G.celeb.t>2.5?BK.after(G.carrier.role):BK.score(G.carrier.role)):null;if(L)DIR.play(k,L,{loop:k==='sheet'||k==='side'||k==='score'});if(k!=='intro'&&(was||V.mode==='fp'))PO.melt(RD,k==='replay'?.30:.45);V.fade=0}
@@ -470,7 +470,7 @@ function hud(dt){const g=hx,HW=S.w,HH=S.h,u=Math.max(.8,Math.min(HW/900,HH/470))
 // a swipe is read from the runner's own point of view
 function swipe(dx,dy){if(Math.abs(dy)>Math.abs(dx)*1.05){tryMove(dy<0?'hurdle':'spin');return}const s=dx>0?1:-1,D=G.tokD||G.threat&&G.threat.d,c=G.carrier;if(D&&c&&Math.hypot(D.x-c.x,D.y-c.y)<3.4&&D.tt==='arm'&&Math.sign(D.y-c.y)===s)tryMove('stiff');else tryMove('juke',s)}
 function input(){const xy=e=>{const r=HC.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};HC.style.touchAction='none';HC.addEventListener('contextmenu',e=>e.preventDefault());
-  HC.addEventListener('pointerdown',e=>{if(!G)return;e.preventDefault();const t=TOUCH||e.pointerType==='touch',[x,y]=xy(e);if(e.pointerType==='touch')setTouch(true);if(S.intro){S.intro.end();return}if(S.rp){endReplay();return}if(G.phase==='dash'){PRO.tap(x<S.w/2?0:1);return}try{HC.setPointerCapture(e.pointerId)}catch(_){}
+  HC.addEventListener('pointerdown',e=>{if(!G)return;e.preventDefault();const t=TOUCH||e.pointerType==='touch',[x,y]=xy(e);if(e.pointerType==='touch')setTouch(true);if(S.intro){S.intro.end();return}if(S.rp){endReplay();return}if(G.phase==='pre'){hustle();return}if(G.phase==='dash'){PRO.tap(x<S.w/2?0:1);return}try{HC.setPointerCapture(e.pointerId)}catch(_){}
     if(G.phase==='run'){if(t)V.sw={id:e.pointerId,x,y,t:performance.now(),pf:perfWin(G.threat),rt:G.runT};return}if(G.phase==='air')return;
     // a second finger can throw while the first is still turning your head
     if(V.dr_&&(V.dr_.id===e.pointerId||e.isPrimary))V.dr_=null; // a finger the phone forgot to tell us had lifted
