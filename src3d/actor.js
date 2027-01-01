@@ -7,11 +7,11 @@ const SP=[['walk',1.52,1.70],['jog',3.45,2.76],['run',4.32,3.17],['sprint',8.38,
 const noise=(t,s)=>Math.sin(t*1.3+s*17)*.5+Math.sin(t*2.9+s*31)*.3+Math.sin(t*5.7+s*7)*.2;
 export class Actor{
   constructor(role,row,seed,shape){this.role=role;this.row=row;this.seed=seed;this.shape=shape||null;this.b=new Body(1,shape?shape.size:1,shape&&shape.sk);this.k=1;this.ph=seed*32;this.t=seed*40;this.P=newPose();this.prev=newPose();this.xf=0;this.x=this.z=0;this.vx=this.vz=0;this.yaw=0;this.sp=0;this.lean=[0,0];this.hipY=0;this.act=null;this.rag=null;this.plant={L:null,R:null};this.w={};this.ik={L:0,R:0};this.iT={L:null,R:null};this.look=[0,0];this.state='';this.gt=0;this.stW=0;this.hx=0;this.dead=false}
-  reset(x,z,yaw){this.x=x;this.z=z;this.vx=this.vz=0;this.yaw=yaw;this.rag=null;this.act=null;this.getup=null;this.snap=true;this.plant.L=this.plant.R=null;this.ik.L=this.ik.R=0;this.w={};this.lean=[0,0];this.stW=0;this.lnW=0;this.ln=null;this.xf=0;this.gone=0}
+  reset(x,z,yaw){this.x=x;this.z=z;this.vx=this.vz=0;this.yaw=yaw;this.rag=null;this.re=null;this.act=null;this.getup=null;this.snap=true;this.plant.L=this.plant.R=null;this.ik.L=this.ik.R=0;this.w={};this.lean=[0,0];this.stW=0;this.lnW=0;this.ln=null;this.xf=0;this.gone=0}
   play(name,o={}){this.act={name,f:o.from||0,to:o.to??R.M[name].n-1,sp:o.sp||1,w:0,in:o.in??12,out:o.out??8,mask:o.mask,root:o.root??true,hold:o.hold,yaw:o.yaw||0,k:o.k}}
   // smooth hand-off from whatever pose was showing
   fade(t){copyPose(this.prev,this.P);this.xf=t;this.xfT=t}
-  startRag(vel,vf){this.b.finish(1);this.rag=new Rag(this.b,vel,vf);this.act=null;this.getup=null;return this.rag}
+  startRag(vel,vf){this.re=null;this.b.finish(1);this.rag=new Rag(this.b,vel,vf);this.act=null;this.getup=null;return this.rag}
   unrag(){const b=this.b,q=qax([0,1,0],0),h=b.W[0];const up=qrot(h,[0,1,0]),f=qrot(h,[0,0,1]);const flat=up[1]<.5;this.face=f[1]<0?'F':'B';const d=flat?(this.face==='F'?up:mul(up,-1)):f;this.yaw=Math.atan2(d[0],d[2]);const Y=qinv(qax([0,1,0],this.yaw));const rt=this.b.lg/R.leg[1]*b.size;setQ(this.P,0,qmul(Y,h));for(let c=1;c<R.NC;c++)setQ(this.P,c,qmul(qinv(b.W[R.cb[R.cp[c]]]),b.W[R.cb[c]]));this.P.r=[0,b.P[0][1]/rt,0];this.x=b.P[0][0];this.z=b.P[0][2];this.rag=null;this.vx=this.vz=0;this.plant.L=this.plant.R=null;this.fade(.7);this.lean=[0,0]}
   loco(P,dt,sp,back,crouch){const S=SP;if(back){sample(P,'back',-0+this.ph);const c=cl((sp-1)/3,0,1);if(c>0){sample(B_,'jog',32-this.ph);blend(P,B_,c*.6,LO)}return}
     let i=0;while(i<2&&sp>S[i+1][1])i++;const[a,va]=S[i],[b,vb]=S[i+1],k=cl((sp-va)/(vb-va),0,1);sample(P,a,this.ph);if(k>0){sample(B_,b,this.ph);blend(P,B_,k)}}
