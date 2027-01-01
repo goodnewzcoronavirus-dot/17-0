@@ -19,7 +19,7 @@
 <script>
 // The phone may be upright, the game never is. When the screen is taller than it is wide, the whole game is turned on its side.
 // iPhones do not let a web page lock rotation, so this does the same job by drawing it sideways.
-const BUILD='20270101052434',g=document.getElementById('g'),e=document.getElementById('e');
+const BUILD='20270101063837',g=document.getElementById('g'),e=document.getElementById('e');
 const touch=()=>{try{return matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0}catch(_){return false}};
 let last='';
 function typing(){try{const a=g.contentDocument&&g.contentDocument.activeElement;return!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}catch(_){return false}}

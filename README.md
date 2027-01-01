@@ -5,7 +5,7 @@ First-person football franchise simulation. You see every snap from inside the h
 Franchises, settings and imported data live on your device only, never in this repo. The old Ultimate Team version is on the `ultimate-team-archive` branch.
 
 - `game.js` rules, franchise, playbook, commentary
-- `career.js` the coach career: stars, cap, contracts, staff, events, draft, offseason. `careerui.js`, `career.css` its screens
+- `career.js` the franchise rules: 10 or 12 stars, cap, credits, three buildings, two coordinators with traits, meetings, morale, energy, trades, free agents, a three round draft. Tuning numbers are at the top. `careerui.js`, `career.css` its screens
 - `lines.js` everything people say. `crowd.js` reads each game and writes the posts. `news.js` standings, awards, playoffs. `plays.js` records what really happened on each snap
 - The player career is archived on the branch `player-career`
 - `news.js` the newsroom for both careers: posts, award odds, playoff odds, standings
