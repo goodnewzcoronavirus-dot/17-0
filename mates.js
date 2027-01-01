@@ -157,7 +157,8 @@ function init(){const p=P(),R=T().roster,q=CAR.gen('WR',ri(70,74),{age:22+Math.m
 function boyP(){const b=P().boy;if(!b)return null;for(let t=0;t<32;t++)for(const k of['WR1','WR2','WR3']){const q=season.teams[t].roster[k];if(q&&q.boy&&q.name===b.n){b.t=t;return q}}return null}
 const here=()=>{const q=boyP();return q&&P().boy.t===season.user?q:null};
 /** the best receivers get the most throws */
-function order(){const R=T().roster,L=['WR1','WR2','WR3'].map(k=>R[k]).sort((a,b)=>b.ovr-a.ovr);['WR1','WR2','WR3'].forEach((k,i)=>R[k]=L[i])}
+const er=q=>q.ovr+(q.ern&&q.ern[0]===season.year?q.ern[1]:0);
+function order(){const R=T().roster,L=['WR1','WR2','WR3'].map(k=>R[k]).sort((a,b)=>er(b)-er(a));['WR1','WR2','WR3'].forEach((k,i)=>R[k]=L[i])}
 function grow(q,o){CAR.setOvr(q,clamp(o,60,97));order();calcRatings(T())}
 const bx=()=>{const p=P(),b=p.boy,q=here();return{g:b.g,td:b.td,yr:p.yr,st:PRO.isStart()&&!p.me.inj,w:wn()-b.w0,fl:b.fl,b:q?man(q).b:0,n:PRO.nemP()}};
 const nextBeat=big=>{const b=P().boy;if(!b||!here())return null;const x=bx();if(x.w<2&&b.did.length>1)return null;return BOY.find(z=>!b.did.includes(z[0])&&(!big||z[2])&&z[1](x)&&!(z[0]==='fight'&&b.fl.talkb!=='bad'))};
@@ -165,19 +166,20 @@ const flOf=z=>{const b=P().boy;return z[0]==='safe'?b.fl.cut:z[0]==='shake'?(b.t
 // ---------- talking ----------
 const ops=t=>String(t||'').split(' ').filter(Boolean).map(x=>{const k=x[0],v=x.slice(1);return k==='m'?['bond',+v]:k==='t'?['trust',+v]:k==='f'?['fans',+v]:k==='b'?['beef',+v]:k==='p'?['pt',v]:k==='v'?['vow',v]:null}).filter(o=>o&&o[1]!==0);
 /** piece: [what he says, answers...] said by q */
-function build(q,piece,tag,o={}){const X=TALK.ctx(),m=man(q);let say=piece[0];if(typeof say==='object')say=say[o.fl]??say._;if(!say)return null;Object.assign(X.V,{a:fn(q),h:String(q.home||'').split(',')[0]});
+function build(q,piece,tag,o={}){const X=TALK.ctx(),m=man(q);let say=piece[0];if(typeof say==='object')say=say[o.fl]??say._;if(!say)return null;Object.assign(X.V,{a:fn(q),h:String(q.home||'').split(',')[0]},o.v);
   const s=TALK.mk('mt_'+tag,q.name,q,o.sub||'',T().c1,[[say,...piece.slice(1).map(t=>{const a=t.split('|');return[a[0],ops(a[1]),a[2]||'']})]],X,{mt:{id:q.id,n:q.name,tag,fl:piece.slice(1).map((t,i)=>t.split('|')[3]||'')}});if(o.sms)s.sms=1;s.room=o.sms?0:1;return s}
 const bag=(k,L)=>{const b=S_().bt,u=b[k]||(b[k]=[]);let I=L.map((_,i)=>i).filter(i=>!u.includes(i));if(!I.length){b[k]=[];I=L.map((_,i)=>i)}const i=pick(I);b[k].push(i);return L[i]};
 /** what he wants to talk about today: last game, then his life, then nothing in particular */
 function chat(q){const p=P(),m=man(q),R=p.lastRep,ok=R&&R.played&&!R.pre&&m.gm!==R.wk+'|'+season.year,rc=ok&&R.x&&R.x.rc&&R.x.rc[q.name];
   if(q.boy){const z=nextBeat(0);if(z)return build(q,z[3],'boy_'+z[0],{fl:flOf(z)})}
+  const tk=THREADS.talk(q);if(tk&&!q.boy){const z=build(q,[pick(THSAY[tk[0]]),...THANS[tk[0]]],'own_'+tk[0],{v:tk[1]});if(z){tk[2]();return z}}
   const more=m.l>=0&&m.c<LIVES[m.l].p.length;if(more&&!m.ll&&Math.random()<.62){const z=build(q,LIVES[m.l].p[m.c],'life',{fl:m.fl});if(z)return z}
   if(ok&&R.pl){const pl=R.pl.filter(c=>c.w===ln(q)&&c.cat!=='int');if(pl.length){const x=PLAYS.one({...R,pl,d:{}},'wr',{n:ln(p.me),N:ln(p.me).toUpperCase()});if(x){m.gm=R.wk+'|'+season.year;return build(q,[x.t,'Be ready, I\'m coming back to you|m8 vtd1|I\'m always ready. I sleep ready.','You made me look good|m10 t1|We made each other look good.'],'play')}}
     if(rc&&R.role==='start'&&rc[1]===0&&q.pos==='WR'&&Math.random()<.7){m.gm=R.wk+'|'+season.year;return build(q,bag('cold',COLD),'cold')}}
   if(q.pos==='RB'&&m.rn<RUNS.length&&m.c>=m.rn*2){return build(q,RUNS[m.rn],'run')}
   if(m.l>=0&&m.c<LIVES[m.l].p.length)return build(q,LIVES[m.l].p[m.c],'life',{fl:m.fl})||build(q,bag('b',BANTER),'ban');return build(q,bag('b',BANTER),'ban')}
 /** you answered. i is which one */
-function ans(s,i){const p=P(),t=s.mt,all=Object.values(season.teams.flatMap(t_=>Object.values(t_.roster))),q=all.find(x=>x&&x.id===t.id&&x.name===t.n);if(!q)return[];const m=man(q),a=s.st[s.i].a[i],d=(a[1].find(o=>o[0]==='bond')||[0,0])[1],l0=lvOf(m.b);if(!t.far)m.at=wn();const big_=/^(life|boy_|run|back)/.test(t.tag);m.b=clamp(m.b+(d>0?d*(big_?.52:.18):d),0,100);m.ll=t.tag==='life'||t.tag==='run'?1:0;const l1=lvOf(m.b),b=p.boy,fl=t.fl[i];
+function ans(s,i){const p=P(),t=s.mt,all=Object.values(season.teams.flatMap(t_=>Object.values(t_.roster))),q=all.find(x=>x&&x.id===t.id&&x.name===t.n);if(!q)return[];const m=man(q),a=s.st[s.i].a[i],d=(a[1].find(o=>o[0]==='bond')||[0,0])[1],l0=lvOf(m.b);if(!t.far)m.at=wn();const big_=/^(life|boy_|run|back|own_)/.test(t.tag);m.b=clamp(m.b+(d>0?d*(big_?.52:.18):d),0,100);m.ll=t.tag==='life'||t.tag==='run'?1:0;const l1=lvOf(m.b),b=p.boy,fl=t.fl[i];
   if(t.tag==='life'){m.c++;if(fl)m.fl=fl}if(t.tag==='run')m.rn++;
   if(t.tag.startsWith('boy_')){const k=t.tag.slice(4);b.did.push(k);b.w0=wn();b.fl[k]=fl||'y';if(k==='safe')grow(q,q.ovr+5);if(k==='y2')grow(q,Math.max(q.ovr+4,80));if(k==='pay'&&fl==='go')b.leave=1}
   if(t.tag==='back')b.w0=wn();const o=[];if(d)o.push(['heart',d>0?`Closer to ${ln(q)}`:`${ln(q)} did not like that`,d>0?1:0]);if(l1>l0)o.push(['up',l1===3?`You and ${ln(q)} are brothers now`:l1===2?`You and ${ln(q)} are friends now`:`${ln(q)} is starting to trust you`,1],[q.pos==='RB'?'str':'hnd',q.pos==='RB'?'He runs harder for you':'He catches more from you',1]);return o}
@@ -194,8 +196,10 @@ function big(){const p=P(),b=p.boy;if(!b)return null;const q=boyP();if(b.say&&q)
 function far(){const b=P().boy,q=b&&boyP();if(!q||b.t===season.user||b.say||wn()-(b.fa||-9)<7)return null;b.fa=wn();const s=build(q,bag('far',BOYGONE.away),'gone',{sms:1});if(s)s.mt.far=1;return s}
 const swap=(t,to)=>{const q=boyP();if(!q)return;const a=season.teams[t],k=['WR1','WR2','WR3'].find(x=>a.roster[x]===q),c=season.teams[to];[a.roster[k],c.roster.WR2]=[c.roster.WR2,q];calcRatings(a);calcRatings(c);P().boy.t=to};
 function moved(){const b=P().boy;if(b&&boyP()&&b.t===P().from&&b.t!==season.user)b.say='traded'}
-function year(){const b=P().boy,q=b&&boyP();if(!q)return;if(b.t===season.user){if(b.leave){b.leave=0;swap(season.user,pick(season.teams.map((t,i)=>i).filter(i=>i!==season.user)));b.say='left';b.gone=season.year}else order()}else if(season.year-(b.gone||season.year-1)>=1&&Math.random()<.6){swap(b.t,season.user);order();b.say='back'}}
-function loaded(){const p=P();if(!p.boy&&p.order)init()}
+/** most years somebody new walks in at the bottom of the list, and nobody outside the building knows his name */
+function fresh_(){if(Math.random()>.65)return;const R=T().roster,L=['WR3','WR2','TE'].filter(k=>R[k]&&!R[k].boy&&!R[k].inj&&R[k].rk!==season.year&&R[k].ovr<80).sort((a,b)=>R[a].ovr-R[b].ovr);if(!L.length)return;const k=L[0],q=CAR.gen(k==='TE'?'TE':'WR',ri(67,74),{age:22,pot:ri(82,95)}),had=Object.values(R).map(ln);for(let i=0;i<30&&had.includes(ln(q));i++)q.name=CAR.name();q.rk=season.year;q.star=1;q.s={};R[k]=q;calcRatings(T())}
+function year(){fresh_();const b=P().boy,q=b&&boyP();if(!q)return;if(b.t===season.user){if(b.leave){b.leave=0;swap(season.user,pick(season.teams.map((t,i)=>i).filter(i=>i!==season.user)));b.say='left';b.gone=season.year}else order()}else if(season.year-(b.gone||season.year-1)>=1&&Math.random()<.6){swap(b.t,season.user);order();b.say='back'}}
+function loaded(){const p=P();if(!p.boy&&p.order)init();THREADS.loaded()}
 /** the two of you just scored together, for the card before your next drive */
 const shook=()=>{const b=P().boy,q=here();if(!b||!q||!b.fl.shake)return'';const c=PLAYS.L[PLAYS.L.length-1];return c&&c.td&&c.w===ln(q)&&!c.sh?(c.sh=1,`You and ${ln(q)} did the handshake.`):''};
-return{init,room,man,talked,chat,ans,boost,after,big,far,moved,year,loaded,shook,boyP,here,lvOf,lvN,life:q=>q.boy?'He was drafted the same night as you':LIVES[man(q).l]&&man(q).c>0?LIVES[man(q).l].w:''}})();
+return{grow,init,room,man,talked,chat,ans,boost,after,big,far,moved,year,loaded,shook,boyP,here,lvOf,lvN,life:q=>q.boy?'He was drafted the same night as you':LIVES[man(q).l]&&man(q).c>0?LIVES[man(q).l].w:''}})();
