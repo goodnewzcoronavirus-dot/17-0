@@ -4,7 +4,7 @@
 const PLAYS=(()=>{
 const ln=p=>p&&p.name?p.name.split(' ').slice(1).join(' ')||p.name:'';
 let L=[],C=null;
-const start=()=>{L=[];C=null},on=()=>G&&G.pro&&!G.drill&&!G.demo;
+const start=()=>{L=[];C=null},on=()=>G&&(G.pro||season&&season.car&&!G.prac)&&!G.drill&&!G.demo;
 /** the ball is snapped */
 function snap(){if(!on()){C=null;return}C={k:G.play&&G.play.kind==='run'?'run':'pass',q:G.c.q,dn:G.down,ds:Math.round(G.fd-G.yard),yd:G.yard,ld:G.su-G.so,tp:G.twoPt?1:0,mv:[]}}
 function threw(rec){if(!C)return;C.w=ln(rec.p);C.wk=rec.role;C.air=Math.round(G.ball.x1-G.los);C.pr=G.ball.press?1:0;C.ot=Math.round(G.t*10)/10;C.rn=G.ball.set<.4?1:0}
@@ -14,7 +14,7 @@ function end(kind,gain,F,miss){const c=C;C=null;if(!c||c.tp)return;const r=G.car
   else{if(r===G.qb)c.k='scr';else if(c.w&&r){c.k='pass';c.w=ln(r.p);if(G.qbHit)c.hit=ln(G.qbHit.d.p)}else c.k='run';if(r)c.c=ln(r.p);if(kind==='td')c.td=1;if(G.tk&&G.tk.d&&!c.td)c.d=ln(G.tk.d.p)}
   if(miss)c.op=miss;L.push(c)}
 /** a game you did not play by hand still has real plays in it */
-function fromSim(log,me){L=[];for(const x of log||[]){if(!x.op)continue;const pass=/ pass /.test(x.text),my=x.op===me,c={k:x.k==='int'||x.k==='pick6'?'int':x.k==='sack'?'sack':x.k==='fum'?'fum':x.k==='inc'?'inc':x.k==='pen'?'':pass?'pass':my?'scr':'run',q:x.q,dn:x.pre.down,ds:x.pre.dist,yd:x.pre.yard,ld:x.ld||0,g:x.y||0,mv:[],s:1};if(!c.k)continue;
+function fromSim(log,me){L=[];for(const x of log||[]){if(!x.op)continue;const pass=/ pass /.test(x.text),my=x.op===me||x.op.pos==='QB',c={k:x.k==='int'||x.k==='pick6'?'int':x.k==='sack'?'sack':x.k==='fum'?'fum':x.k==='inc'?'inc':x.k==='pen'?'':pass?'pass':my?'scr':'run',q:x.q,dn:x.pre.down,ds:x.pre.dist,yd:x.pre.yard,ld:x.ld||0,g:x.y||0,mv:[],s:1};if(!c.k)continue;
   if(pass||c.k==='int')c.w=ln(x.op);if(!my)c.c=ln(x.op);if(x.dp)c.d=ln(x.dp);if(/TOUCHDOWN/.test(x.text)&&!/Returned/.test(x.text))c.td=1;if(pass&&c.g>=25)c.air=c.g;L.push(c)}}
 // ---------- which ones people remember ----------
 const real=c=>c.mv.filter(m=>m[1]&&m[1]!==c.w&&m[1]!==c.c);
@@ -64,7 +64,7 @@ function lines(R,who,V){const d=R.d||{},o=[],F=(t,v)=>{let ok=1;const s=t.replac
   if((d.pa||0)>=3&&!d.pc)add((d.ry||0)>=25?ZRUN:ZERO,null,{...V,pa:d.pa,ry:d.ry||0},'zero');
   for(const c of R.pl||[]){const v=words(c,V);if(c.cat==='win'&&c.k!=='pass')v.w='';add(PT[c.cat]||{},c,v,c.cat)}return o}
 /** one line, and not one you have heard lately */
-function one(R,who,V,skip){const p=season.pro,u=p.pu2||(p.pu2=[]);for(const g of lines(R,who,V)){if(skip&&skip.includes(g.c||'zero'))continue;const f=g.L.filter(x=>!u.includes(x[1])),mv_=f.filter(x=>x[2]),x=pick(mv_.length&&Math.random()<.6?mv_:f.length?f:g.L);u.unshift(x[1]);u.length=Math.min(u.length,90);return{t:who==='rv'?x[0]:x[0][0].toUpperCase()+x[0].slice(1),c:g.c||'zero',k:g.k,ans:g.ans}}return null}
+function one(R,who,V,skip){const p=season.pro||CROWD.S(),u=p.pu2||(p.pu2=[]);for(const g of lines(R,who,V)){if(skip&&skip.includes(g.c||'zero'))continue;const f=g.L.filter(x=>!u.includes(x[1])),mv_=f.filter(x=>x[2]),x=pick(mv_.length&&Math.random()<.6?mv_:f.length?f:g.L);u.unshift(x[1]);u.length=Math.min(u.length,90);return{t:who==='rv'?x[0]:x[0][0].toUpperCase()+x[0].slice(1),c:g.c||'zero',k:g.k,ans:g.ans}}return null}
 /** the plays as a little list with the quarter */
 const card=R=>{const P=(R.pl||[]).slice(0,4);return P.length>=3?{list:P.map(c=>[(CARD[c.cat]||(()=>''))(c),c.q>4?'OT':'Q'+c.q,real(c).length?real(c).length+' beat':'',0]),head:['','When','']}:null};
 return{start,snap,threw,moved,end,fromSim,wrap,lines,one,card,PT,words,get L(){return L}}})();
