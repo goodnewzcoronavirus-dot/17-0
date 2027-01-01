@@ -169,3 +169,5 @@ button,.wk,#setup,#pro{touch-action:manipulation}.whl,.fps{touch-action:pan-x pa
 @media(max-width:700px){.cds{grid-template-columns:repeat(3,1fr)}.rvp,.lst ol{grid-template-columns:1fr}}
 .tw .av.sm .face{width:36px;height:36px;margin-bottom:-3px}.tw .av.xs .face{width:27px;height:27px;margin-bottom:-2px}.sea .s-gull{display:none}.q1.lng h1{text-transform:uppercase;white-space:nowrap;margin-bottom:18px}.q1.lng .q1-t{left:44%}.awp .bd-g p{padding:3px 8px}.awt{margin:0}.awt button{min-height:38px}
 .q1.lng h1{font-size:min(18.5vh,74px)}.awp .me>b,.kl .me>b{padding-left:13px}.awp .me>em{padding-right:9px}
+/* the title: the two ways to play first, everything else under them, and nothing on top of the picture */
+.tnav{grid-template-columns:repeat(3,auto);width:max-content;gap:6px 4px!important}.tnav .nb.go{grid-column:1/3;margin:0}.tnav #bCont{grid-column:3;align-self:center}.tnav .nb:not(.go){padding:4px 6px}.tstat b{margin-right:6px}.tstat{font-size:21px!important;white-space:nowrap}

@@ -165,6 +165,9 @@ window.proSetup=()=>{const s=q('#setup'),D={first:'',last:'',home:'',build:0,fc:
   draw();show('setup')};
 ICON.letter='M40 110h432v292H40zm34 34v10l182 130 182-130v-10zm0 52v172h364V196L256 326z';ICON.chl='M340 60 140 256l200 196 44-46-150-150 150-150z';ICON.chr='M172 60l200 196-200 196-44-46 150-150-150-150z';if(!ICON.phone)ICON.phone='M118 60c26-20 60-16 78 10l40 62c14 22 8 50-12 66l-26 20c22 44 52 74 96 96l20-26c16-20 44-26 66-12l62 40c26 18 30 52 10 78l-34 42c-20 24-52 32-82 22C208 416 96 304 54 176c-10-30-2-62 22-82z';
 const has=()=>{try{return localStorage.getItem(PSAVE)}catch(e){return null}};
-{const b=q('#bPro');b.className='nb go';b.innerHTML=ic('players')+'<b>Player</b>';b.onclick=()=>{const s=has();if(!s)return proSetup();try{season=JSON.parse(s)}catch(e){return proSetup()}PRO.loaded();tab='week';renderHub();show('hub')};
+{const b=q('#bPro');b.className='nb go';b.innerHTML=ic('players')+'<b>Player</b>';b.onclick=()=>{const s=has();if(!s)return proSetup();
+  // a career from before the draft class existed, or one that will not open, starts over. The old one is kept aside, never thrown away
+  const again=e=>{if(e)console.warn('career kept aside',e);try{localStorage.setItem(PSAVE+'_old',s);localStorage.removeItem(PSAVE)}catch(_){}season=null;proSetup()};
+  try{season=JSON.parse(s);const P=season.pro;if(!P||P.order&&!(P.cb&&P.cb.qbs))return again();PRO.loaded();tab='week';dep=0;renderHub();show('hub')}catch(e){again(e)}};
  const c=q('#bCont');c.className=c.className.replace(' go','');c.innerHTML=ic('coach')+'<b>Coach</b>';q('#bNew').innerHTML=ic('menu')+'<b>New coach</b>'}
 return hub})();
