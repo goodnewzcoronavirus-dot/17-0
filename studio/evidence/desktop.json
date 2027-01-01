@@ -1,0 +1,116 @@
+{
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "dpr": 1,
+  "viewport": [
+    1440,
+    960
+  ],
+  "modes": [
+    {
+      "mode": "Studio",
+      "name": "Idle",
+      "distance": 4.6,
+      "width": 1058,
+      "height": 826,
+      "triangles": 135658,
+      "calls": 6,
+      "meshTriangles": 66724,
+      "estimatedMiB": 103.7,
+      "lods": {
+        "hero": 1,
+        "l0": 0,
+        "l1": 0,
+        "l2": 0
+      },
+      "frames": 991,
+      "elapsedMs": 6006,
+      "fps": 165,
+      "p95Ms": 6.3
+    },
+    {
+      "mode": "Compare",
+      "name": "Idle",
+      "distance": 4.6,
+      "width": 1058,
+      "height": 826,
+      "triangles": 351848,
+      "calls": 10,
+      "meshTriangles": 174816,
+      "estimatedMiB": 148.6,
+      "lods": {
+        "hero": 2,
+        "l0": 0,
+        "l1": 0,
+        "l2": 0
+      },
+      "frames": 991,
+      "elapsedMs": 6006,
+      "fps": 165,
+      "p95Ms": 6.3
+    },
+    {
+      "mode": "Field",
+      "name": "Run",
+      "distance": 14.2,
+      "width": 1058,
+      "height": 826,
+      "triangles": 108572,
+      "calls": 4,
+      "meshTriangles": 108526,
+      "estimatedMiB": 55.9,
+      "lods": {
+        "hero": 0,
+        "l0": 0,
+        "l1": 4,
+        "l2": 18
+      },
+      "frames": 989,
+      "elapsedMs": 6006,
+      "fps": 164.7,
+      "p95Ms": 6.3
+    },
+    {
+      "mode": "Field",
+      "name": "Sprint",
+      "distance": 8.6,
+      "width": 1058,
+      "height": 826,
+      "triangles": 233114,
+      "calls": 3,
+      "meshTriangles": 233068,
+      "estimatedMiB": 55.9,
+      "lods": {
+        "hero": 0,
+        "l0": 0,
+        "l1": 22,
+        "l2": 0
+      },
+      "frames": 990,
+      "elapsedMs": 6000,
+      "fps": 165,
+      "p95Ms": 6.3
+    },
+    {
+      "mode": "Field",
+      "name": "Sprint",
+      "distance": 6,
+      "width": 1058,
+      "height": 826,
+      "triangles": 331864,
+      "calls": 4,
+      "meshTriangles": 331818,
+      "estimatedMiB": 55.9,
+      "lods": {
+        "hero": 0,
+        "l0": 5,
+        "l1": 17,
+        "l2": 0
+      },
+      "frames": 991,
+      "elapsedMs": 6006,
+      "fps": 165,
+      "p95Ms": 6.3
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+module.exports=async (page,shot)=>{
+  const click=async selector=>{await page.click(selector);await page.waitForTimeout(240)}
+  await page.waitForTimeout(2350)
+  await shot('studio')
+  await click('[data-mode=Compare]')
+  await page.mouse.move(0,0)
+  await page.waitForTimeout(2300)
+  await shot('side-by-side')
+  await click('[data-mode=Field]')
+  await page.waitForTimeout(2000)
+  console.log(await page.evaluate(()=>getMetrics()))
+  await shot('field')
+  await click('[data-mode=Studio]')
+  await click('[data-tab=Face]')
+  await page.waitForTimeout(2850)
+  await shot('face')
+  await click('[data-tab=Gear]')
+  await click('#helmet')
+  await page.setViewportSize({width:390,height:844})
+  await shot('phone')
+}

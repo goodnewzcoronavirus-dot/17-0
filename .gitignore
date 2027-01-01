@@ -1,1 +1,4 @@
+node_modules
 src3d/node_modules
+dist/
+studio/screens/

@@ -109,7 +109,7 @@ function lift(t){let o=0,d=0;for(const k in t.roster){const p=t.roster[k];if(p.r
 // the roster as it plays today: tired legs, bad moods and old friends included
 function gameT(i,sim){const t=season.teams[i],c=C(),me=i===season.user,n=Object.assign({},t,{roster:{}});
   for(const k in t.roster){const p=t.roster[k];p.s=p.s||{};let d=0,ds=0;if(me){if(!p.role){d+=p.mor>=82?3:p.mor<12?-6:p.mor<32?-3:0;if(p.con<45){d-=4;ds-=5}else if(p.con<65)ds-=2}}else{if(p.ex&&!c.exPlan)d+=6;if(sim)d+=Math.round((c.dyn-4)*.9)}
-    if(!d&&!ds){n.roster[k]=p;continue}const r={};for(const q in p.r)r[q]=clamp(p.r[q]+(q==='spd'?ds:d),20,99);n.roster[k]=Object.assign({},p,{r,ovr:clamp(p.ovr+d,20,99),spd:clamp((r.spd??p.spd+ds),30,99),s:p.s})}
+    if(!d&&!ds){n.roster[k]=p;continue}const r={};for(const q in p.r)r[q]=clamp(p.r[q]+(q==='spd'?ds:d),20,99);n.roster[k]=Object.assign({},p,{r,ovr:clamp(p.ovr+d,20,99),spd:clamp((r.spd??p.spd+ds),30,99),s:p.s,src:p})}
   calcRatings(n);if(me)lift(n);return n}
 function begin(){const c=C();c.snap={};for(const p of c.stars)c.snap[p.id]=Object.assign({},p.s=p.s||{});grow()}
 // opponents get tougher as you win and ease off as you lose

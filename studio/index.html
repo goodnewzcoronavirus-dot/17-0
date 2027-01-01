@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>17&amp;0 · Athlete Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<header>
+  <div class="brand"><strong>17<span>&amp;</span>0</strong><i></i>Athlete Studio</div>
+  <nav aria-label="Workspace">
+    <button data-mode="Studio" class="active"><b data-icon="cube"></b>Studio</button>
+    <button data-mode="Compare"><b data-icon="compare"></b>Compare</button>
+    <button data-mode="Field"><b data-icon="field"></b>22-player test</button>
+  </nav>
+  <div class="files">
+    <button id="import" title="Import JSON"><b data-icon="up"></b><span>Import</span></button>
+    <input id="load" type="file" accept=".json,application/json" hidden>
+    <button id="copy" title="Copy JSON" aria-label="Copy JSON"><b data-icon="copy"></b></button>
+    <button id="export"><b data-icon="down"></b>Export<span> JSON</span></button>
+  </div>
+</header>
+<main>
+<section id="work">
+  <div id="view">
+    <canvas id="scene" aria-label="3D player. Drag to orbit, scroll to zoom, shift and drag to pan."></canvas>
+    <div id="who">
+      <div class="position"><span id="pos"></span><span id="role"></span></div>
+      <h1 id="player"></h1>
+      <div id="bio"></div>
+    </div>
+    <div id="compare"><span>Original</span><span>Studio</span></div>
+    <div id="lighting" class="float"><b data-icon="sun"></b><select id="light" aria-label="Lighting">
+      <option value="Studio">Studio light</option><option value="Day">Stadium day</option><option value="Night">Stadium night</option></select></div>
+    <div id="tools" class="float">
+      <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><b data-icon="plus"></b></button>
+      <button id="zoomOut" title="Zoom out" aria-label="Zoom out"><b data-icon="minus"></b></button>
+      <button id="spin" title="Auto rotate" aria-label="Auto rotate"><b data-icon="orbit"></b></button>
+      <button id="center" title="Recenter camera" aria-label="Recenter camera"><b data-icon="focus"></b></button>
+      <button id="expand" title="Expand view" aria-label="Expand view"><b data-icon="expand"></b></button>
+    </div>
+    <div id="cameras" class="float"><button data-cam="Front">Front</button><button data-cam="Side">Side</button><button data-cam="Rear">Rear</button><button data-cam="Head">Head</button></div>
+    <div id="quick" class="float">
+      <button id="helmet" aria-label="Toggle helmet" title="Toggle helmet"><b data-icon="helmet"></b></button>
+      <button id="base" aria-label="Toggle compression kit" title="Toggle compression kit"><b data-icon="shirt"></b></button>
+    </div>
+    <div class="hud"><span></span><output id="fps">— FPS</output></div>
+    <div id="loader" role="status">Fitting athlete…</div>
+  </div>
+  <footer>
+    <button id="play" title="Play or pause"><b data-icon="pause"></b></button>
+    <select id="action" aria-label="Animation"><option>Idle</option><option>Run</option><option>Sprint</option><option>Catch</option><option>Throw</option></select>
+    <input id="scrub" type="range" aria-label="Animation progress" min="0" max="1000" value="0">
+    <select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select>
+    <button id="stats" title="Performance metrics"><b data-icon="stats"></b><span>Metrics</span></button>
+  </footer>
+</section>
+<aside>
+  <div class="panelHeader"><h2>Customize</h2><button id="reset" title="Restore the starting player"><b data-icon="reset"></b>Reset</button></div>
+  <div id="tabs">
+    <button data-tab="Body" class="active"><b data-icon="body"></b>Body</button>
+    <button data-tab="Face"><b data-icon="face"></b>Face</button>
+    <button data-tab="Gear"><b data-icon="helmet"></b>Gear</button>
+    <button data-tab="Uniform"><b data-icon="shirt"></b>Uniform</button>
+  </div>
+  <div id="inspector"></div>
+  <div id="generate">
+    <div id="seedControl"><label for="seed">Seed</label><input id="seed" maxlength="36" spellcheck="false" aria-label="Seed"><button id="applySeed" title="Generate from seed" aria-label="Generate from seed"><b data-icon="arrow"></b></button></div>
+    <button id="random"><b data-icon="shuffle"></b>Randomize</button>
+  </div>
+</aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="studio.js"></script>
+</body></html>
