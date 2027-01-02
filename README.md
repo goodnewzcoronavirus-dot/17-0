@@ -13,6 +13,11 @@ Franchises, settings and imported data live on your device only, never in this r
 - `icons.js` menu icons. `r/cutouts.webp`, `r/front.webp`, `r/paper.webp` are the newspaper art, made by `tools/news/art.py`
 - `ui.js`, `app.css`, `src3d/page.html` menus. `index.html` is written by `src3d/page.sh`
 - `src3d/` 3D engine source. `engine.js` is the built bundle: `npm ci` in the repository root, then `sh src3d/build.sh main.js engine.js`. `npm test` checks the players
+- `src3d/looks.json` every lighting condition and its colors, `look.js` reads it. `light.js` sun, shadows and bounce light, `film.js` the picture after it is drawn, `bowl.js` the stadium
+- `src3d/director.js` the cinematic camera, `shots.js` its shots, `CAMERA.md` how to add your own
+- Visual Studio, for us only: open the game with `?studio`, or tap the word Settings seven times. Copy settings gives you the text to paste into `looks.json`. Players never see it
+- `clock.js` the clock rules. `calls.js` the four plays, the scorebug and the yards gained
+- `tools/visual/` opens the real game in a browser: `clock.mjs` every clock edge case, `season.mjs` whole games by itself, `shoot.mjs` and `reel.mjs` and `ui.mjs` pictures, `perf.mjs` draw counts
 - `studio/` Astra's Athlete Studio: the player generator, bodies, uniforms and head. `src3d/athletes.js` connects it to rosters, saves and teams. To take a new studio version, keep the exports in `studio/athlete.js` and `strands()` in `studio/anatomy.js`
 - `motion/` Astra's ball carrier moves. `src3d/moves.js` connects them to the game, see `motion/README.md`
 - `tools/blender/` scripts that build the players, uniforms, crowd and motion
