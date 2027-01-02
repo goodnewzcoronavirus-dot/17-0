@@ -415,7 +415,7 @@ function frame(dt){dt=Math.max(0,dt||0);if(S.rp)dt=S.rdt||0;S.tm=(S.tm||0)+dt;RD
   if(M.nodraw){PO.mt=0;S.mk=1;return}
   RD.setRenderTarget(PO.main);RD.clear();RD.render(SC,CAM);const am=RD.shadowMap.autoUpdate;RD.shadowMap.autoUpdate=false;const air=PO.air(RD,CAM,S.sd);RD.setRenderTarget(PO.main);
   if(V.mode==='fp'){RD.clearDepth();if(air.parent!==VMS)VMS.add(air);const n=CAM.near;CAM.near=.01;CAM.updateProjectionMatrix();RD.render(VMS,CAM);CAM.near=n;CAM.updateProjectionMatrix()}else{if(air.parent!==PO.airS)PO.airS.add(air);RD.render(PO.airS,PO.cam)}RD.shadowMap.autoUpdate=am;PO.run(RD,S.rdt||0);if(M.studio)M.studio.tick((S.rdt||0)*1000,RD,PO);
-  hud(dt);const _u=new T.Vector3(0,1,0).applyQuaternion(CAM.quaternion),own=S.act[V.who];let near=9;if(own&&own.e)for(const e of G.ents)if(e.side==='D'&&e.down<=0&&!e.eng)near=Math.min(near,Math.hypot(e.x-own.e.x,e.y-own.e.y));const tense=(G.phase==='live'||G.phase==='run')?sm(6,1.5,near):0;S.str=mix(S.str||0,tense,damp(tense>(S.str||0)?4:.6,sdt));AUDI.frame(sdt,{p:cp,f:fw,u:_u,fp:V.mode==='fp',stress:S.str,sp:own?own.sp:0,rain:!!S.D.wet,acts:Object.values(S.act)})}
+  hud(dt);const _u=new T.Vector3(0,1,0).applyQuaternion(CAM.quaternion),own=S.act[V.who];let near=9;if(own&&own.e)for(const e of G.ents)if(e.side==='D'&&e.down<=0&&!e.eng)near=Math.min(near,Math.hypot(e.x-own.e.x,e.y-own.e.y));const tense=(G.phase==='live'||G.phase==='run')?sm(6,1.5,near):0;S.str=mix(S.str||0,tense,damp(tense>(S.str||0)?4:.6,sdt));AUDI.frame(sdt,{late:lateDrive(),p:cp,f:fw,u:_u,fp:V.mode==='fp',stress:S.str,sp:own?own.sp:0,rain:!!S.D.wet,acts:Object.values(S.act)})}
 // when the close-up hands are yours: what they are doing right now
 function ownHands(dt){const wk=S.intro&&S.intro.tn&&V.mode==='walk';if(!HF||M.OLD||!wk&&(V.mode!=='fp'||V.out||!V.who||S.intro))return null;const ph=G.phase,a=S.act[wk?'QB':V.who],q=G.qb,me=V.who;if(!a||!wk&&(a.rag||V.rg>.05))return null;
   // his skin, gloves and sleeves
@@ -457,6 +457,8 @@ function drawPeople(dt){PP.begin();S.star=starOf();SHM.length=0;const sc=S.sun.t
   PP.U.uNear.value=1;PP.shadows(SHM);PP.end();S.blob.count=n;S.blob.instanceMatrix.needsUpdate=true}
 function bits(dt){const P_=S.pt,L=P_.L;let ch=0;for(let j=0;j<P_.N;j++){const o=L[j];if(!o)continue;ch=1;o.t+=dt;if(o.t>1.6){L[j]=null;_m.makeScale(0,0,0)}else{if(o.p[1]>.01||o.v[1]>0){o.v[1]-=9.8*dt;for(let k=0;k<3;k++)o.p[k]+=o.v[k]*dt;if(o.p[1]<.008){o.p[1]=.008;o.v=[0,0,0]}else o.r+=dt*9}_m.makeRotationFromEuler(new T.Euler(o.r,o.r*1.3,o.r*.7));const s=o.s*cl((1.6-o.t)*3,0,1);_m.scale(_s.set(s*1.5,s,s));_m.setPosition(...o.p)}P_.m.setMatrixAt(j,_m)}if(ch)P_.m.instanceMatrix.needsUpdate=true}
 // ---------- where the ball is
+/** final drive: 4th quarter or overtime, under two minutes, one score in it, my ball. 0 when it is not, then up to 1 as the clock runs out */
+const lateDrive=()=>{const c=G.c;return c.q>=4&&c.clock<120&&Math.abs(G.su-G.so)<=8&&G.poss==='U'&&!G.demo&&!G.celeb&&!M.rest?cl(1-c.clock/120,.01,1):0};
 // what the goal line rule needs to know: how far the tip of the ball has got, and whether the man carrying it is down (anything but hands and feet on the grass)
 const BODY=[0,1,2,3,4,5,6,9,10,11,12];
 function plane(){const ph=G.phase,c=G.carrier,a=c&&S.act[c.role];if(!a||ph!=='run'&&ph!=='tackle')return;G.nose=S.bp[0]/YD+Math.abs(new T.Vector3(0,1,0).applyQuaternion(S.ball.quaternion).x)*.15;

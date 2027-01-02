@@ -15,7 +15,8 @@ export function off(){if(!AU.c||!AC)return;for(const k in AU.L)AU.L[k].g.gain.se
 export function frame(dt,o){if(!on())return;init(AC);const l=AC.listener,t=AC.currentTime,s=(a,v)=>a.setTargetAtTime(v,t,.012);if(l.positionX){s(l.positionX,o.p.x);s(l.positionY,o.p.y);s(l.positionZ,o.p.z);s(l.forwardX,o.f.x);s(l.forwardY,o.f.y);s(l.forwardZ,o.f.z);s(l.upX,o.u.x);s(l.upY,o.u.y);s(l.upZ,o.u.z)}else{l.setPosition(o.p.x,o.p.y,o.p.z);l.setOrientation(o.f.x,o.f.y,o.f.z,o.u.x,o.u.y,o.u.z)}
   AU.lp.frequency.setTargetAtTime(o.fp?mix(5200,2200,o.stress):15000,t,.25);AU.cg.gain.setTargetAtTime(o.fp?mix(.86,.62,o.stress):1,t,.3);
   loop('lp_cloth',o.fp?cl(o.sp/8,0,1)*.55:0,AU.body);loop('lp_rain',o.rain?.55:0,AU.hel);
-  if(o.fp&&o.stress>.55){AU.hb=(AU.hb||0)-dt;if(AU.hb<=0){AU.hb=mix(.72,.46,o.stress);smp('gm_heart',AU.body,.5*o.stress)}}
+  // your heart: a man closing in, or the final drive (o.late, 0 to 1 as the clock runs down)
+  const near=o.stress>.55,late=o.late>0;if(o.fp&&(near||late)){AU.hb=(AU.hb||0)-dt;if(AU.hb<=0){AU.hb=Math.min(near?mix(.72,.46,o.stress):9,late?mix(1,.46,o.late):9);smp('gm_heart',AU.body,Math.max(near?.5*o.stress:0,late?mix(.18,.6,o.late):0))}}
   // other men's cleats and pads, by where their feet really land
   for(const a of o.acts){if(!a.step)continue;const S=a.step;a.step=null;if(a.rag)continue;if(a.own){smp(o.rain?'gm_stepw':'gm_step',AU.body,.8*cl(a.sp/7,.4,1.1),.92);if(Math.random()<.5)smp('gm_pads',AU.body,.10,1.1,.02);continue}
     const d=Math.hypot(a.x-o.p.x,a.z-o.p.z);if(d>13||a.sp<1.5)continue;const p=spot(a.x,.1,a.z,.45);if(p){smp(o.rain?'gm_stepw':'gm_step',p,1.35*cl(a.sp/7,.35,1.1),a.k===3?.82:.97);if(d<7&&Math.random()<.5)smp('gm_pads',p,.17,1,.03)}}}
