@@ -30,7 +30,7 @@ const CALLS=(()=>{
     const set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};set('#qq',G.phase==='over'?'Final':G.c.q>=5?'OT':ORDQ[G.c.q-1]);set('#cc',G.phase==='over'?'':time(G.c.clock));set('#pc',p==null?'':String(p).padStart(2,'0'));$('#pc').classList.toggle('low',p!=null&&p<=5);$('#cc').classList.toggle('stop',!G.c.run);
     const dd=G.ddx||(G.poss==='U'&&G.down?(G.twoPt?'2-pt try':downTxt()):'');set('#dd',dd);$('#dd').style.setProperty('--p',G.poss?(G.poss==='U'?G.userT:G.oppT).c1:'#22262d')}
   // ---------- what the play was worth
-  function gain(kind,y){const e=$('#gain');if(!e||!G||G.demo||G.prac||G.drill||G.twoPt)return;const fd=kind!=='td'&&!['int','fumlost','inc'].includes(kind)&&G.yard+y>=G.fd&&G.down>0;let n='',s='';
+  function gain(kind,y){const e=$('#gain');if(!e||!G||G.prac||G.twoPt)return;const fd=kind!=='td'&&!['int','fumlost','inc'].includes(kind)&&G.yard+y>=G.fd&&G.down>0;let n='',s='';
     if(kind==='int')n='Intercepted';else if(kind==='fumlost')n='Fumble';else if(kind==='safety')n='Safety';else{n=kind==='inc'?'0':(y>0?'+':y<0?'\u2212':'')+Math.abs(y);s=kind==='inc'?'Incomplete':kind==='td'?'Touchdown':kind==='sack'?'Sack':kind==='dpi'?'Pass interference':fd?'First down':Math.abs(y)===1?'yard':'yards'}
     e.innerHTML=`<b class="${y<0?'bad':''}${/^[A-Z]/.test(n)?' w':''}">${n}</b>${s?`<span>${s}</span>`:''}`;e.className='';void e.offsetWidth;e.className='on'}
   const noGain=()=>{const e=$('#gain');if(e)e.className=''};

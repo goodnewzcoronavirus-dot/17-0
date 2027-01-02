@@ -4,7 +4,7 @@
 const PLAYS=(()=>{
 const ln=p=>p&&p.name?p.name.split(' ').slice(1).join(' ')||p.name:'';
 let L=[],C=null;
-const start=()=>{L=[];C=null},on=()=>G&&(G.pro||season&&season.car&&!G.prac)&&!G.drill&&!G.demo;
+const start=()=>{L=[];C=null},on=()=>G&&(season&&season.car&&!G.prac)&&true&&true;
 /** the ball is snapped */
 function snap(){if(!on()){C=null;return}C={k:G.play&&G.play.kind==='run'?'run':'pass',q:G.c.q,dn:G.down,ds:Math.round(G.fd-G.yard),yd:G.yard,ld:G.su-G.so,tp:G.twoPt?1:0,mv:[]}}
 function threw(rec){if(!C)return;C.w=ln(rec.p);C.wk=rec.role;C.air=Math.round(G.ball.x1-G.los);C.pr=G.ball.press?1:0;C.ot=Math.round(G.t*10)/10;C.rn=G.ball.set<.4?1:0}
