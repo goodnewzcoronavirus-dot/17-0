@@ -1000,7 +1000,7 @@ function resolveCatch(){
 }
 function startRunReset(){if(G){G.freeRun=false;G.runDir=null}}
 function startRun(c,rusher){startRunReset();if(rusher&&!G.demo&&rusher!=='QB')try{voEv('handoff',{c,rusher})}catch(e){}
-  G.carrier=c;G.qb.hasBall=false;G.phase='run';G.runT=0;G.chT=0;G.chasers=null;G.ball=null;G.mv=null;c.pinN=0;c.abUsed=0;c.mvAbN=0;c.burnT=0;c.freeBeat=0;c.abAuto=0;c.invT=0;c.boostT=0;c.dashT=0;c.holeDone=0;c.holeHit=0;c.stuffT=0;setTimeout(()=>{if(G&&G.carrier===c&&G.phase==='run')xfTry(c,'run')},0);G.jmax=jMax(c);G.juice=G.jmax;G.jReg=0;G.hot=0;G.tripleT=0;heatReset(c);G.fb=null;G.wv=[];G.teach=null;G.jFlash=0;G.jPop=0;G.rFlash=0;
+  G.carrier=c;G.qb.hasBall=false;G.phase='run';G.nose=0;G.runT=0;G.chT=0;G.chasers=null;G.ball=null;G.mv=null;c.pinN=0;c.abUsed=0;c.mvAbN=0;c.burnT=0;c.freeBeat=0;c.abAuto=0;c.invT=0;c.boostT=0;c.dashT=0;c.holeDone=0;c.holeHit=0;c.stuffT=0;setTimeout(()=>{if(G&&G.carrier===c&&G.phase==='run')xfTry(c,'run')},0);G.jmax=jMax(c);G.juice=G.jmax;G.jReg=0;G.hot=0;G.tripleT=0;heatReset(c);G.fb=null;G.wv=[];G.teach=null;G.jFlash=0;G.jPop=0;G.rFlash=0;
   if(rusher){G.play.rusher=rusher;stat(c.p,'ra')}
   for(const e of G.engs){e.pass=false;e.tr=false}if(G.tr){for(const e of G.ents)if(e.busy)e.busy=false;G.tr=null}
 }
@@ -1148,6 +1148,8 @@ function tackleAnim(d,c,type){
   const fp=type==='bighit'?.05:.007;if(!G.demo&&Math.random()<fp*(1+(80-Rt(c.p,'hnd'))/40)&&Math.random()<.55)G.tk.fumble=true;
   return true;
 }
+/** is the ball over the goal line? G.nose is where the ball really is on screen: in front of the runner, and further still when he falls forward */
+const across=c=>c.x>=110||G.nose>=110;
 function updateTackle(dt){
   const k=G.tk,c=k.c,d=k.d,t=(k.t+=dt),f=Math.min(1,t/k.dur);
   const glue=(s=1)=>{d.x=c.x+k.ox*s;d.y=c.y+k.oy*s};
@@ -1166,6 +1168,8 @@ function updateTackle(dt){
     case'drag':d.x=c.x-.75;d.y=c.y;d.faceLock=true;d.face=1;if(f<.7){c.x+=3*(1-f/.7)*dt;c.tkPose=['stumble',Math.floor(t*14)%6];d.tkPose=['lunge',0]}else{c.tkPose=['down',0];d.tkPose=['down',0];if(!k.hit){k.hit=true;fxDust(c.x,c.y,10)}}break;
     case'shoestring':d.tkPose=['down',0];if(t<.2){c.x+=k.vx*.6*dt;c.tkPose=['stumble',2]}else if(t<.4){c.x+=k.vx*.3*dt;c.rot=(t-.2)/.2*1.5;c.tkPose=['stumble',3]}else{c.rot=0;c.tkPose=['down',0];if(!k.hit){k.hit=true;fxDust(c.x,c.y,10)}}break;
   }
+  // he is down when his body touches the grass (k.down, from the 3D men), not when the tackle has played out. Over the line before that is a touchdown
+  if(!(m3On()?k.down:k.hit)&&across(c)){c.vx=c.vy=0;return endPlay('td',110,'TOUCHDOWN!')}
   if(t>=k.dur){
     c.rot=0;c.z=0;c.down=2;d.down=2;
     if(k.fumble)return endPlay('fumlost',c.x,'Fumble, recovered by '+nm(d.p));
@@ -1344,7 +1348,7 @@ function runStep(dt){
     else if(d.tryCD<=0&&dd>1.4&&dd<2.6&&d.x>c.x-.5&&!G.noDive&&Math.random()<dt*1.1*Rt(d.p,'tak')/80){const lx=c.x+c.vx*.3-d.x,ly=c.y+c.vy*.3-d.y,l=Math.hypot(lx,ly)||1,s=d.spd*1.45;d.dive=.42;d.dvx=lx/l*s;d.dvy=ly/l*s;continue}
     {const sp=d.spd*(d.moveT>0?.75:1)*(1+(1-(G.covM||1))*.35);if(G.demo)pursue(d,c,dt,sp);else if(G.chasers&&!G.chasers.has(d)){const ahead=d.x>c.x-1,lane=G.laneOf.get(d)||0,tx=ahead?Math.max(c.x+3+lane*1.4,Math.min(d.x,c.x+9)):c.x-3-lane,ty=c.y+clamp(d.y-c.y,-7,7)*.5;if(dist(d,c)<3.2){d.vx*=.85;d.vy*=.85}else moveTo(d,Math.min(119,tx),clamp(ty,.5,52.8),sp*.95,dt)}else chase(d,c,dt,sp*1.05)}
   }
-  if(c.x>=110)return endPlay('td',110,'TOUCHDOWN!');
+  if(across(c))return endPlay('td',110,'TOUCHDOWN!');
   if(c.y<0||c.y>53.3)return endPlay(c.x<10?'safety':'oob',c.x,c.x<10?'SAFETY':'OUT OF BOUNDS');
   const airborne=mvActive()&&G.mv.type==='hurdle';
   for(const d of G.ents){
