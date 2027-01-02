@@ -90,8 +90,9 @@ const LEFT=(h)=>[Math.cos(h),-Math.sin(h)],AHEAD=(h)=>[Math.sin(h),Math.cos(h)];
 export function fall(a,run,type,side,low){const A=run.a;a.re={type,side,low:!!low&&type==='stiff',t:type==='stiff'?.175:type==='juke'?.20:.17,age:0,x:a.x,z:a.z,vx:a.vx,vz:a.vz,yaw:a.yaw,h:A.yaw,run,from:keep(a.b,a.x,a.z),at:cl(((a.x-A.x)*Math.cos(A.yaw)-(a.z-A.z)*Math.sin(A.yaw))*side,0,1.55)};a.act=null}
 export function falling(a,dt){const r=a.re,A=r.run.a,stiff=r.type==='stiff',held=stiff&&!r.rel&&r.run.act&&r.run.act.hit&&!A.rag;r.age+=dt;const u0=r.t;
   if(held)r.t=Math.max(r.t,r.run.act.t);else r.t=Math.min(1,r.t+dt/FALL[r.type]);const t=r.t;let x,z,yaw;
-  if(stiff){if(!r.rel){const[Ax,Az]=r.run.root(),h=A.yaw,l=LEFT(h),f=AHEAD(h),br=sm(.18,.30,t)*sm(.53,.41,t),tr=.009*Math.sin(76*t)*br,lx=r.side*((r.low?.48:.37)+.25*r.at*.6+.095*sm(.46,.57,t)+tr),fz=(r.low?1.38:1.065)-.15*br-.12*r.at-.07*sm(.46,.57,t)+tr,k=sm(0,.13,r.age);
-      const px=r.x+r.vx*.10*(1-Math.exp(-r.age/.10)),pz=r.z+r.vz*.10*(1-Math.exp(-r.age/.10));x=mix(px,Ax+l[0]*lx+f[0]*fz,k);z=mix(pz,Az+l[1]*lx+f[1]*fz,k);yaw=r.yaw+angD(r.yaw,h+PI+r.side*(.17+.26*r.at))*k;r.h=h;
+  if(stiff){if(!r.rel){if(r.bq==null)r.bq=sm(.65,-.35,(r.x-A.x)*Math.sin(A.yaw)+(r.z-A.z)*Math.cos(A.yaw)); // 1 when he caught you from the side or behind: hold him there, not out in front
+      const bq=r.bq,[Ax,Az]=r.run.root(),h=A.yaw,l=LEFT(h),f=AHEAD(h),br=sm(.18,.30,t)*sm(.53,.41,t),tr=.009*Math.sin(76*t)*br,lx=r.side*((r.low?.48:.37)+.25*r.at*.6+.095*sm(.46,.57,t)+tr+.20*bq),fz=(r.low?1.38:1.065)-.15*br-.12*r.at-.07*sm(.46,.57,t)+tr-.22*bq,k=sm(0,.13+.07*bq,r.age);
+      const px=r.x+r.vx*.10*(1-Math.exp(-r.age/.10)),pz=r.z+r.vz*.10*(1-Math.exp(-r.age/.10));x=mix(px,Ax+l[0]*lx+f[0]*fz,k);z=mix(pz,Az+l[1]*lx+f[1]*fz,k);yaw=r.yaw+angD(r.yaw,h+PI+r.side*(.17+.26*r.at+.25*bq))*k;r.h=h;
       if(t>=HELD||!held){r.rel=[x,z,t,yaw]}}
     if(r.rel){const[x0,z0,t0,y0]=r.rel,u=cl((t-t0)/.425,0,1),fl=u*(2-u),l=LEFT(r.h),f=AHEAD(r.h),lx=r.side*(.94+.29*r.at)*fl,fz=(r.low?.9:2.05)*fl;x=x0+l[0]*lx+f[0]*fz;z=z0+l[1]*lx+f[1]*fz;yaw=y0-(r.low?r.side*.67*sm(.47,.84,t):0)}}
   else if(r.type==='juke'){ // he stumbles back alongside you for a beat, reaching for a man who is not there, then his feet go
