@@ -12,7 +12,7 @@ q.value=S('gridiron_3dq','1')||'1';q.onchange=()=>{W('gridiron_3dq',q.value);if(
 t.value=S('gridiron_tod');const tod=()=>{M3D.tod=t.value||undefined};tod();t.onchange=()=>{W('gridiron_tod',t.value);tod()};
 l.value=S('gridiron_league','current');l.onchange=()=>W('gridiron_league',l.value);
 for(const e of['pointerdown','touchstart','touchend','click'])$('#pracBar').addEventListener(e,x=>x.stopPropagation());$('#bPrac').onclick=practice;$('#pracX').onclick=pracEnd;
-{const r=$('#sRp');if(r){r.value=S('gridiron_replay','1');r.onchange=()=>{W('gridiron_replay',r.value);if(M3D.replays)M3D.replays(r.value==='1')}}}
+{const r=$('#sRp');if(r){r.value=S('gridiron_replay','1');r.onchange=()=>{W('gridiron_replay',r.value);if(M3D.replays)M3D.replays(r.value==='1')}}const c=$('#vRp');c.checked=S('gridiron_replay','1')!=='0';c.onchange=()=>{W('gridiron_replay',c.checked?'1':'0');if(r)r.value=c.checked?'1':'0';if(M3D.replays)M3D.replays(c.checked)};if(r)r.addEventListener('change',()=>{c.checked=r.value==='1'})}
 let from='title';$('#bSet').onclick=()=>show('settings');$('#setBack').onclick=renderTitle;$('#selBack').onclick=renderTitle;
 // seven taps on the word Settings switch the developer studio on or off
 {let n=0,t=0;const h=document.querySelector('#settings h1');if(h)h.addEventListener('click',()=>{const w=Date.now();n=w-t<700?n+1:1;t=w;if(n===7){n=0;const on=S('gridiron_studio')!=='1';W('gridiron_studio',on?'1':'0');h.textContent=on?'Studio on, reopen the game':'Studio off';setTimeout(()=>h.textContent='Settings',2200)}})}

@@ -6,6 +6,10 @@ export function actorInit(){A_=newPose();B_=newPose();C_=newPose();const arm=b=>
 export const BUILD={QB:[1,1.0],RB:[2,.965],WR1:[0,1.01],WR2:[0,1.02],WR3:[0,.985],TE:[2,1.05],LT:[3,1.035],LG:[3,1.01],C:[3,.995],RG:[3,1.01],RT:[3,1.03],DE1:[2,1.055],DE2:[2,1.05],DT1:[3,1.0],DT2:[3,.99],LB1:[2,1.0],LB2:[2,1.01],LB3:[2,.995],CB1:[0,.98],CB2:[0,.97],S1:[1,.985],S2:[1,.99]};
 const SP=[['walk',1.52,1.70],['jog',3.45,2.76],['run',4.32,3.17],['sprint',8.38,3.14]];
 const noise=(t,s)=>Math.sin(t*1.3+s*17)*.5+Math.sin(t*2.9+s*31)*.3+Math.sin(t*5.7+s*7)*.2;
+// How sharp the running looks on top of Astra's defaults: shorter quicker steps, harder arm drive, quicker changes of gear
+export const SNAP={...defaults,stride:.82,runDrive:1.04,transition:.095};
+// full sprint form at each man's own top speed, not at one number for everybody. v: his top speed in metres a second
+export const topOf=v=>Math.max(5.4,(v||7.6)*.90);
 export class Actor{
   constructor(role,row,seed,shape){this.role=role;this.row=row;this.seed=seed;this.shape=shape||null;this.b=new Body(1,shape?shape.size:1,shape&&shape.sk);this.k=1;this.ph=seed*32;this.t=seed*40;this.P=newPose();this.prev=newPose();this.xf=0;this.x=this.z=0;this.vx=this.vz=0;this.yaw=0;this.sp=0;this.lean=[0,0];this.hipY=0;this.act=null;this.rag=null;this.plant={L:null,R:null};this.w={};this.ik={L:0,R:0};this.iT={L:null,R:null};this.look=[0,0];this.state='';this.gt=0;this.stW=0;this.hx=0;this.dead=false}
   reset(x,z,yaw){this.x=x;this.z=z;this.vx=this.vz=0;this.yaw=yaw;this.rag=null;this.re=null;this.act=null;this.getup=null;this.snap=true;this.plant.L=this.plant.R=null;this.ik.L=this.ik.R=0;this.w={};this.lean=[0,0];this.stW=0;this.lnW=0;this.ln=null;this.xf=0;this.gone=0;this.gw=0}
@@ -19,10 +23,10 @@ export class Actor{
   stride(sp){let i=0;while(i<2&&sp>SP[i+1][1])i++;return mix(SP[i][2],SP[i+1][2],cl((sp-SP[i][1])/(SP[i+1][1]-SP[i][1]),0,1))*(sp<1.5?mix(.5,1,sp/1.5):1)*this.b.size}
   // s: what the game wants from this man this frame
   update(dt,s){this.t+=dt;this.dt=dt;const b=this.b,P=this.P,ph0=this.ph;if(Math.hypot(s.x-this.x,s.z-this.z)>2.2)this.gw=0;
-    const dx=s.x-this.x,dz=s.z-this.z,jump=Math.hypot(dx,dz)>2.2;if(jump){this.vx=this.vz=0;this.plant.L=this.plant.R=null}else if(dt>1e-5){const k=damp(14,dt),ox=this.vx,oz=this.vz;this.vx+=(dx/dt-this.vx)*k;this.vz+=(dz/dt-this.vz)*k;const ax=(this.vx-ox)/dt,az=(this.vz-oz)/dt;this.ax=mix(this.ax||0,ax,damp(9,dt));this.az=mix(this.az||0,az,damp(9,dt))}
+    const dx=s.x-this.x,dz=s.z-this.z,jump=Math.hypot(dx,dz)>2.2;if(jump){this.vx=this.vz=0;this.plant.L=this.plant.R=null}else if(dt>1e-5){const k=damp(22,dt),ox=this.vx,oz=this.vz;this.vx+=(dx/dt-this.vx)*k;this.vz+=(dz/dt-this.vz)*k;const ax=(this.vx-ox)/dt,az=(this.vz-oz)/dt;this.ax=mix(this.ax||0,ax,damp(15,dt));this.az=mix(this.az||0,az,damp(15,dt))}
     this.x=s.x;this.z=s.z;const sp=this.sp=Math.hypot(this.vx,this.vz);
     if(this.rag){this.rag.step(dt,s.rags||[]);this.fingers(s,dt);b.finish(dt);return}
-    if(s.yaw!=null){const d=angD(this.yaw,s.yaw);this.yaw+=this.snap?d:d*damp(s.yk||9,dt)}
+    if(s.yaw!=null){const d=angD(this.yaw,s.yaw);this.yaw+=this.snap?d:d*damp(s.yk||(sp>2.4&&!s.line?15:9),dt)}
     // direction of travel against direction faced
     const mv=sp>.35?Math.atan2(this.vx,this.vz):this.yaw,rel=angD(this.yaw,mv),ar=Math.abs(rel);this.bkT=(this.bkT||0)+dt;if(sp>.5&&this.bkT>.22){const was=!!this.bk,now=was?ar>1.55:ar>2.15;if(now!==was){this.bk=now;this.bkT=0}}const back=!!this.bk;this.bw=mix(this.bw??(back?1:0),back?1:0,damp(9,dt));let hy=sp>.35?(this.bw>.5?angD(PI,rel):rel):0;hy=cl(hy,-1.25,1.25)*cl(sp/1.2,0,1);this.hy=mix(this.hy||0,hy,damp(10,dt));
     this.ph+=(s.marchSp?dt*s.marchSp*32:0)+sp*dt/this.stride(sp)*32;
@@ -50,10 +54,10 @@ export class Actor{
   // anybody running in the open runs on Astra's stride. Stances, line play, tackles and one-off recordings keep their own
   stride_(dt,s,sp,ph0){const busy=s.gait===false||Actor.OLD||this.act&&this.act.w>.05||s.stance||this.stW>.01||s.line||this.lnW>.01||s.air||(s.set||0)>.1||(this.low||0)>.075||Math.abs(this.pt||0)>.2||this.xf>0;
     const go=!busy&&sp>(this.gw>0?1.7:2.4);if(s.gait===false)this.gw=0;else this.gw=cl((this.gw||0)+(go?dt/.24:-dt/.20),0,1);if(!(this.gw>0)){this.gOn=false;return}
-    const b=this.b,c=Object.assign({wt:215,ht:72,legL:0},this.c||{});if(!this.gait){this.gait=new Gait(b,c);this.gs=traits(c,defaults,{ballcarrier:false,ready:true,brake:false,y:0,spin:0,air:0,impact:0,action:'',t:0,side:1,duel:null,tune:defaults,turnRate:0})}
+    const b=this.b,c=Object.assign({wt:215,ht:72,legL:0},this.c||{});if(!this.gait){this.gait=new Gait(b,c);this.gs=traits(c,SNAP,{ballcarrier:false,ready:true,brake:false,y:0,spin:0,air:0,impact:0,action:'',t:0,side:1,duel:null,tune:SNAP,turnRate:0})}
     const g=this.gait,G=this.gs;if(!this.gOn){g.reset();this.gOn=true;this.gy=this.yaw;G.turnRate=0}g.phase=((ph0/32)%1+1)%1;
     G.x=this.x;G.z=this.z;G.vx=this.vx;G.vz=this.vz;G.speed=sp;G.ax=cl(this.ax||0,-21,21);G.az=cl(this.az||0,-21,21);G.turnRate=mix(G.turnRate,cl(angD(this.gy,this.yaw)/Math.max(dt,.004),-6,6),damp(19,dt));this.gy=this.yaw;G.yaw=G.facing=G.heading=this.yaw;const sn=Math.sin(this.yaw),cs=Math.cos(this.yaw);G.forward=this.vx*sn+this.vz*cs;G.lateral=this.vx*cs-this.vz*sn;
-    const w=sm(0,1,this.gw),P=w<.999?b.P.map(p=>p.slice()):null,W=P&&b.W.slice();g.update(G,defaults,dt);if(P)for(const j of R.cb){b.P[j]=lerp3(P[j],b.P[j],w);b.W[j]=qslerp(W[j],b.W[j],w)}this.ph=g.phase*32}
+    const w=sm(0,1,this.gw),P=w<.999?b.P.map(p=>p.slice()):null,W=P&&b.W.slice();G.top=topOf(this.top);g.update(G,SNAP,dt);if(P)for(const j of R.cb){b.P[j]=lerp3(P[j],b.P[j],w);b.W[j]=qslerp(W[j],b.W[j],w)}this.ph=g.phase*32}
   sub(root,f){ // apply f to every joint below root
     const ix=R.ix;for(let i=1;i<R.NC;i++){const b=R.cb[i];f(b)}}
   twist(a){const b=this.b,q=qax([0,1,0],a),o=b.P[0],ix=R.ix;

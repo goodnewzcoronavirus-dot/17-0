@@ -39,7 +39,7 @@
     <label class="set"><span>Field of view<small>Wider sees more field, narrower feels closer</small></span><span class="rng"><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></span></label>
     <label class="set"><span>Quarterback view height<small>Higher sees over the line, zero is his own eyes</small></span><span class="rng"><input type="range" id="sCam" data-v="cam" min="0" max="40" step="2"><output id="sCamO" data-o="cam"></output></span></label>
     <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Golden hour</option><option value="cast">Overcast</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
-    <label class="set"><span>Touchdown replays<small>Tap the picture to skip one</small></span><select id="sRp"><option value="1">On</option><option value="0">Off</option></select></label>
+    <label class="set"><span>Instant replays<small>Touchdowns and plays over 50 yards. Tap to skip one</small></span><select id="sRp"><option value="1">On</option><option value="0">Off</option></select></label>
     <label class="set"><span>Practice teams<small>Careers always use new, made-up players</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
     <div class="set"><span>Sound</span><button class="btn" id="bBoothAI">Open</button></div>
     <div class="set"><span>Move your save<small>Take a franchise to another device</small></span><button class="btn" id="bXfer">Open</button></div>
@@ -90,6 +90,7 @@
     <div id="vPan" class="hidden" role="group" aria-label="Paused">
       <label><span>Field of view</span><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></label>
       <label><span>View height</span><input type="range" data-v="cam" min="0" max="40" step="2"><output data-o="cam"></output></label>
+      <label class="sw"><span>Instant replays</span><input type="checkbox" role="switch" id="vRp"><i aria-hidden="true"></i></label>
       <div><button class="btn" id="vSim">Simulate the rest</button><button class="btn" id="vRst">Reset view</button><button class="btn primary" id="vOk">Resume</button></div>
     </div>
     <div id="pracBar"><button class="btn" id="pracX">Done</button></div>

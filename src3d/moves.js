@@ -10,7 +10,8 @@ import {Carry} from '../motion/carry.js';
 import {duelPose} from '../motion/duelPose.js';
 import {targetChest} from '../motion/duel.js';
 import {reactionPose} from '../motion/reaction.js';
-import {defaults,traits,smooth} from '../motion/settings.js';
+import {traits,smooth} from '../motion/settings.js';
+import {SNAP,topOf} from './actor.js';
 
 const V=T.Vector3,M4=T.Matrix4,Q=T.Quaternion,FN=['thumb','index','middle','ring','pinky'];
 // seconds each move takes to watch. The engine's own windows (MV in game.js) are shorter and are not touched; the rest is the recovery step
@@ -39,7 +40,7 @@ function hand(o,b,s,c,ball){const{h,sg,S}=o,J=h.J,fr=qmul(b.W[o.i],R['handF'+S])
 
 // ---------- the runner
 export class Runner{
-  constructor(a,p){this.a=a;this.w=0;this.on=0;this.id=0;this.act=null;this.c=Object.assign({wt:215,ht:70,legL:0,base:false},a.c||{});const r=k=>p&&p[k]||85;this.k={...defaults,hurdleHeight:.92,speedRating:cl(r('spd'),60,97),agility:cl(r('agi'),60,97),power:cl(r('str'),60,97)};
+  constructor(a,p){this.a=a;this.w=0;this.on=0;this.id=0;this.act=null;this.c=Object.assign({wt:215,ht:70,legL:0,base:false},a.c||{});const r=k=>p&&p[k]||85;this.k={...SNAP,hurdleHeight:.92,speedRating:cl(r('spd'),60,97),agility:cl(r('agi'),60,97),power:cl(r('str'),60,97)};
     this.s=traits(this.c,this.k,{ballcarrier:true,ready:true,brake:false,x:0,y:0,z:0,vx:0,vz:0,ax:0,az:0,speed:0,forward:0,lateral:0,heading:0,yaw:0,facing:0,turnRate:0,clock:0,action:'',t:0,side:1,carrySide:-1,protect:false,reachTarget:null,travel:0,air:0,spin:0,impact:0,duel:null,tune:this.k});
     this.gait=new Gait(a.b,this.c);this.carry=new Carry();this.carry.fit(a.b,this.c,{tape:(a.shape&&a.shape.tape)||{chestW:13.5,chest:44,waist:36}})}
   // on: how much of the body everybody sees is this runner. w: how much of your own close-up hands is, which is only during a move
@@ -65,7 +66,7 @@ export class Runner{
     this.w=want>=this.w?Math.min(want,this.w+dt/(act?.10:.14)):Math.max(want,this.w-dt/.20);
     this.on=run||act?Math.min(1,this.on+dt/.20):Math.max(0,this.on-dt/.26);if(this.on<=0)this.w=0;
     if(!this.live){this.w=0;this.last=null;this.s.duel=null;this.s.action='';return false}
-    s.clock+=dt;s.x=a.x;s.z=a.z;s.vx=a.vx;s.vz=a.vz;s.speed=a.sp;s.ax=cl(a.ax||0,-21,21);s.az=cl(a.az||0,-21,21);s.facing=s.heading=a.yaw;s.turnRate=mix(s.turnRate,cl(angD(this.py??a.yaw,a.yaw)/Math.max(dt,.004),-6,6),damp(19,dt));this.py=a.yaw;s.travel+=s.speed*dt;
+    s.top=topOf(a.top);s.clock+=dt;s.x=a.x;s.z=a.z;s.vx=a.vx;s.vz=a.vz;s.speed=a.sp;s.ax=cl(a.ax||0,-21,21);s.az=cl(a.az||0,-21,21);s.facing=s.heading=a.yaw;s.turnRate=mix(s.turnRate,cl(angD(this.py??a.yaw,a.yaw)/Math.max(dt,.004),-6,6),damp(19,dt));this.py=a.yaw;s.travel+=s.speed*dt;
     s.carrySide=goal;s.action=act?act.type:'';s.t=act?cl(act.t,0,1):0;s.side=act?act.side:s.side;s.y=s.air=s.spin=0;s.reachTarget=null;s.protect=!!act&&(act.type==='spin'||act.type==='hurdle')&&s.t<.84;
     if(s.action==='spin')s.spin=s.side*2*PI*smooth((s.t-.045)/.9);if(this.res){this.rt+=dt;const k=1-sm(0,.24,this.rt);s.spin+=this.res*k;if(k<=0)this.res=0}if(s.action==='hurdle'){s.air=cl((s.t-.105)/.73,0,1);s.y=4*s.air*(1-s.air)*.46*this.k.hurdleHeight}
     s.yaw=s.facing+s.spin;s.forward=s.vx*Math.sin(s.yaw)+s.vz*Math.cos(s.yaw);s.lateral=s.vx*Math.cos(s.yaw)-s.vz*Math.sin(s.yaw);
@@ -93,8 +94,9 @@ const LEFT=(h)=>[Math.cos(h),-Math.sin(h)],AHEAD=(h)=>[Math.sin(h),Math.cos(h)];
 export function fall(a,run,type,side,low){const A=run.a;a.re={type,side,low:!!low&&type==='stiff',t:type==='stiff'?.175:type==='juke'?.20:.17,age:0,x:a.x,z:a.z,vx:a.vx,vz:a.vz,yaw:a.yaw,h:A.yaw,run,from:keep(a.b,a.x,a.z),at:cl(((a.x-A.x)*Math.cos(A.yaw)-(a.z-A.z)*Math.sin(A.yaw))*side,0,1.55)};a.act=null}
 export function falling(a,dt){const r=a.re,A=r.run.a,stiff=r.type==='stiff',held=stiff&&!r.rel&&r.run.act&&r.run.act.hit&&!A.rag;r.age+=dt;const u0=r.t;
   if(held)r.t=Math.max(r.t,r.run.act.t);else r.t=Math.min(1,r.t+dt/FALL[r.type]);const t=r.t;let x,z,yaw;
-  if(stiff){if(!r.rel){const[Ax,Az]=r.run.root(),h=A.yaw,l=LEFT(h),f=AHEAD(h),br=sm(.18,.30,t)*sm(.53,.41,t),tr=.009*Math.sin(76*t)*br,lx=r.side*((r.low?.48:.37)+.25*r.at*.6+.095*sm(.46,.57,t)+tr),fz=(r.low?1.38:1.065)-.15*br-.12*r.at-.07*sm(.46,.57,t)+tr,k=sm(0,.13,r.age);
-      const px=r.x+r.vx*.10*(1-Math.exp(-r.age/.10)),pz=r.z+r.vz*.10*(1-Math.exp(-r.age/.10));x=mix(px,Ax+l[0]*lx+f[0]*fz,k);z=mix(pz,Az+l[1]*lx+f[1]*fz,k);yaw=r.yaw+angD(r.yaw,h+PI+r.side*(.17+.26*r.at))*k;r.h=h;
+  if(stiff){if(!r.rel){if(r.bq==null)r.bq=sm(.65,-.35,(r.x-A.x)*Math.sin(A.yaw)+(r.z-A.z)*Math.cos(A.yaw)); // 1 when he caught you from the side or behind: hold him there, not out in front
+      const bq=r.bq,[Ax,Az]=r.run.root(),h=A.yaw,l=LEFT(h),f=AHEAD(h),br=sm(.18,.30,t)*sm(.53,.41,t),tr=.009*Math.sin(76*t)*br,lx=r.side*((r.low?.48:.37)+.25*r.at*.6+.095*sm(.46,.57,t)+tr+.20*bq),fz=(r.low?1.38:1.065)-.15*br-.12*r.at-.07*sm(.46,.57,t)+tr-.22*bq,k=sm(0,.13+.07*bq,r.age);
+      const px=r.x+r.vx*.10*(1-Math.exp(-r.age/.10)),pz=r.z+r.vz*.10*(1-Math.exp(-r.age/.10));x=mix(px,Ax+l[0]*lx+f[0]*fz,k);z=mix(pz,Az+l[1]*lx+f[1]*fz,k);yaw=r.yaw+angD(r.yaw,h+PI+r.side*(.17+.26*r.at+.25*bq))*k;r.h=h;
       if(t>=HELD||!held){r.rel=[x,z,t,yaw]}}
     if(r.rel){const[x0,z0,t0,y0]=r.rel,u=cl((t-t0)/.425,0,1),fl=u*(2-u),l=LEFT(r.h),f=AHEAD(r.h),lx=r.side*(.94+.29*r.at)*fl,fz=(r.low?.9:2.05)*fl;x=x0+l[0]*lx+f[0]*fz;z=z0+l[1]*lx+f[1]*fz;yaw=y0-(r.low?r.side*.67*sm(.47,.84,t):0)}}
   else if(r.type==='juke'){ // he stumbles back alongside you for a beat, reaching for a man who is not there, then his feet go

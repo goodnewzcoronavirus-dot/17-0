@@ -1053,7 +1053,7 @@ function steer0(c,dt){
   const mv=G.mv,act=mvActive();
   const jm=Math.hypot(J.x,J.y),km=K.up||K.down||K.left||K.right;if((jm>.3||km)&&!G.freeRun&&G.runT>.15)G.freeRun=true;
   if(G.freeRun&&!act){const sp0=c.spd*.98*(c.burnT>0?1.4:1)*(c.boostT>0?1.07:1)*(c.stuffT>0?.7:1)*(c.catchT>0?.8:1)*(G.whiffT>0?.72:1)*(!G.demo&&G.juice<=0?.92:1);let dx=0,dy=0;if(jm>.15){dx=J.x;dy=J.y}else if(km){dx=(K.right?1:0)-(K.left?1:0);dy=(K.down?1:0)-(K.up?1:0)}
-    if(dx||dy){const m=Math.hypot(dx,dy);G.runDir={x:dx/m,y:dy/m}}const rd=G.runDir||{x:1,y:0},spd=sp0*(rd.x<-.3?.85:1);{const kq=1-Math.exp(-dt*(3.4+rf(Rt(c.p,'agi'))*6.6)*(c.vx*rd.x+c.vy*rd.y<0?.8:1));c.vx+=(rd.x*spd-c.vx)*kq;c.vy+=(rd.y*spd-c.vy)*kq}c.face=c.vx<-.5?-1:c.vx>.5?1:c.face;c.x+=c.vx*dt;c.y+=c.vy*dt;if(Math.abs(c.vy)>4&&Math.random()<.3)fxDust(c.x,c.y,1);return}
+    if(dx||dy){const m=Math.hypot(dx,dy);G.runDir={x:dx/m,y:dy/m}}const rd=G.runDir||{x:1,y:0},spd=sp0*(rd.x<-.3?.85:1);{const kq=1-Math.exp(-dt*(4.8+rf(Rt(c.p,'agi'))*8.2)*(c.vx*rd.x+c.vy*rd.y<0?.8:1));c.vx+=(rd.x*spd-c.vx)*kq;c.vy+=(rd.y*spd-c.vy)*kq}c.face=c.vx<-.5?-1:c.vx>.5?1:c.face;c.x+=c.vx*dt;c.y+=c.vy*dt;if(Math.abs(c.vy)>4&&Math.random()<.3)fxDust(c.x,c.y,1);return}
   let sp=c.spd*1.0*(c.burnT>0?1.4:1)*(c.boostT>0?1.07:1)*(c.stuffT>0?.7:1)*(G.whiffT>0?.72:1)*(!G.demo&&G.juice<=0?.92:1)*(K.left||J.x<-.55?.55:1)*(c.catchT>0?.8:1);
   let lat=(K.down?1:0)-(K.up?1:0)||(Math.abs(J.y)>.15?J.y:0);
   if(G.runT<.35&&!lat&&Math.abs(c.vy)>1)lat=Math.sign(c.vy)*.7;
@@ -1064,7 +1064,7 @@ function steer0(c,dt){
     if(mv.type==='hurdle'){lat=0;c.z=Math.sin(f*Math.PI)*(mv.elite?22:13);if(mv.elite)c.rot=f*Math.PI*2}
     if(mv.type==='stiff')sp*=.94}
   if(act&&mv.type==='juke'&&G.runT-mv.t0<.22){c.vx=sp*(G.demo?.5:.78);c.vy=mv.dir*sp*(.95+rf(Rt(c.p,'agi'))*.35)*(mv.elite?1.2:1)}
-  else{const ly=clamp(lat,-1,1)*.82,kq=1-Math.exp(-dt*(3.4+rf(Rt(c.p,'agi'))*6.6));c.vx+=(Math.sqrt(1-ly*ly)*sp-c.vx)*kq;c.vy+=(ly*sp-c.vy)*kq}
+  else{const ly=clamp(lat,-1,1)*.82,kq=1-Math.exp(-dt*(4.8+rf(Rt(c.p,'agi'))*8.2));c.vx+=(Math.sqrt(1-ly*ly)*sp-c.vx)*kq;c.vy+=(ly*sp-c.vy)*kq}
   c.x+=c.vx*dt;c.y+=c.vy*dt;
   if(Math.abs(c.vy)>4&&Math.random()<.3)fxDust(c.x,c.y,1);
 }
@@ -1570,7 +1570,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20270102013219';
+const M3V='20270102035237';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -1668,9 +1668,12 @@ function easeTime(dt){if(!G)return 1;let w=window.M3D&&M3D.easing&&M3D.easing()|
   if(w===1&&G.phase==='run'&&!G.demo&&G.tokD&&G.tokD.wind>0)w=.74;
   if(w===1&&!G.demo&&G.phase==='live'&&G.qb&&G.qb.hasBall&&G.play&&G.play.kind!=='run'&&G.ents.some(d=>d.side==='D'&&d.rush&&!d.eng&&d.down<=0&&dist(d,G.qb)<3.6))w=1-.45*Math.min(1,rf(Rt(G.qb.p,'poc')));
   G.bt=(G.bt??1)+(w-(G.bt??1))*(1-Math.exp(-dt*(w<1?14:6)));return G.bt}
+// 60 pictures a second in play, 30 while a menu is over the field. A 120 Hz screen would otherwise do twice the work and heat the phone
+let drawn=0,owed=0;
 function loop(ts){
+  if(ts-last<12&&!M3D.noAdapt){requestAnimationFrame(loop);return}
   let dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;dt*=easeTime(dt);
-  if(G&&!HELD&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{if(!VIEWP)step(dt);if(G&&M3D.render)M3D.render(dt);if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
+  if(G&&!HELD&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{if(!VIEWP)step(dt);owed+=dt;const rest=M3D.rest=VIEWP||ovOpen()||!!DFX;if(G&&M3D.render&&(!rest||ts-drawn>30||M3D.noAdapt)){drawn=ts;const d=Math.min(.05,owed);owed=0;M3D.render(d)}if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
