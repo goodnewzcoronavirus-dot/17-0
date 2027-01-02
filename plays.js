@@ -64,7 +64,7 @@ function lines(R,who,V){const d=R.d||{},o=[],F=(t,v)=>{let ok=1;const s=t.replac
   if((d.pa||0)>=3&&!d.pc)add((d.ry||0)>=25?ZRUN:ZERO,null,{...V,pa:d.pa,ry:d.ry||0},'zero');
   for(const c of R.pl||[]){const v=words(c,V);if(c.cat==='win'&&c.k!=='pass')v.w='';add(PT[c.cat]||{},c,v,c.cat)}return o}
 /** one line, and not one you have heard lately */
-function one(R,who,V,skip){const p=season.pro||CROWD.S(),u=p.pu2||(p.pu2=[]);for(const g of lines(R,who,V)){if(skip&&skip.includes(g.c||'zero'))continue;const f=g.L.filter(x=>!u.includes(x[1])),mv_=f.filter(x=>x[2]),x=pick(mv_.length&&Math.random()<.6?mv_:f.length?f:g.L);u.unshift(x[1]);u.length=Math.min(u.length,90);return{t:who==='rv'?x[0]:x[0][0].toUpperCase()+x[0].slice(1),c:g.c||'zero',k:g.k,ans:g.ans}}return null}
+function one(R,who,V,skip){const p=CROWD.S(),u=p.pu2||(p.pu2=[]);for(const g of lines(R,who,V)){if(skip&&skip.includes(g.c||'zero'))continue;const f=g.L.filter(x=>!u.includes(x[1])),mv_=f.filter(x=>x[2]),x=pick(mv_.length&&Math.random()<.6?mv_:f.length?f:g.L);u.unshift(x[1]);u.length=Math.min(u.length,90);return{t:who==='rv'?x[0]:x[0][0].toUpperCase()+x[0].slice(1),c:g.c||'zero',k:g.k,ans:g.ans}}return null}
 /** the plays as a little list with the quarter */
 const card=R=>{const P=(R.pl||[]).slice(0,4);return P.length>=3?{list:P.map(c=>[(CARD[c.cat]||(()=>''))(c),c.q>4?'OT':'Q'+c.q,real(c).length?real(c).length+' beat':'',0]),head:['','When','']}:null};
 return{start,snap,threw,moved,end,fromSim,wrap,lines,one,card,PT,words,get L(){return L}}})();

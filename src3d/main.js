@@ -23,7 +23,7 @@ M.progress=0;M.assets=(async()=>{const j=u=>fetch(u+ver).then(r=>{if(!r.ok)throw
 // the close-up hands and ball come in behind everything else; until they land you play with the plain ones
 let HF=null;M.assets.then(()=>FP.load('h/',ver)).then(x=>{HF=x;M.hands=x}).catch(e=>{console.error(e)});
 // ---------- setup
-function init(){CV=document.createElement('canvas');CV.id='m3d';HC=document.createElement('canvas');HC.id='m3h';const st=el('cv');st.after(CV);CV.after(HC);hx=HC.getContext('2d');RD=new T.WebGLRenderer({canvas:CV,antialias:false,powerPreference:'high-performance',stencil:false,alpha:false});RD.setPixelRatio(1);RD.outputColorSpace=T.LinearSRGBColorSpace;RD.toneMapping=T.NoToneMapping;RD.shadowMap.enabled=true;RD.shadowMap.type=T.PCFShadowMap;RD.info.autoReset=false;RD.autoClear=false;
+function init(){CV=document.createElement('canvas');CV.id='m3d';HC=document.createElement('canvas');HC.id='m3h';el('stage').prepend(CV,HC);hx=HC.getContext('2d');RD=new T.WebGLRenderer({canvas:CV,antialias:false,powerPreference:'high-performance',stencil:false,alpha:false});RD.setPixelRatio(1);RD.outputColorSpace=T.LinearSRGBColorSpace;RD.toneMapping=T.NoToneMapping;RD.shadowMap.enabled=true;RD.shadowMap.type=T.PCFShadowMap;RD.info.autoReset=false;RD.autoClear=false;
   CV.addEventListener('webglcontextlost',e=>{e.preventDefault();S.lost=1;setTimeout(()=>{if(S.lost){failed=true;M.fail&&M.fail('The phone ran out of graphics memory. Close other apps and reopen the game.')}},9000)});CV.addEventListener('webglcontextrestored',()=>{S.lost=0;built=null;S.sz=''});CAM=new T.PerspectiveCamera(56,2,.06,700);PO=new Film();const mx=RD.capabilities.getMaxAnisotropy();for(const k in A3.tx)A3.tx[k].anisotropy=/turf/.test(k)?mx:/skin|cloth/.test(k)?Math.min(8,mx):4;input();ready=true}
 const lum=h=>{const c=new T.Color(h);return .3*c.r+.59*c.g+.11*c.b},sat=h=>{const o={};new T.Color(h).getHSL(o);return o.s};
 function kit(t,home){const h=hsh(t.abbr+t.name),c1=t.c1,c2=lum(t.c2)>.97?'#e9e7e2':t.c2,wh='#e4e2dd',dkO=lum(c1)<.02,helmAlt=(h>>>5)%3===0&&lum(c2)>.12,helm=helmAlt?c2:c1,mask=helmAlt?c1:lum(c2)>.03?c2:'#9aa0a8';
@@ -369,7 +369,7 @@ function walkOut(dt){const I=S.intro,t=I.t;if(V.mode!=='walk'){V.mode='walk';V.w
   setCam([x,y,z],[x+10,y+mix(-.30,2.4,look)+Math.sin(b*2)*.16*g,z+pan],mix(58,70,g)+fovA*.5,dt);CAM.rotateZ(Math.sin(b)*.016*g+I.hit*.03*(I.hs||1));CAM.updateMatrixWorld();
   V.fade=Math.max(1-t*1.6,t>WALK-.6?(t-WALK+.6)*2:0);S.hy.tick(t,x,out,RD.domElement.height*.8,cl(.3+(G.aura||0),0,1),!!S.D.fills);
   const q=I.snd,on=(k,c,f)=>{if(c&&!q[k]){q[k]=1;try{f()}catch(e){}}};const hb=Math.floor(t/ (t<1.6?.78:.42));if(x<-5&&q.hb!==hb){q.hb=hb;AUDI.me('gm_heart',.95)}
-  on('go',t>1.6,()=>{AUDI.me('gm_boom',.6);navigator.vibrate&&navigator.vibrate(30)});on('exit',x>-4.5,()=>{SND.boom();SND.cheer(G.userHome?2:1);if(!G.userHome)SND.boo(1);navigator.vibrate&&navigator.vibrate([40,40,80])});on('roar',x>4,()=>SND.cheer(G.userHome?1.6:.8));
+  on('go',t>1.6,()=>{navigator.vibrate&&navigator.vibrate(30)});on('exit',x>-4.5,()=>{SND.cheer(G.userHome?2:1);if(!G.userHome)SND.boo(1);navigator.vibrate&&navigator.vibrate([40,40,80])});on('roar',x>4,()=>SND.cheer(G.userHome?1.6:.8));
   const st=Math.floor(b/PI);if(st!==q.st&&sp>1){q.st=st;AUDI.me(S.D.wet?'gm_stepw':'gm_step',.5+.4*g,.92);if(st%2)AUDI.me('gm_pads',.12,1.1)}}
 /** your own sideline comes with you: four run ahead, the rest make the lane */
 function crewIn(){const side=G.userHome?0:1,L=S.bench.filter(a=>a.team===side);S.crew=L.map((a,i)=>{const ahead=i<4;const c={a,i,ahead};if(ahead){c.x=-17.2+i*1.15;c.z=(i%2?1:-1)*(.85+.1*i)}else{const n=i-4;c.x=.4+Math.floor(n/2)*1.75+(n%2)*.6;c.z=(n%2?1:-1)*1.32;c.s=n%2?1:-1}a.reset(c.x,FCZ+c.z,ahead?PI/2:c.s>0?PI:0);return c})}
@@ -418,7 +418,6 @@ function ownHands(dt){const wk=S.intro&&S.intro.tn&&V.mode==='walk';if(!HF||M.OL
   const TC=j=>PP.team[a.o[0]*12+j],w3=c=>[c.x??c.r,c.y??c.g,c.z??c.b],g_=a.o[7],gc=g_<.5?null:g_<1.5?[.80,.80,.80,.50,.50,.50]:g_<2.5?[.028,.028,.03,.085,.085,.09]:[...w3(TC(9)),.09,.09,.095],sv=x=>x>.5&&x<1.5?[1,...w3(TC(7))]:x>2.5&&x<3.5?[3,.78,.78,.76]:null;
   const o={tone:a.o[2],gl:gc,sl:{L:sv(a.o[5]),R:sv(a.o[6])}},Pr=a.ph/32,pass=G.play&&G.play.kind!=='run';
   if(wk){const I=S.intro,d=I.ht!=null?I.t-I.ht:9,w=d<.34?Math.sin(cl((d+.06)/.40,0,1)*PI):0;return{...o,k:'run',both:1,t:I.b/(2*PI),amp:cl((I.sp||0)/6.5,.18,1),arm:w>.02?{L:I.hs<0,w}:null,mix:.2,held:0,stiff:14}}
-  
   if(ph==='pre'||ph==='set'){S.th=null;S.ld=0;if(me!=='QB')return{...o,k:'down',ball:false};S.b0=S.bp.slice();S.tf=cl((G.R.C.x-q.x)*YD/12.5,.16,.38);return{...o,k:'wait',stiff:20,fly:{p:S.b0,u:0,tf:S.tf}}}
   if(ph==='live'&&me==='QB'&&pass&&q.hasBall){const tf=S.tf||.36,t=G.t-tf,up=sm(.1,.6,t),run=q.sprint?1:.5;S.ld=cl((S.ld||0)+(G.wind&&t>.4?dt/.24:-dt/.20),0,1);S.th=null;
     const mv={run:sm(1.2,6,a.sp)*up*run,ph:Pr*2*PI,dy:.020*up};if(S.ld>0)return{...o,...mv,k:'thr',t:.20*S.ld*S.ld*(3-2*S.ld),mix:.10,held:1};return{...o,...mv,k:'snap',t,fly:t<0?{p:S.b0||S.bp,u:1+t/tf,tf}:null,held:1}}
@@ -426,7 +425,6 @@ function ownHands(dt){const wk=S.intro&&S.intro.tn&&V.mode==='walk';if(!HF||M.OL
   if(ph==='air'&&me==='QB'){if(!S.th||S.th.b!==G.ball)S.th={b:G.ball,t:.20*(S.ld||0)};const T_=S.th,ac=a.act;if(!S.rel&&T_.t<.355){const rem=ac&&ac.name==='throw'?Math.max(.034,(63-ac.f)/(R.M.throw.fps*(ac.sp||1.55))):.12;T_.t=Math.min(.355,T_.t+dt*Math.max(.6,(.36-T_.t)/rem))}else T_.t=Math.max(T_.t,.36)+dt;return{...o,k:'thr',t:T_.t,mix:.06,held:!S.rel,dy:.02}}
   if(ph==='live'&&!pass){if(me==='RB')return{...o,k:'mesh',ball:false,run:cl(a.sp/7,0,1)*.5,ph:Pr*2*PI};if(me==='QB'){const tf=S.tf||.30,hT=G.play.handT||.7,e=sm(.32,hT-.02,G.t);S.give=1;return{...o,k:'snap',t:G.t-tf,held:1,fly:G.t<tf?{p:S.b0||S.bp,u:G.t/tf,tf}:null,dz:-.20*e,dy:-.035*e,stiff:16}}}
   // the ball is in his belly now: your hands ride with it a beat, then come back
-  
   if((ph==='run'||ph==='tackle')&&G.carrier&&G.carrier.role===me){const L_=a.tuck==='L',m=G.mv,D_=m&&MV[m.type],mt=m?G.runT-m.t0:9;S.aw=mix(S.aw||0,m&&m.type==='stiff'&&mt<D_?1:0,damp(m&&m.type==='stiff'&&mt<D_?15:9,dt));S.am=mix(S.am||0,a.sp>1?cl(a.sp/6.5,.25,1):0,damp(6,dt));const arm=S.aw>.004?{L:!L_,w:S.aw}:null;const lat=-Math.sin(V.yaw)*(a.ax||0)+Math.cos(V.yaw)*(a.az||0);
     return{...o,k:L_?'runL':'run',t:Pr+(L_?.5:0),amp:S.am,arm,mix:.26,held:1,pk:a.run?a.run.arms(HF):null,stiff:16,yaw:V.lb>.03?V.hd:null,rz:cl(-lat*.010,-.09,.09)}}
   return null}

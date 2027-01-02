@@ -4,12 +4,11 @@ First-person football franchise simulation. You see every snap from inside the h
 
 Franchises, settings and imported data live on your device only, never in this repo. The old Ultimate Team version is on the `ultimate-team-archive` branch.
 
-- `game.js` rules, franchise, playbook, commentary
+- `game.js` rules, franchise, playbook, crowd and sound
 - `career.js` the franchise rules: 10 or 12 stars, cap, credits, three buildings, two coordinators with traits, meetings, morale, energy, trades, free agents, a three round draft. Tuning numbers are at the top. `careerui.js`, `career.css` its screens
 - `lines.js` everything people say. `crowd.js` reads each game and writes the posts. `news.js` standings, awards, playoffs. `plays.js` records what really happened on each snap
-- The player career is archived on the branch `player-career`
-- `news.js` the newsroom for both careers: posts, award odds, playoff odds, standings
-- `locker.js` the 3D locker room, built from `src3d/locker.js` with `sh src3d/build.sh locker.js locker.js`. Seattle's art is drawn by `tools/news/sea/`
+- The player career and its locker room are archived on the branch `player-career`. Announcer recordings, the old league screens and everything else removed on Jan 1, 2027 are on `before-cleanup`
+- `news.js` the newsroom: posts, award odds, playoff odds, standings
 - `icons.js` menu icons. `r/cutouts.webp`, `r/front.webp`, `r/paper.webp` are the newspaper art, made by `tools/news/art.py`
 - `ui.js`, `app.css`, `src3d/page.html` menus. `index.html` is written by `src3d/page.sh`
 - `src3d/` 3D engine source. `engine.js` is the built bundle: `npm ci` in the repository root, then `sh src3d/build.sh main.js engine.js`. `npm test` checks the players

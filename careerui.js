@@ -33,7 +33,7 @@ const TABS=[['week','game','Game'],['team','players','Players'],['office','offic
 function frame(body,flow,cl=''){const C=c(),up=C.stars.some(p=>p.up),slip=C.slip&&Object.keys(C.slip).length,r=q('#car');
   r.innerHTML=top(flow?C.stage&&C.stage!=='review':tab==='team'||tab==='office')+`<div class="body${flow?' flow':''}">${flow?'':`<nav class="nav">${TABS.map(([k,i,n])=>`<button class="${k===tab?'on':''}" data-t="${k}"${k===tab?' aria-current="page"':''}>${ic(i)}<b>${n}</b>${k==='team'&&up?`<span class="bdg up">${ic('up')}</span>`:k==='office'&&slip?`<span class="bdg bad">${ic('down')}</span>`:''}</button>`).join('')}</nav>`}<main class="pg ${cl}">${body}</main></div>`;
   r.style.cssText=tint(me());on('#car [data-t]',e=>{if(e.dataset.t==='menu')return renderTitle();tab=e.dataset.t;fsel=null;hub();scrollTo(0,0)});on('#car [data-p]',e=>openP(+e.dataset.p))}
-function hub(){const has=season&&season.car;q('#car').classList.toggle('hidden',!has);q('#hubOld').classList.toggle('hidden',!!has);if(!has)return false;const C=c();
+function hub(){const has=season&&season.car;q('#car').classList.toggle('hidden',!has);if(!has)return false;const C=c();
   if(C.rep&&!C.rep.seen)report();else if(C.meet&&C.meet.length)meet();else if(C.rx)rxn();else if(C.stage==='review')review();else if(C.stage==='sign')signing();else if(C.stage==='draft')draftUI();else if(C.stage==='fa')freeAg();
   else(({week,team,office,news:newsUI})[tab]||week)();if(sheet!=null)openP(sheet);return true}
 // ---------- pages you swipe through ----------

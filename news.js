@@ -10,14 +10,14 @@ const isRk=p=>p.rk===season.year;
 /** passer rating, the real formula. It does not care how long your games are, so yours can sit next to anybody's */
 const rating=s=>{const a=(s&&s.pa)||0;if(!a)return 0;const c=x=>clamp(x,0,2.375);return Math.round((c(((s.pc||0)/a-.3)*5)+c(((s.py||0)/a-3)*.25)+c((s.ptd||0)/a*20)+c(2.375-(s.pint||0)/a*25))/6*1000)/10};
 /** how good a quarterback has been per game, 1 is a great year. Everybody is read at the same number of throws, and a handful of hot games is pulled back toward normal */
-function worthQB(p,t){const g=Math.max(1,W(t).w+W(t).l+W(t).t),me=season.pro&&p===season.pro.me,s=k=>gs(p,k),a=s('pa'),n=110,td=Math.min(.074,(s('ptd')+.046*n)/(a+n)),pk=Math.max(.011,(s('pint')+.024*n)/(a+n)),y=Math.min(8.7,(s('py')+7.1*n)/(a+n)),k=me||t===season.user?clamp(33*g/Math.max(8,a),1,1.5):1,sh=me?Math.min(1,(season.pro.me.sgs||0)/g):Math.min(1,a/(g*20));
+function worthQB(p,t){const g=Math.max(1,W(t).w+W(t).l+W(t).t),s=k=>gs(p,k),a=s('pa'),n=110,td=Math.min(.074,(s('ptd')+.046*n)/(a+n)),pk=Math.max(.011,(s('pint')+.024*n)/(a+n)),y=Math.min(8.7,(s('py')+7.1*n)/(a+n)),k=t===season.user?clamp(33*g/Math.max(8,a),1,1.5):1,sh=Math.min(1,a/(g*20));
   return((y*33/25+td*33*4-pk*33*2.4)+Math.min(5,(s('ry')/10+s('rtd')*6)*k/g))/20*sh}
 function worth(p,t){const g=Math.max(1,W(t).w+W(t).l+W(t).t),s=k=>gs(p,k);if(p.pos==='QB')return worthQB(p,t);if(p.pos==='RB')return((s('ry')+s('cy'))/10+(s('rtd')+s('ctd'))*6)/g/24;if(p.pos==='WR'||p.pos==='TE')return(s('cy')/10+s('ctd')*6)/g/18;return(s('sck')*4+s('dint')*6+s('tkl')*.45)/g/12}
 /** winning decides the MVP. Great numbers on a .500 team get you a nice mention and nothing else */
-function awards(w){return once('aw'+w,()=>{const g=season.phase==='regular'?season.week:17,k=clamp(g/9,0,1),mvp=w==='mvp',L=[],add=(p,t,f)=>{const q=p.pos==='QB'?1:p.pos==='RB'||p.pos==='WR'?(mvp?.57:.9):mvp?.38:.78,r=W(t),wp=r.w+r.l?(r.w+(r.t||0)/2)/(r.w+r.l+(r.t||0)):.5,me=season.pro&&p===season.pro.me;let v=((p.ovr-70)/28*q+(me&&!PRO.isStart()?-.5:0))*(1-k)+worth(p,t)*q*k;
+function awards(w){return once('aw'+w,()=>{const g=season.phase==='regular'?season.week:17,k=clamp(g/9,0,1),mvp=w==='mvp',L=[],add=(p,t,f)=>{const q=p.pos==='QB'?1:p.pos==='RB'||p.pos==='WR'?(mvp?.57:.9):mvp?.38:.78,r=W(t),wp=r.w+r.l?(r.w+(r.t||0)/2)/(r.w+r.l+(r.t||0)):.5;let v=(p.ovr-70)/28*q*(1-k)+worth(p,t)*q*k;
     if(mvp)v+=((wp-.5)*1.25+Math.min(0,wp-.62)*1.1)*k+(T(t).off-78)*.006*(1-k)-(isRk(p)?.07:0);else v+=(wp-.5)*.22*k;if(!g&&!mvp)v+=p.pos==='QB'?.1:0;L.push({p,t,v:f?v*.94:v})},
     all=(p,t)=>{if(p&&!['OL','K','P'].includes(p.pos)&&(mvp||isRk(p)))add(p,t)};
-  season.teams.forEach((t,i)=>{for(const s in t.roster)all(t.roster[s],i)});if(season.pro){const me=season.pro.me;if(!L.some(x=>x.p===me))all(me,season.user)}
+  season.teams.forEach((t,i)=>{for(const s in t.roster)all(t.roster[s],i)});
   if(!mvp&&L.length<6)season.teams.forEach((t,i)=>{for(const s in t.roster){const p=t.roster[s];if(p.age<=22&&!isRk(p)&&!['OL','K','P'].includes(p.pos)&&!L.some(x=>x.p===p))add(p,i,1)}});
   return softmax(L.sort((a,b)=>b.v-a.v).slice(0,24),.15-.075*k)})}
 // ---------- the race ----------
