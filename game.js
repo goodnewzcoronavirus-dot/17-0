@@ -1370,7 +1370,7 @@ function endPlay(kind,x,label){
       if(G.box)G.box.hl=(G.box.hl||0)+1;0}}G.runHL=null}
   if(G.play&&!G.demo&&G.play.name){(G.recent=G.recent||[]).push({n:G.play.name,k:G.play.kind==='run'||G.play.kind==='scramble'?'run':'pass',g:gain,res:kind});if(G.recent.length>8)G.recent.shift()}
   if(kind==='td'){
-    G.cheer=3;G.deadT=G.twoPt?1.8:3.6;startCeleb(G.carrier)
+    G.cheer=G.userHome||G.demo?3:.3;G.deadT=G.twoPt?1.8:3.6;startCeleb(G.carrier)
     flash();confetti(150,[G.userT.c1,G.userT.c2,'#fff','#ffd23f']);
   }
   if(G.demo)toast(label||'');else if(kind==='dpi')toast('Pass interference');hint('');
@@ -1429,7 +1429,7 @@ function patChoice(){
 }
 /** a kick takes time too, and like any play it counts if it was off before 0:00 */
 function specialTeams(secs){const c=G.c;CLK.burn(c,secs,1);c.untimed=0;if(CLK.whistle(c,'inc')==='tmw')tmw('tmw');const e=CLK.over(c);updateBoard();return e==='half'||e==='end'?e:null}
-function doFG(d){const K_=G.userT.roster.K,ok=Math.random()<fgProb(d,K_);SND.kick();setTimeout(()=>ok?SND.cheer(1.2):SND.groan(.8),900);booth(ok?'fg_good':'fg_miss',{},2);stat(K_,'fga');if(ok){stat(K_,'fgm');G.su+=3}const ee=specialTeams(5);const nx=ok?kickStart():Math.max(20,100-(G.yard-7));G.phase='idle';G.ents=[];updateBoard();if(ok){flash();confetti(40,[G.userT.c1,G.userT.c2])}overlay(`<h3>${d}-yard field goal ${ok?'is good':'is no good'}</h3>${ok?'':`<p>${esc(G.oppT.name)} take over at their ${nx}.</p>`}`,[['Continue',()=>endPossession('U',{ev:ee,next:nx})]])}
+function doFG(d){const K_=G.userT.roster.K,ok=Math.random()<fgProb(d,K_);SND.kick();setTimeout(()=>ok?SND.scored(1.2):SND.groan(.8),900);booth(ok?'fg_good':'fg_miss',{},2);stat(K_,'fga');if(ok){stat(K_,'fgm');G.su+=3}const ee=specialTeams(5);const nx=ok?kickStart():Math.max(20,100-(G.yard-7));G.phase='idle';G.ents=[];updateBoard();if(ok){flash();confetti(40,[G.userT.c1,G.userT.c2])}overlay(`<h3>${d}-yard field goal ${ok?'is good':'is no good'}</h3>${ok?'':`<p>${esc(G.oppT.name)} take over at their ${nx}.</p>`}`,[['Continue',()=>endPossession('U',{ev:ee,next:nx})]])}
 function doPunt(){booth('punt',{},1);SND.kick();const Pp=G.userT.roster.P,d=Math.round(gauss(46+(Pp.ovr-75)*.15,6)),land=G.yard+d,ret=Math.random()<.35?0:Math.max(0,Math.round(gauss(9,6)));const nx=land>=100?20:clamp(100-land+ret,1,99);const ee=specialTeams(ri(6,9));G.phase='idle';G.ents=[];overlay(`<h3>Punt, ${land>=100?'touchback':d+' yards'}</h3><p>${esc(G.oppT.name)} start at their ${nx}.</p>`,[['Continue',()=>endPossession('U',{ev:ee,next:nx})]])}
 function doKneel(){const c=G.c;CLK.burn(c,2,1);c.due=0;c.run=true;G.yard=Math.max(1,G.yard-1);G.down++;
   if(G.oto>0&&c.clock>0){G.oto--;c.run=false;toast(`${G.oppT.abbr} timeout`)}else if(c.clock>120&&c.clock<=160)CLK.burn(c,38);else CLK.burn(c,38,1);if(c.clock<=0&&periodOver())return;updateBoard();
@@ -1766,6 +1766,8 @@ const SND={
   hush(on){if(!BUS)return;const t=AC.currentTime,g=BUS.duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(on?.05:1,t,on?.25:.03)},
   // the few of our fans who made the trip
   few(){SND.cOne('pop',.16,.4);SND.cOne('pop',.1,1.3)},
+  // my team scored. At home they roar. On the road the place goes quiet, apart from our few
+  scored(a){if(G&&G.userHome)return SND.cheer(a);SND.crowdLevel(.2);setTimeout(()=>SND.crowdLevel(.6),6000);SND.groan(.5);SND.few()},
   crowdLevel(x){if(SND._cr)SND._cr.lv=x},
   cheerS(){},groanS(){},oohS(){}};
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.btn,.tab,.fdo,.tpk,.tm2,[data-fs],.ucard,.utab,[data-tab]');if(!t||t.classList.contains('sfxb'))return;if(t.matches('.tab,.utab,[data-tab]'))SND.tab();else if(t.matches('.ucard'))SND.pick();else if(/^(close|back|cancel|later|no)$/i.test((t.textContent||'').trim())||t.classList.contains('alt'))SND.back();else SND.click()},{capture:true});
@@ -1947,9 +1949,9 @@ function voWrap(kind,gain,fd){if(!G||['inc','int','sack','fumlost','safety','td'
   if(!fd&&G.down===3&&y1<G.fd)return chance(.6)?vv('nl_w_stall'):null;
   return null}
 function boothPlay(kind,gain,label,deep){if(!G||G.demo)return;const P=VO.pl||{},pl=G.play||{},pass=!!pl.rec||(pl.kind==='pass'&&kind!=='sack'),ct=G.lastCT&&G.lastCT.sn===G.snapN?G.lastCT:null,L=String(label||'').toUpperCase();
-  const td=kind==='td';if(td){SND.horn();SND.cheer(2.2);SND.crowdLevel(1.3);setTimeout(()=>SND.crowdLevel(.7),6000)}else if(kind!=='safety')setTimeout(()=>SND.whistle(),120);
+  const td=kind==='td';if(td){SND.scored(2.2);if(G.userHome){SND.horn();SND.crowdLevel(1.3);setTimeout(()=>SND.crowdLevel(.7),6000)}}else if(kind!=='safety')setTimeout(()=>SND.whistle(),120);
   if(kind==='int'){if(!deep||G.userHome)SND.groan(1.2)}else if(kind==='sack'){SND.crunch(true);SND.groan(.5)}else if(kind==='inc'){SND.ground();if(/BROKEN|TIPPED/.test(L))SND.ooh()}else if(kind==='fumlost')SND.groan(1.3);
-  const firstDown=!td&&G.yard+gain>=G.fd&&kind!=='inc'&&kind!=='sack'&&kind!=='int';if(firstDown){SND.firstdown();if(gain>=6)SND.cheer(.6)}if(!P.open)SND.crowdLevel(.6+voHeat()*.3);
+  const firstDown=!td&&G.yard+gain>=G.fd&&kind!=='inc'&&kind!=='sack'&&kind!=='int';if(firstDown){SND.firstdown();if(gain>=6)SND.cheer(.6)}if(!P.open&&(!td||G.userHome))SND.crowdLevel(.6+voHeat()*.3);
   let al=null,o={prio:2,delay:.25};
   if(td){const mx=voHeat()&&vv('tdx'),sc=G.carrier&&G.carrier.side==='O'?nmP(G.carrier.p,1):null;al=[mx||vv('td'),sc];o={prio:3,cut:true,gain:mx?1.35:1.25};{const tid=vv('tdt_'+G.userT.abbr);if(tid)setTimeout(()=>sayLater([tid],{prio:2,gain:1.2}),30)}const was=G.su<=G.so,now=G.su+6;setTimeout(()=>{if(G&&was&&now>G.so)sayLater(['td_lead'],{prio:2});else if(G&&now===G.so)sayLater(['td_tie'],{prio:2})},50)}
   else if(kind==='int'){al=[vv('r_int')];o={prio:3,cut:true}}
@@ -1964,7 +1966,7 @@ function boothPlay(kind,gain,label,deep){if(!G||G.demo)return;const P=VO.pl||{},
   {const bp=pass?(pl.rec&&pl.rec.p):(G.carrier&&G.carrier.p);if(bp&&gain>=15&&VO.big){const n=(VO.big.get(bp)||0)+1;VO.big.set(bp,n);if(n===2||n===4){sayLater([{name:bLast(bp)},'nm_problem'],{prio:1});return}}}
   const rob=chance(td?.7:kind==='int'||kind==='sack'||(ct&&ct.m>=0)?.7:.55)?robTake(kind,gain,pass,ct):null;if(rob)sayLater(rob,{prio:1})}
 function boothOpp(r){if(!G||G.demo)return;const res=String(r.result||'');let id,c=null;
-  if(r.ptsD===7){id='od_pick6';SND.cheer(2)}else if(r.ptsD===2){id='od_stop';SND.cheer(1.4)}else if(r.ptsO>=6){id='od_td';SND.groan(1);setTimeout(()=>SND.boo(.6),900);c='c_opp_td'}else if(r.ptsO===3){id='od_fg';SND.groan(.5)}
+  if(r.ptsD===7){id='od_pick6';SND.scored(2)}else if(r.ptsD===2){id='od_stop';SND.scored(1.4)}else if(r.ptsO>=6){id='od_td';SND.groan(1);setTimeout(()=>SND.boo(.6),900);c='c_opp_td'}else if(r.ptsO===3){id='od_fg';SND.groan(.5)}
   else if(/intercept|fumble|picked/i.test(res)){id='od_to';SND.cheer(1.6);c='c_opp_stop'}else if(/downs/i.test(res)){id='od_downs';SND.cheer(1.2);c='c_opp_stop'}else if(/punt/i.test(res)){id='od_punt';SND.cheer(.5)}else{id='od_stop';SND.cheer(1);c='c_opp_stop'}
   say([id],{prio:2,cut:true});if(c&&chance(.5))sayLater([c],{prio:1})}
 function boothCycle(){BOOTH.on=!BOOTH.on;boothSave();if(!BOOTH.on)voStop();if(typeof tcKey!=='undefined')tcKey='';boothBtn()}
