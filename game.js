@@ -937,6 +937,7 @@ function throwBall(tx,ty,lob,rec,tt){
   G.ball={x0:q.x,y0:q.y,x1:tx,y1:ty,x:q.x,y:q.y,h:0,t:0,T,peak:clamp(d*.11,1.2,6)*(lob?1.8:tt==='bullet'?.6:tt==='touch'?1.3:1),rec,lob,qual,tt,lk,set,tim,press,pr,wob:pr<1.6?1:set<.4?.5:.12};G.loose=null;G.tipBy=null;G.intBy=null;
   let abT=null;if(!G.demo&&hasAb(q.p,'laser')&&tt==='bullet'){G.ball.T*=.85;G.ball.safe=1;if(d>=8)abT='laser'}if(!G.demo&&hasAb(q.p,'moonball')&&lob&&d>20){G.ball.qual=Math.min(1,qual+.3);G.ball.safe=1;G.ball.peak*=1.4;abT='moonball'}
   G.meter=null;G.wind=null;
+  G.deep=!G.demo&&tx-G.los>=20;if(G.deep)SND.hush(true);
   q.hasBall=false;q.throwT=.32;G.phase='air';G.airT=0;G.trail=[];
   stat(q.p,'pa');stat(rec.p,'tg');rec.target=true;
   if(G.pro)PRO.threw(rec);else PLAYS.threw(rec);
@@ -967,7 +968,7 @@ function arrive(b,rec,pt,rd,d,dd){
   const got=rd<1.5||rd<2.1&&Math.random()<.72+h*.2||rd<2.6&&Math.random()<.22+h*.2;
   if(!got){by();return endPlay('inc',G.los,'')}
   if(Math.random()<.008+(1-Math.min(1,h))*.05+con*(.10-.09*Math.min(1,h))){loose([fx*.12,rnd(1.4,2.4),rnd(-1.6,1.6)]);return endPlay('inc',G.los,'')}
-  rec.x=pt.x;rec.y=pt.y;rec.catchT=.35;SND.catchSmack();stat(QB,'pc');stat(rec.p,'rec');G.play.rec=rec;if(G.drill&&G.drill.k==='solo'){G.drill.miss=rd;endPlay('catch',rec.x,'');G.deadT=1.5;return}startRun(rec,null)}
+  rec.x=pt.x;rec.y=pt.y;rec.catchT=.35;SND.catchSmack();stat(QB,'pc');stat(rec.p,'rec');G.play.rec=rec;if(G.drill&&G.drill.k==='solo'){G.drill.miss=rd;endPlay('catch',rec.x,'');G.deadT=1.5;return}startRun(rec,null);if(G.deep&&rec.x<110)deepEnd('catch')}
 const YDM=.9144;
 function resolveCatch(){
   const b=G.ball,pt={x:b.x1,y:b.y1},QB=G.qb.p;let zone='yellow';
@@ -1373,8 +1374,12 @@ function endPlay(kind,x,label){
     flash();confetti(150,[G.userT.c1,G.userT.c2,'#fff','#ffd23f']);
   }
   if(G.demo)toast(label||'');else if(kind==='dpi')toast('Pass interference');hint('');
-  if(!G.demo)try{boothPlay(kind,gain,label)}catch(e){}
+  if(!G.demo)try{const dp=G.deep;if(dp)deepEnd(kind);boothPlay(kind,gain,label,dp)}catch(e){}
 }
+/** a deep ball has come down: the noise comes back, and what it sounds like depends on whose building it is */
+function deepEnd(k){G.deep=false;SND.hush(false);const H=G.userHome;
+  if(k==='catch'){if(H){SND.cheer(2);SND.crowdLevel(1.3)}else{SND.groan(1);SND.few()}}
+  else if(k==='inc')H?SND.groan(.7):SND.cheer(1);else if(k==='int'&&!H)SND.cheer(1.9)}
 function startCeleb(){const c=arguments[0];G.celeb={type:'team',t:0,c,mates:G.ents.filter(e=>e.side==='O'&&e!==c&&e.down<=0).sort((a,b)=>dist(a,c)-dist(b,c)).slice(0,5)}}
 function titanClear(){}
 function updateCeleb(){const C=G.celeb,c=C.c,dt=arguments[0];C.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=.955;c.vy*=.955;for(const m of C.mates||[]){const a=Math.atan2(m.y-c.y,m.x-c.x),d=Math.hypot(m.x-c.x,m.y-c.y);if(d>2.5){m.vx=-Math.cos(a)*Math.min(5.5,d*1.4);m.vy=-Math.sin(a)*Math.min(5.5,d*1.4)}else{m.vx*=.8;m.vy*=.8}for(const o of C.mates){if(o===m)continue;const q=Math.hypot(m.x-o.x,m.y-o.y)||.01;if(q<1){m.x+=(m.x-o.x)/q*(1-q)*.12;m.y+=(m.y-o.y)/q*(1-q)*.12}}m.x+=m.vx*dt;m.y+=m.vy*dt}}
@@ -1756,7 +1761,11 @@ const SND={
   ooh(){if(!SND.cOne('ooh',.85))SND.oohS()},
   boo(a=1){SND.cOne('boo',.5+.4*a)},
   crowdOnS(){},
-  crowdOff(){const C=SND._cr;if(!C)return;clearInterval(SND._crT);const t=AC.currentTime;for(const x of [C.a,C.b]){x.g.gain.setTargetAtTime(0,t,.3);try{x.s.stop(t+1.2)}catch(e){}}SND._cr=null},
+  crowdOff(){SND.hush(false);const C=SND._cr;if(!C)return;clearInterval(SND._crT);const t=AC.currentTime;for(const x of [C.a,C.b]){x.g.gain.setTargetAtTime(0,t,.3);try{x.s.stop(t+1.2)}catch(e){}}SND._cr=null},
+  // a deep ball is up: everybody holds their breath
+  hush(on){if(!BUS)return;const t=AC.currentTime,g=BUS.duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(on?.05:1,t,on?.25:.03)},
+  // the few of our fans who made the trip
+  few(){SND.cOne('pop',.16,.4);SND.cOne('pop',.1,1.3)},
   crowdLevel(x){if(SND._cr)SND._cr.lv=x},
   cheerS(){},groanS(){},oohS(){}};
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.btn,.tab,.fdo,.tpk,.tm2,[data-fs],.ucard,.utab,[data-tab]');if(!t||t.classList.contains('sfxb'))return;if(t.matches('.tab,.utab,[data-tab]'))SND.tab();else if(t.matches('.ucard'))SND.pick();else if(/^(close|back|cancel|later|no)$/i.test((t.textContent||'').trim())||t.classList.contains('alt'))SND.back();else SND.click()},{capture:true});
@@ -1937,9 +1946,9 @@ function voWrap(kind,gain,fd){if(!G||['inc','int','sack','fumlost','safety','td'
   if(late&&diff<0&&fd)return vf('nl_w_need','nl_w_had');
   if(!fd&&G.down===3&&y1<G.fd)return chance(.6)?vv('nl_w_stall'):null;
   return null}
-function boothPlay(kind,gain,label){if(!G||G.demo)return;const P=VO.pl||{},pl=G.play||{},pass=!!pl.rec||(pl.kind==='pass'&&kind!=='sack'),ct=G.lastCT&&G.lastCT.sn===G.snapN?G.lastCT:null,L=String(label||'').toUpperCase();
+function boothPlay(kind,gain,label,deep){if(!G||G.demo)return;const P=VO.pl||{},pl=G.play||{},pass=!!pl.rec||(pl.kind==='pass'&&kind!=='sack'),ct=G.lastCT&&G.lastCT.sn===G.snapN?G.lastCT:null,L=String(label||'').toUpperCase();
   const td=kind==='td';if(td){SND.horn();SND.cheer(2.2);SND.crowdLevel(1.3);setTimeout(()=>SND.crowdLevel(.7),6000)}else if(kind!=='safety')setTimeout(()=>SND.whistle(),120);
-  if(kind==='int'){SND.groan(1.2)}else if(kind==='sack'){SND.crunch(true);SND.groan(.5)}else if(kind==='inc'){SND.ground();if(/BROKEN|TIPPED/.test(L))SND.ooh()}else if(kind==='fumlost')SND.groan(1.3);
+  if(kind==='int'){if(!deep||G.userHome)SND.groan(1.2)}else if(kind==='sack'){SND.crunch(true);SND.groan(.5)}else if(kind==='inc'){SND.ground();if(/BROKEN|TIPPED/.test(L))SND.ooh()}else if(kind==='fumlost')SND.groan(1.3);
   const firstDown=!td&&G.yard+gain>=G.fd&&kind!=='inc'&&kind!=='sack'&&kind!=='int';if(firstDown){SND.firstdown();if(gain>=6)SND.cheer(.6)}if(!P.open)SND.crowdLevel(.6+voHeat()*.3);
   let al=null,o={prio:2,delay:.25};
   if(td){const mx=voHeat()&&vv('tdx'),sc=G.carrier&&G.carrier.side==='O'?nmP(G.carrier.p,1):null;al=[mx||vv('td'),sc];o={prio:3,cut:true,gain:mx?1.35:1.25};{const tid=vv('tdt_'+G.userT.abbr);if(tid)setTimeout(()=>sayLater([tid],{prio:2,gain:1.2}),30)}const was=G.su<=G.so,now=G.su+6;setTimeout(()=>{if(G&&was&&now>G.so)sayLater(['td_lead'],{prio:2});else if(G&&now===G.so)sayLater(['td_tie'],{prio:2})},50)}
