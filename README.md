@@ -14,6 +14,7 @@ Franchises, settings and imported data live on your device only, never in this r
 - `src3d/` 3D engine source. `engine.js` is the built bundle: `npm ci` in the repository root, then `sh src3d/build.sh main.js engine.js`. `npm test` checks the players
 - `src3d/looks.json` every lighting condition and its colors, `look.js` reads it. `light.js` sun, shadows and bounce light, `film.js` the picture after it is drawn, `bowl.js` the stadium
 - `src3d/director.js` the cinematic camera, `shots.js` its shots, `CAMERA.md` how to add your own
+- Juke test, for us only: tap the big 17&0 on the menu five times, and it stays in the menu on that phone. `flat.html` and `flat.js` are the scene and its rules, `src3d/juke-live.js` and `src3d/juke-man.js` the juke. It runs on `flat-engine.js`, its own copy of the engine, so the real game does not have this juke yet. Rebuild with `sh src3d/flat.sh`
 - Visual Studio, for us only: open the game with `?studio`, or tap the word Settings seven times. Copy settings gives you the text to paste into `looks.json`. Players never see it
 - `clock.js` the clock rules. `calls.js` the four plays, the scorebug and the yards gained
 - `tools/visual/` opens the real game in a browser: `clock.mjs` every clock edge case, `season.mjs` whole games by itself, `shoot.mjs` and `reel.mjs` and `ui.mjs` pictures, `perf.mjs` draw counts
