@@ -516,6 +516,8 @@ function input(){const xy=e=>{const r=HC.getBoundingClientRect();return[e.client
   HC.addEventListener('pointermove',e=>{if(!G)return;const[x,y]=xy(e);
     const w=V.sw;if(w&&w.id===e.pointerId){const dx=x-w.x,dy=y-w.y,n=performance.now();if(Math.hypot(dx,dy)>(w.done?44:24)){const an=Math.atan2(dy,dx);if(!w.done||Math.abs(angD(w.an,an))>.9&&n-w.t>180){w.an=an;w.t=n;w.x=x;w.y=y;if(G.phase==='run'){if(!w.done)PRESS={pf:w.pf,rt:w.rt};w.done=1;swipe(dx,dy);PRESS=null}}else{w.x=x;w.y=y}}return}
     const d=V.dr_;if(d&&d.id===e.pointerId){const live=passing()&&!M.noEyes,m=Math.hypot(x-d.x,y-d.y),n=performance.now();
+      // a quick swipe down with the ball behind the line: take off
+      if(live&&y-d.y>40&&y-d.y>Math.abs(x-d.x)*1.5&&n-(d.mv>9?d.t1:d.t)<350){V.dr_=null;G.wind=null;scramble();return}
       if(live&&d.mv<=9){if(m<=(G.wind?24:9))return;if(G.wind){G.wind=null;pumpFake(V.lk)}d.x=d.px=x;d.y=y;d.raw=V.ly;d.lk=V.lk;d.mv=10;d.t1=n}
       d.mv=Math.max(d.mv,m);
       // about a third of the screen turns you from one sideline to the other; quick thumbs turn faster
