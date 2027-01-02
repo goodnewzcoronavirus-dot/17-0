@@ -1570,7 +1570,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key===' '&&window.M3D&&M3D.press)M3D.press(false);if(ARROW[e.code]){K[ARROW[e.code]]=0;K[ARROW3[e.code]]=0}if(e.key==='Shift')P.shift=false;if(e.key===' '&&G)G.mvHoldT=0});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 let keysHTML='';
-const M3V='20270102000440';
+const M3V='20270102003302';
 window.M3D=window.M3D||{};
 function m3On(){return true}
 function m3Load(){return M3D.p||(M3D.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='engine.js?v='+M3V;s.onload=()=>M3D.assets.then(res,rej);s.onerror=rej;document.head.appendChild(s)}).catch(e=>{M3D.p=null;throw e}))}
@@ -1668,9 +1668,12 @@ function easeTime(dt){if(!G)return 1;let w=window.M3D&&M3D.easing&&M3D.easing()|
   if(w===1&&G.phase==='run'&&!G.demo&&G.tokD&&G.tokD.wind>0)w=.74;
   if(w===1&&!G.demo&&G.phase==='live'&&G.qb&&G.qb.hasBall&&G.play&&G.play.kind!=='run'&&G.ents.some(d=>d.side==='D'&&d.rush&&!d.eng&&d.down<=0&&dist(d,G.qb)<3.6))w=1-.45*Math.min(1,rf(Rt(G.qb.p,'poc')));
   G.bt=(G.bt??1)+(w-(G.bt??1))*(1-Math.exp(-dt*(w<1?14:6)));return G.bt}
+// 60 pictures a second in play, 30 while a menu is over the field. A 120 Hz screen would otherwise do twice the work and heat the phone
+let drawn=0,owed=0;
 function loop(ts){
+  if(ts-last<12&&!M3D.noAdapt){requestAnimationFrame(loop);return}
   let dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;dt*=easeTime(dt);
-  if(G&&!HELD&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{if(!VIEWP)step(dt);if(G&&M3D.render)M3D.render(dt);if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
+  if(G&&!HELD&&!$('#game').classList.contains('hidden')&&!(typeof phonePaused==='function'&&phonePaused()))try{if(!VIEWP)step(dt);owed+=dt;const rest=M3D.rest=VIEWP||ovOpen()||!!DFX;if(G&&M3D.render&&(!rest||ts-drawn>30||M3D.noAdapt)){drawn=ts;const d=Math.min(.05,owed);owed=0;M3D.render(d)}if(G){const h=keyGuide();if(h!==keysHTML){keysHTML=h;$('#keys').innerHTML=h}syncTouch()}}catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

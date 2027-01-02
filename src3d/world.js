@@ -1,12 +1,12 @@
 import * as T from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PE,SUNSH,patchSun,digits} from './people.js';import {seedR,sr,cl,mix,sm,YD,PI} from './m.js';
-export const W={fu:{uCD:{value:1},uT:{value:0},uTun:{value:0},uCheer:{value:.2},uGlowK:{value:0},uFlash:{value:0},uWet:{value:0},uPaint:{value:null},uC1:{value:new T.Color()},uC2:{value:new T.Color()},uC3:{value:new T.Color()},uC4:{value:new T.Color()},uCam:{value:new T.Vector3()},uR:{value:7},uWear:{value:null},uFog:{value:new T.Color()},uAmb:{value:1},tTurf:{value:null},tTurfN:{value:null},tDig:{value:null}}};
+export const W={fu:{uCD:{value:1},uT:{value:0},uTun:{value:0},uCheer:{value:.2},uGlowK:{value:0},uFlash:{value:0},uWet:{value:0},uTurf:{value:new T.Color(1,1,1)},uPaint:{value:null},uC1:{value:new T.Color()},uC2:{value:new T.Color()},uC3:{value:new T.Color()},uC4:{value:new T.Color()},uCam:{value:new T.Vector3()},uR:{value:7},uWear:{value:null},uFog:{value:new T.Color()},uAmb:{value:1},tTurf:{value:null},tTurfN:{value:null},tDig:{value:null}}};
 W.winNight=`vec2 c=vec2(abs(vWN.x)>.5?vWP.z:vWP.x,vWP.y)/vec2(3.1,3.6); vec2 f=fract(c); float on=step(.42,fract(sin(dot(floor(c),vec2(12.98,78.2)))*43758.5)); float w=step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.8)*step(abs(vWN.y),.5); totalEmissiveRadiance+=vec3(1.,.80,.52)*w*on*.85;`;W.winDay=`vec2 c=vec2(abs(vWN.x)>.5?vWP.z:vWP.x,vWP.y)/vec2(3.1,3.6); vec2 f=fract(c); float w=step(.18,f.x)*step(f.x,.82)*step(.2,f.y)*step(f.y,.82)*step(abs(vWN.y),.5); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.15,.20)*(.7+.8*fract(sin(dot(floor(c),vec2(12.98,78.2)))*43758.5)),w*.8);`;
 // used only by the locker room now; the match reads looks.json
 export const SKY={day:{az:214.2,el:47.9,sun:9.6,col:0xffe4c0,env:.80,exp:1.20,fog:0xb9c6d3,fd:.0024,wet:0,stand:1},gold:{az:216.1,el:19.1,sun:7.2,col:0xffc48a,env:1.0,exp:1.22,fog:0xc9b9a2,fd:.0013,wet:0,stand:1},rain:{az:168,el:52,sun:1.1,col:0xdfe6ee,env:1.75,exp:1.15,fog:0x8b9196,fd:.0042,wet:1,stand:0},night:{az:200,el:62,sun:4.6,col:0xf4f7ff,env:.42,exp:1.25,fog:0x222a37,fd:.0021,wet:0,stand:0,night:1}};
 // ---------- field colour, shared by the ground and the grass blades
 const FIELD=`
-uniform sampler2D uPaint,tTurf,tTurfN,tDig,uWear; uniform vec3 uC1,uC2,uC3; uniform float uWet;
+uniform sampler2D uPaint,tTurf,tTurfN,tDig,uWear; uniform vec3 uC1,uC2,uC3,uTurf; uniform float uWet;
 float ln(float d,float w,float a){return 1.-smoothstep(w-a,w+a,abs(d));}
 float digA(float n,vec2 q,vec2 dx,vec2 dy){if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;return textureGrad(tDig,vec2((n+.03+q.x*.94)/10.,q.y),dx*vec2(.094,1.),dy*vec2(.094,1.)).r;}
 // q is in yards: x 0..120, y 0..53.33. returns rgb paint, a = coverage
@@ -37,7 +37,7 @@ vec3 turfBase(vec2 m,out float hgt){vec3 a=texture2D(tTurf,m*.52).rgb,b=texture2
 export function fieldMat(){const m=new T.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.8});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,W.fu);
     sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');sh.fragmentShader=SUNSH+'varying vec3 vWP; vec3 fN; float fRo,fAO;\n'+FIELD+sh.fragmentShader;patchSun(sh);
     sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
-      vec2 m=vWP.xz,q=m/${YD}; float fw=length(vec2(length(dFdx(q)),length(dFdy(q))))*.6; float dist=length(vViewPosition); float hg; vec3 c=turfBase(m,hg);
+      vec2 m=vWP.xz,q=m/${YD}; float fw=length(vec2(length(dFdx(q)),length(dFdy(q))))*.6; float dist=length(vViewPosition); float hg; vec3 c=turfBase(m,hg)*uTurf;
       vec2 tn=texture2D(tTurfN,m*.52).rg*2.-1.; float tao=texture2D(tTurfN,m*.52).b; float near=1.-smoothstep(4.,26.,dist);
       float str=step(.5,fract(q.x/10.)); vec3 V=normalize(cameraPosition-vWP); float dirV=V.x*(str*2.-1.); c*=1.+.15*dirV+(str-.5)*.10;
       float lo=texture2D(tTurf,m*.013).g; c*=.80+.62*lo; vec4 wr=texture2D(uWear,vec2(q.x/120.,1.-q.y/53.333)); 
@@ -55,7 +55,7 @@ export function grass(n){const g=new T.InstancedBufferGeometry(),B=7,ps=[],id=[]
     sh.vertexShader='attribute vec3 off; attribute vec2 bv; uniform vec3 uCam; uniform float uR,uT; varying vec3 vWP; varying vec3 vCl; varying float vH;\n'+FIELD.replace(/dFdx|dFdy/g,'')+sh.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3((bv.x-.5)*.9,1.,(fract(bv.x*7.)-.5)*.9));')
       .replace('#include <begin_vertex>',`vec2 S=vec2(uR*2.),c=uCam.xz; vec2 w=c+(fract(off.xy-c/S)-.5)*S; float d=length(w-c)/uR; float fade=1.-smoothstep(.62,1.,d); float ro=off.z*6.283; vec3 q0=vec3(position.x*cos(ro)-position.z*sin(ro),position.y,position.x*sin(ro)+position.z*cos(ro));
         vec2 yd=w/${YD}; vec4 wr=textureLod(uWear,vec2(yd.x/120.,1.-yd.y/53.333),0.); q0.y*=fade*(.65+.6*fract(off.z*31.))*(1.-.75*wr.r); q0.xz*=1.+d*1.6; vec3 transformed=vec3(w.x,0.,w.y)+q0; vWP=transformed; vH=bv.y;
-        float hg; vec3 c0=pow(textureLod(tTurf,w*.52,2.).rgb,vec3(2.2))*(.55+1.9*textureLod(tTurf,mat2(.8,-.6,.6,.8)*w*.147,3.).g)*vec3(1.02,.94,.98); float str=step(.5,fract(yd.x/10.)); c0*=1.+(str-.5)*.10; c0*=.80+.62*textureLod(tTurf,w*.013,2.).g; vec4 p=fieldPaint(yd,.02); c0=mix(c0*(.95+.9*bv.y)*mix(vec3(1.),vec3(1.16,1.08,.82),step(.9,bv.x)*(1.-d)),p.rgb*(.75+.2*bv.y),p.a*step(.16,fract(bv.x*13.7))*.94); vCl=c0*(1.-.3*uWet);`);
+        float hg; vec3 c0=uTurf*pow(textureLod(tTurf,w*.52,2.).rgb,vec3(2.2))*(.55+1.9*textureLod(tTurf,mat2(.8,-.6,.6,.8)*w*.147,3.).g)*vec3(1.02,.94,.98); float str=step(.5,fract(yd.x/10.)); c0*=1.+(str-.5)*.10; c0*=.80+.62*textureLod(tTurf,w*.013,2.).g; vec4 p=fieldPaint(yd,.02); c0=mix(c0*(.95+.9*bv.y)*mix(vec3(1.),vec3(1.16,1.08,.82),step(.9,bv.x)*(1.-d)),p.rgb*(.75+.2*bv.y),p.a*step(.16,fract(bv.x*13.7))*.94); vCl=c0*(1.-.3*uWet);`);
     sh.fragmentShader=SUNSH+'varying vec3 vWP; varying vec3 vCl; varying float vH; uniform float uWet;\n'+sh.fragmentShader;patchSun(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb=vCl;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal; float faceDirection=1.;')
       .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=.45+.55*vH; reflectedLight.directDiffuse*=.5+.6*vH; reflectedLight.directSpecular*=vH*.11; reflectedLight.indirectSpecular*=vH*.15;')};
   const M=new T.Mesh(g,m);M.frustumCulled=false;M.receiveShadow=true;return M}
