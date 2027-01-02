@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="17&amp;0">
+<meta name="theme-color" content="#0b0d10"><meta name="format-detection" content="telephone=no">
+<meta name="description" content="First-person football franchise simulation.">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>17&amp;0</title>
+<link rel="stylesheet" href="app.css?v=20270102075714">
+<link rel="stylesheet" href="career.css?v=20270102075714">
+<style>#title,#bug,#callbar,#hint,#keys,#vBtn,#toast,#tmini,#gain{display:none!important}html.up,html.up body{overflow:hidden}html.up body{position:fixed!important;inset:auto!important;left:0!important;top:0!important;transform-origin:0 0}
+#edge{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}#start{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#0b0d10}#go{width:96px;height:96px;border-radius:50%;border:0;background:#e9e7e1;color:#0b0d10;display:grid;place-items:center;padding:0 0 0 6px;cursor:pointer}#go:focus-visible{outline:3px solid #69be28;outline-offset:4px}#back{position:absolute;left:calc(16px + var(--sl,0px));top:calc(12px + var(--st,0px))}
+#tally{position:absolute;z-index:12;right:calc(16px + var(--sr,0px));top:calc(12px + var(--st,0px));font:700 18px/1 "Saira Condensed","Arial Narrow",sans-serif;color:#e9e7e1;opacity:.72;pointer-events:none;text-shadow:0 1px 3px #000;white-space:pre}</style>
+</head>
+<body>
+<i id="edge"></i><div id="start"><button class="btn" id="back">Back</button><button id="go" aria-label="Play"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div><div id="tally" aria-live="polite"></div>
+<section id="title" class="screen">
+  <div class="thero" aria-hidden="true"></div>
+  <div class="tcol">
+    <div class="mark"><b>17&amp;0</b><span>First-person franchise football</span></div>
+    <nav class="tnav">
+      <button class="btn primary big hidden" id="bCont">Continue</button>
+      <button class="btn big" id="bNew">New franchise</button>
+      <button class="btn big" id="bPrac">Practice</button>
+      <button class="btn big ghost" id="bSet">Settings</button>
+    </nav>
+    <div id="tstat" class="tstat"></div>
+    <div class="inst hidden" id="instHint">For full screen, tap Share in Safari, then Add to Home Screen.</div>
+  </div>
+</section>
+
+<section id="settings" class="screen hidden"><div class="wrap narrow">
+  <header class="phead"><h1>Settings</h1><button class="btn" id="setBack">Done</button></header>
+  <div class="sets">
+    <label class="set"><span>Difficulty<small>How good the other team is</small></span><select id="diffT"></select></label>
+    <label class="set"><span>Picture quality<small>Lower it if the game stutters or your phone runs hot</small></span><select id="sQ"><option value="0">Smooth</option><option value="1">High</option><option value="2">Ultra, newest iPhones</option></select></label>
+    <label class="set"><span>Field of view<small>Wider sees more field, narrower feels closer</small></span><span class="rng"><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></span></label>
+    <label class="set"><span>Quarterback view height<small>Higher sees over the line, zero is his own eyes</small></span><span class="rng"><input type="range" id="sCam" data-v="cam" min="0" max="40" step="2"><output id="sCamO" data-o="cam"></output></span></label>
+    <label class="set"><span>Kickoff conditions<small>Changes from the next game</small></span><select id="sTod"><option value="">Vary by week</option><option value="day">Clear afternoon</option><option value="gold">Golden hour</option><option value="cast">Overcast</option><option value="night">Night game</option><option value="rain">Rain</option></select></label>
+    <label class="set"><span>Instant replays<small>Touchdowns and plays over 50 yards. Tap to skip one</small></span><select id="sRp"><option value="1">On</option><option value="0">Off</option></select></label>
+    <label class="set"><span>Practice teams<small>Careers always use new, made-up players</small></span><select id="sLg"><option value="current">Current teams and players</option><option value="orig">Original league</option></select></label>
+    <div class="set"><span>Sound</span><button class="btn" id="bBoothAI">Open</button></div>
+    <div class="set"><span>Move your save<small>Take a franchise to another device</small></span><button class="btn" id="bXfer">Open</button></div>
+    <div class="set"><span>Import teams and players</span><button class="btn" id="bData">Open</button></div>
+    <div class="set"><span>Credits</span><button class="btn" id="bCred">Open</button></div>
+  </div>
+</div></section>
+
+<section id="select" class="screen hidden"><div class="wrap">
+  <header class="phead"><h1>Choose your team</h1><button class="btn" id="selBack">Back</button></header>
+  <div id="teamGrid"></div>
+  <div class="sticky">
+    <span id="selName"></span>
+    <label>Quarters <select id="qlen"><option value="3">3 min</option><option value="5" selected>5 min</option><option value="8">8 min</option><option value="15">15 min</option></select></label>
+    <button class="btn" id="bReroll">Shuffle ratings</button>
+    <button class="btn primary" id="bStart" disabled>Start season</button>
+  </div>
+</div></section>
+
+<section id="data" class="screen hidden"><div class="wrap narrow">
+  <header class="phead"><h1>Import teams and players</h1><button class="btn" id="dataBack">Done</button></header>
+  <p id="dStatus"></p>
+  <p>Load a JSON file with <code>teams</code> and <code>players</code>. Teams need a city, name, abbreviation and colors. Players need a name, position and team, plus an overall, ratings or season stats. A franchise needs exactly 32 teams.</p>
+  <div class="row"><input type="file" id="dFile" accept=".json,application/json"><button class="btn" id="dExample">Show an example</button></div>
+  <textarea id="dJson" rows="9" spellcheck="false" placeholder="Or paste JSON here"></textarea>
+  <div class="row"><button class="btn primary" id="dImport">Import pasted JSON</button><button class="btn" id="dClear">Remove imported data</button></div>
+  <p id="dMsg" aria-live="polite"></p>
+</div></section>
+
+<section id="setup" class="screen hidden"></section>
+
+<section id="hub" class="screen hidden"><div id="car"></div><div class="wrap" id="hubOld">
+  <div id="hubHead"></div>
+  <div class="hubcols"><div id="hubAction" class="action"></div>
+  <div class="hubmain"><div class="tabs" id="tabs"></div><div class="tabbody" id="tabBody"></div></div></div>
+  <div class="row"><button class="btn ghost" id="bMenu">Main menu</button></div>
+</div></section>
+
+<section id="game" class="screen hidden">
+  <div id="stage"><canvas id="cv" width="16" height="9"></canvas>
+    <div id="bug" role="group" aria-label="Score">
+      <div class="tm" id="tA" data-k="A"><b id="nA"></b><span class="sc"><span class="s" id="sA"></span><span class="pips" id="toA" aria-hidden="true"></span></span></div>
+      <div class="mid"><div class="dd" id="dd"></div><div class="clk"><span id="qq">1st</span><span id="cc">5:00</span><span id="pc"></span></div></div>
+      <div class="tm" id="tH" data-k="H"><span class="sc"><span class="s" id="sH"></span><span class="pips" id="toH" aria-hidden="true"></span></span><b id="nH"></b></div>
+    </div>
+    <div id="gain" aria-live="polite"></div>
+    <button id="vBtn" aria-label="Pause" aria-expanded="false"><i></i><i></i></button>
+    <div id="vPan" class="hidden" role="group" aria-label="Paused">
+      <label><span>Field of view</span><input type="range" data-v="fov" min="40" max="95" step="1"><output data-o="fov"></output></label>
+      <label><span>View height</span><input type="range" data-v="cam" min="0" max="40" step="2"><output data-o="cam"></output></label>
+      <label class="sw"><span>Instant replays</span><input type="checkbox" role="switch" id="vRp"><i aria-hidden="true"></i></label>
+      <div><button class="btn" id="vSim">Simulate the rest</button><button class="btn" id="vRst">Reset view</button><button class="btn primary" id="vOk">Resume</button></div>
+    </div>
+    <div id="pracBar"><button class="btn" id="pracX">Done</button></div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <div id="callbar" class="hidden"></div><div id="hint"></div><div id="keys"></div>
+    <div id="ov" class="ov hidden"></div>
+  </div>
+  <div id="tc" class="tc hidden"><div id="jzone"></div><div id="joy"><div id="knob"></div></div><div id="tbtns"></div><div id="tmini"></div></div>
+  <button id="held" class="hidden"><b>Paused</b><span>Tap to finish the play</span></button>
+  <div id="load" class="hidden"><div class="lbox"><p id="ltx">Opening the stadium</p><div class="lbar"><i id="lbi"></i></div></div></div>
+</section>
+
+<div id="utm" class="modal hidden"></div><div id="uttoast" class="uttoast"></div>
+
+
+<script src="trench.js?v=20270102075714"></script>
+<script src="clock.js?v=20270102075714"></script>
+<script src="game.js?v=20270102075714"></script>
+<script src="calls.js?v=20270102075714"></script>
+<script src="icons.js?v=20270102075714"></script>
+<script src="career.js?v=20270102075714"></script>
+<script src="lines.js?v=20270102075714"></script>
+<script src="news.js?v=20270102075714"></script>
+<script src="plays.js?v=20270102075714"></script>
+<script src="crowd.js?v=20270102075714"></script>
+<script src="careerui.js?v=20270102075714"></script>
+<script src="ui.js?v=20270102075714"></script>
+<script src="flat.js?v=20270102075714"></script>
+</body>
+</html>
