@@ -42,19 +42,30 @@ export class Director{
     return Object.assign(this.out,{p:c,q,f,mm,look:p,cut:this.cut||this.ts<=dt,shot:s.id,tag:s.tag||null,dist:D,dof:N&&this.cfg.dof>0?{at:D,f:(mm/1000)**2/(N*D*SENSOR/1000)*this.cfg.dof,max:.0105}:null})}
 }
 // ---------- the play just past, kept so it can be shown again
+// Every joint is kept as a rotation and a place, never as a matrix: halfway between two matrices is a squashed one, and that is a skinny arm.
 const PB=13; // pelvis, head, two feet, and which way he is facing
 export class Tape{
-  constructor(R,men,secs=5.5,hz=30){this.R=R;this.hz=hz;this.cap=Math.round(secs*hz);this.nb=R.NB*12;this.men=men;this.sz=men*(this.nb+PB)+9;this.d=null;this.clear()}
-  clear(){this.n=0;this.h=0;this.acc=1;this.mark=null}
-  get secs(){return Math.max(0,(this.n-1)/this.hz)}
+  constructor(R,men,secs=5.5,hz=60){this.R=R;this.cap=Math.round(secs*hz);this.gap=.8/hz;this.nb=R.NB*7;this.men=men;this.sz=men*(this.nb+PB)+9;this.d=null;this.T=new Float64Array(this.cap);this.clear()}
+  clear(){this.n=0;this.h=0;this.clock=0;this.acc=1;this.mk=null}
+  /** seconds held, from the oldest picture kept */
+  get secs(){return this.n>1?this.time(this.n-1)-this.time(0):0}
+  get mark(){return this.mk==null||!this.n?null:Math.max(0,this.mk-this.time(0))}
+  slot(i){return((this.h-this.n+cl(i,0,this.n-1))%this.cap+this.cap)%this.cap}
+  time(i){return this.T[this.slot(i)]}
   /** acts: the men in the same order every time. ball: [x,y,z], quaternion */
-  rec(dt,acts,ball,q){this.acc+=dt;if(this.acc<1/this.hz)return;this.acc%=1/this.hz;if(!this.d)this.d=new Float32Array(this.sz*this.cap);const o=this.h*this.sz,D=this.d,ix=this.R.ix;acts.forEach((a,i)=>{const b=o+i*(this.nb+PB);D.set(a.b.m,b);let j=b+this.nb;for(const k of[0,ix.head,ix.footL,ix.footR])for(let c=0;c<3;c++)D[j++]=a.b.P[k][c];D[j]=a.yaw});const e=o+acts.length*(this.nb+PB);D.set(ball,e);D[e+3]=q.x;D[e+4]=q.y;D[e+5]=q.z;D[e+6]=q.w;this.h=(this.h+1)%this.cap;if(this.n<this.cap)this.n++;else if(this.mark!=null)this.mark--}
-  note(){this.mark=this.n-1}
-  row(i){return((this.h-this.n+cl(i,0,this.n-1))%this.cap+this.cap)%this.cap*this.sz}
+  rec(dt,acts,ball,q){this.clock+=dt;this.acc+=dt;if(this.acc<this.gap)return;this.acc=0;if(!this.d)this.d=new Float32Array(this.sz*this.cap);const o=this.h*this.sz,D=this.d,ix=this.R.ix,NB=this.R.NB;
+    acts.forEach((a,i)=>{let j=o+i*(this.nb+PB);const B=a.b;for(let b=0;b<NB;b++){const w=B.drawn(b),p=B.P[b];D[j++]=w[0];D[j++]=w[1];D[j++]=w[2];D[j++]=w[3];D[j++]=p[0];D[j++]=p[1];D[j++]=p[2]}for(const k of[0,ix.head,ix.footL,ix.footR])for(let c=0;c<3;c++)D[j++]=B.P[k][c];D[j]=a.yaw});
+    const e=o+acts.length*(this.nb+PB);D.set(ball,e);D[e+3]=q.x;D[e+4]=q.y;D[e+5]=q.z;D[e+6]=q.w;this.T[this.h]=this.clock;this.h=(this.h+1)%this.cap;if(this.n<this.cap)this.n++}
+  note(){this.mk=this.clock}
+  /** the two pictures either side of t seconds, and how far between them */
+  find(t){const t0=this.time(0)+t;let a=0,b=this.n-1;while(b-a>1){const m=(a+b)>>1;if(this.time(m)<=t0)a=m;else b=m}const A=this.time(a),B=this.time(b);return[this.slot(a)*this.sz,this.slot(b)*this.sz,B>A?cl((t0-A)/(B-A),0,1):0]}
   /** put everybody back where he was t seconds into the tape */
-  show(t,acts,ball,q){const x=cl(t*this.hz,0,this.n-1),i=Math.floor(x),k=x-i,A=this.row(i),B=this.row(Math.min(this.n-1,i+1)),D=this.d,ix=this.R.ix;acts.forEach((a,m)=>{const o=m*(this.nb+PB),M=a.b.m;for(let j=0;j<this.nb;j++)M[j]=D[A+o+j]+(D[B+o+j]-D[A+o+j])*k;let j=o+this.nb;for(const b of[0,ix.head,ix.footL,ix.footR]){a.b.P[b]=[0,1,2].map(c=>mix(D[A+j+c],D[B+j+c],k));j+=3}a.yaw=D[A+j]+angD(D[A+j],D[B+j])*k});const e=acts.length*(this.nb+PB);for(let c=0;c<3;c++)ball[c]=mix(D[A+e+c],D[B+e+c],k);q.set(D[A+e+3],D[A+e+4],D[A+e+5],D[A+e+6]).slerp(new T.Quaternion(D[B+e+3],D[B+e+4],D[B+e+5],D[B+e+6]),k)}
+  show(t,acts,ball,q){const[A,B,k]=this.find(t),D=this.d,ix=this.R.ix,NB=this.R.NB,w=[0,0,0,1],p=[0,0,0];
+    acts.forEach((a,m)=>{const o=m*(this.nb+PB);let x=A+o,y=B+o;for(let b=0;b<NB;b++,x+=7,y+=7){const s=D[x]*D[y]+D[x+1]*D[y+1]+D[x+2]*D[y+2]+D[x+3]*D[y+3]<0?-k:k;let l=0;for(let c=0;c<4;c++){w[c]=D[x+c]*(1-k)+D[y+c]*s;l+=w[c]*w[c]}l=1/Math.sqrt(l||1);for(let c=0;c<4;c++)w[c]*=l;for(let c=0;c<3;c++)p[c]=mix(D[x+4+c],D[y+4+c],k);a.b.write(b,w,p)}
+      for(const b of[0,ix.head,ix.footL,ix.footR]){a.b.P[b]=[0,1,2].map(c=>mix(D[x+c],D[y+c],k));x+=3;y+=3}a.yaw=D[x]+angD(D[x],D[y])*k});
+    const e=acts.length*(this.nb+PB);for(let c=0;c<3;c++)ball[c]=mix(D[A+e+c],D[B+e+c],k);q.set(D[A+e+3],D[A+e+4],D[A+e+5],D[A+e+6]).slerp(new T.Quaternion(D[B+e+3],D[B+e+4],D[B+e+5],D[B+e+6]),k)}
   /** where man m was, and how fast he was going, t seconds in */
-  at(t,m){const f=s=>{const x=cl(s*this.hz,0,this.n-1),i=Math.floor(x),k=x-i,o=m*(this.nb+PB)+this.nb,A=this.row(i)+o,B=this.row(Math.min(this.n-1,i+1))+o;return Array.from({length:6},(_,j)=>mix(this.d[A+j],this.d[B+j],k))},a=f(t),b=f(t+.12),c=f(t-.12);return{p:[a[0],a[1],a[2]],head:[a[3],a[4],a[5]],v:[(b[0]-c[0])/.24,(b[2]-c[2])/.24]}}
+  at(t,m){const f=s=>{const[A,B,k]=this.find(s),o=m*(this.nb+PB)+this.nb;return Array.from({length:6},(_,j)=>mix(this.d[A+o+j],this.d[B+o+j],k))},a=f(t),b=f(t+.12),c=f(t-.12);return{p:[a[0],a[1],a[2]],head:[a[3],a[4],a[5]],v:[(b[0]-c[0])/.24,(b[2]-c[2])/.24]}}
   save(acts){this.was=acts.map(a=>({m:a.b.m.slice(),P:a.b.P.map(p=>p.slice()),y:a.yaw}))}
   restore(acts){if(!this.was)return;acts.forEach((a,i)=>{const w=this.was[i];a.b.m.set(w.m);w.P.forEach((p,j)=>a.b.P[j]=p);a.yaw=w.y});this.was=null}
 }

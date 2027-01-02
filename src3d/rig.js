@@ -60,14 +60,17 @@ export class Body{
   // hand orientation from finger direction and palm normal, in world space
   handQ(s,dir,palm){return qmul(frame(dir,palm),qinv(R['handF'+s]))}
   grip(s,c,th=c,sp=0){const o=s==='L'?0:15;for(let i=0;i<5;i++)for(let k=0;k<3;k++)this.fT[o+i*3+k]=(i?(Array.isArray(c)?c[i-1]:c)*[1.05,1.15,.8][k]:th*[.45,.5,.6][k]);this.spread[o?1:0]=sp}
-  finish(dt=1){this.ok=true;const{W,P,J,size:z,m}=this,i=R.ix,k=1-Math.exp(-14*dt);
+  finish(dt=1){this.ok=true;const{W,P,J,size:z}=this,i=R.ix,k=1-Math.exp(-14*dt);
     for(let n=0;n<30;n++)this.fing[n]+=(this.fT[n]-this.fing[n])*k;
     for(const s of'LR'){const ua=i['ua'+s],uT=i['uaT'+s],fa=i['fa'+s],fT=i['faT'+s],h=i['hand'+s];
       // twist joints share the roll so the shoulder and wrist never candy-wrap
       const rel=qmul(qinv(W[i['clav'+s]]),W[ua]),tw=twist(rel,R['uaD'+s]);W[uT]=W[ua];P[uT]=mad(P[ua],qrot(W[ua],sub(J[uT],J[ua])),z);this['_u'+s]=qmul(W[ua],qslerp([0,0,0,1],qinv(tw),.55));
       const r2=qmul(qinv(W[fa]),W[h]),t2=twist(r2,R['faD'+s]);W[fT]=qmul(W[fa],qslerp([0,0,0,1],t2,.6));P[fT]=mad(P[fa],qrot(W[fa],sub(J[fT],J[fa])),z)}
     for(let n=0;n<30;n++){const f=R.fing[n],b=f.b,p=R.par[b];let q=qax(f.ax,this.fing[n]);if(f.k===1&&f.i){const sp=this.spread[n<15?0:1];if(sp)q=qmul(qax(f.spread,sp*(f.i-2.4)*(n<15?-1:1)),q)}W[b]=qmul(W[p],q);P[b]=mad(P[p],qrot(W[p],sub(J[b],J[p])),z)}
-    for(let b=0,o=0;b<R.NB;b++,o+=12){const q=b===i.uaL?this._uL:b===i.uaR?this._uR:W[b],p=P[b],j=J[b],x=q[0],y=q[1],c=q[2],w=q[3];
+    for(let b=0;b<R.NB;b++)this.write(b,this.drawn(b),P[b])}
+  /** the rotation joint b is drawn with. Upper arms give up part of their roll so the shoulder never wrings */
+  drawn(b){return b===R.ix.uaL&&this._uL||b===R.ix.uaR&&this._uR||this.W[b]}
+  write(b,q,p){const o=b*12,m=this.m,z=this.size,j=this.J[b],x=q[0],y=q[1],c=q[2],w=q[3];
       const a0=(1-2*(y*y+c*c))*z,a1=2*(x*y-c*w)*z,a2=2*(x*c+y*w)*z,b0=2*(x*y+c*w)*z,b1=(1-2*(x*x+c*c))*z,b2=2*(y*c-x*w)*z,c0=2*(x*c-y*w)*z,c1=2*(y*c+x*w)*z,c2=(1-2*(x*x+y*y))*z;
-      m[o]=a0;m[o+1]=a1;m[o+2]=a2;m[o+3]=p[0]-(a0*j[0]+a1*j[1]+a2*j[2]);m[o+4]=b0;m[o+5]=b1;m[o+6]=b2;m[o+7]=p[1]-(b0*j[0]+b1*j[1]+b2*j[2]);m[o+8]=c0;m[o+9]=c1;m[o+10]=c2;m[o+11]=p[2]-(c0*j[0]+c1*j[1]+c2*j[2])}}
+      m[o]=a0;m[o+1]=a1;m[o+2]=a2;m[o+3]=p[0]-(a0*j[0]+a1*j[1]+a2*j[2]);m[o+4]=b0;m[o+5]=b1;m[o+6]=b2;m[o+7]=p[1]-(b0*j[0]+b1*j[1]+b2*j[2]);m[o+8]=c0;m[o+9]=c1;m[o+10]=c2;m[o+11]=p[2]-(c0*j[0]+c1*j[1]+c2*j[2])}
 }

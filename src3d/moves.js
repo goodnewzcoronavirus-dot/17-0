@@ -39,10 +39,12 @@ function hand(o,b,s,c,ball){const{h,sg,S}=o,J=h.J,fr=qmul(b.W[o.i],R['handF'+S])
 
 // ---------- the runner
 export class Runner{
-  constructor(a,p){this.a=a;this.w=0;this.id=0;this.act=null;this.c=Object.assign({wt:215,ht:70,legL:0,base:false},a.c||{});const r=k=>p&&p[k]||85;this.k={...defaults,hurdleHeight:.92,speedRating:cl(r('spd'),60,97),agility:cl(r('agi'),60,97),power:cl(r('str'),60,97)};
+  constructor(a,p){this.a=a;this.w=0;this.on=0;this.id=0;this.act=null;this.c=Object.assign({wt:215,ht:70,legL:0,base:false},a.c||{});const r=k=>p&&p[k]||85;this.k={...defaults,hurdleHeight:.92,speedRating:cl(r('spd'),60,97),agility:cl(r('agi'),60,97),power:cl(r('str'),60,97)};
     this.s=traits(this.c,this.k,{ballcarrier:true,ready:true,brake:false,x:0,y:0,z:0,vx:0,vz:0,ax:0,az:0,speed:0,forward:0,lateral:0,heading:0,yaw:0,facing:0,turnRate:0,clock:0,action:'',t:0,side:1,carrySide:-1,protect:false,reachTarget:null,travel:0,air:0,spin:0,impact:0,duel:null,tune:this.k});
     this.gait=new Gait(a.b,this.c);this.carry=new Carry();this.carry.fit(a.b,this.c,{tape:(a.shape&&a.shape.tape)||{chestW:13.5,chest:44,waist:36}})}
-  get live(){return this.w>.003}
+  // on: how much of the body everybody sees is this runner. w: how much of your own close-up hands is, which is only during a move
+  get live(){return this.on>.003}
+  off_(){this.w=this.on=0;this.act=null;this.last=null;this.sw=0;this.lt=''}
   // the same stride he was already in, so nothing jumps
   wake(){if(this.live)return;const a=this.a;this.gait.reset();this.gait.phase=((a.ph/32)%1+1)%1;this.carry.reset();this.s.turnRate=0;this.py=a.yaw;this.from=null;this.off=null;this.id++}
   start(m){const a=this.a,was=this.live&&this.last;
@@ -56,11 +58,12 @@ export class Runner{
   root(){const a=this.a,o=this.off||[0,0],sn=Math.sin(a.yaw),cs=Math.cos(a.yaw);return[a.x+o[0]*cs+o[1]*sn,a.z+o[1]*cs-o[0]*sn]}
   spinAngle(){return this.act||this.res?this.s.spin:0}
   // threat: the actor about to hit him. tuck: which arm has the ball now
-  step(dt,threat,mv,near){const a=this.a,s=this.s,b=a.b,A=this.act,g=this.gait;
+  step(dt,threat,mv,near,run=true){const a=this.a,s=this.s,b=a.b,A=this.act,g=this.gait;
     if(A){const waiting=A.type==='stiff'&&!A.hit&&near<2.9&&mv;A.t+=dt/A.D;if(waiting)A.t=Math.min(A.t,.172);if(A.t>=1)this.act=null}
     const act=this.act,goal=a.tuck==='L'?1:-1,swap=this.live&&Math.abs((this.carry.exchange??(goal>0?1:0))-(goal>0?1:0))>.02;
-    const want=act?(act.type==='stiff'||act.type==='spin'?sm(1,.80,act.t):sm(1,.76,act.t)):swap||this.sw>0?1:0;if(this.sw>0)this.sw-=dt;if(act)this.lt=act.type;else if(!this.live)this.lt='';
+    const want=act?(act.type==='stiff'||act.type==='spin'?sm(1,.80,act.t):sm(1,.76,act.t)):swap||this.sw>0?1:0;if(this.sw>0)this.sw-=dt;if(act)this.lt=act.type;else if(this.w<=.003)this.lt='';
     this.w=want>=this.w?Math.min(want,this.w+dt/(act?.10:.14)):Math.max(want,this.w-dt/.20);
+    this.on=run||act?Math.min(1,this.on+dt/.20):Math.max(0,this.on-dt/.26);if(this.on<=0)this.w=0;
     if(!this.live){this.w=0;this.last=null;this.s.duel=null;this.s.action='';return false}
     s.clock+=dt;s.x=a.x;s.z=a.z;s.vx=a.vx;s.vz=a.vz;s.speed=a.sp;s.ax=cl(a.ax||0,-21,21);s.az=cl(a.az||0,-21,21);s.facing=s.heading=a.yaw;s.turnRate=mix(s.turnRate,cl(angD(this.py??a.yaw,a.yaw)/Math.max(dt,.004),-6,6),damp(19,dt));this.py=a.yaw;s.travel+=s.speed*dt;
     s.carrySide=goal;s.action=act?act.type:'';s.t=act?cl(act.t,0,1):0;s.side=act?act.side:s.side;s.y=s.air=s.spin=0;s.reachTarget=null;s.protect=!!act&&(act.type==='spin'||act.type==='hurdle')&&s.t<.84;
@@ -79,10 +82,10 @@ export class Runner{
     this.ball=new M4().compose(new V(...this.carry.position),new Q(...this.carry.rotation),new V(1,1,1));
     if(this.from){this.fk=Math.min(1,this.fk+dt/.11);ease(b,this.from,sm(0,1,this.fk),a.x,a.z);if(this.fk>=1)this.from=null}
     this.last=keep(b,a.x,a.z);
-    const w=sm(0,1,this.w);if(w<.999)for(const j of joints()){b.P[j]=lerp3(out.P[j],b.P[j],w);b.W[j]=qslerp(out.W[j],b.W[j],w)}
+    const w=sm(0,1,Math.max(this.on,this.w));if(w<.999)for(const j of joints()){b.P[j]=lerp3(out.P[j],b.P[j],w);b.W[j]=qslerp(out.W[j],b.W[j],w)}
     b.finish(dt);a.ph=g.phase*32;return true}
   // for the close-up arms
-  arms(F){if(!this.live||!this.carry.position)return null;if(!this.hs)this.hs=[grips(F.L),grips(F.R)];const s=this.s;for(const o of this.hs)hand(o,this.a.b,s,this.carry,this.ball);return{w:sm(0,1,this.w),id:this.id,type:this.act?this.act.type:this.lt||'',B:this.ball,L:this.hs[0],R:this.hs[1]}}
+  arms(F){if(!this.live||this.w<=.003||!this.carry.position)return null;if(!this.hs)this.hs=[grips(F.L),grips(F.R)];const s=this.s;for(const o of this.hs)hand(o,this.a.b,s,this.carry,this.ball);return{w:sm(0,1,this.w),id:this.id,type:this.act?this.act.type:this.lt||'',B:this.ball,L:this.hs[0],R:this.hs[1]}}
 }
 
 // ---------- the man he beat
